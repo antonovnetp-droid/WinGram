@@ -21,12 +21,14 @@
     onAuthStateChange(callback) {
       return requireClient().auth.onAuthStateChange(callback);
     },
-    async signUp(email, password, displayName) {
+    async signUp(email, password, displayName, username) {
+      const cleanUsername = String(username || "").trim();
+      if (!/^[A-Za-z0-9_]{3,24}$/.test(cleanUsername)) throw new Error("Username: 3–24 символа, только латинские буквы, цифры и _.");
       if (!email || !password || password.length < 10) throw new Error("Укажи email и пароль длиной не менее 10 символов.");
       const { data, error } = await requireClient().auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { display_name: String(displayName || "WinGram user").trim().slice(0, 60) } }
+        options: { data: { display_name: String(displayName || "WinGram user").trim().slice(0, 60), username: cleanUsername } }
       });
       if (error) throw error;
       return data;
