@@ -190,6 +190,85 @@
       if (error) throw error;
       return data;
     },
+
+    async listFriendData() {
+      const db = requireClient();
+      const { data: auth, error: authError } = await db.auth.getUser();
+      if (authError) throw authError;
+      if (!auth.user) throw new Error("Сначала войди в аккаунт.");
+      const uid = auth.user.id;
+      const { data: rows, error } = await db.from("friend_requests")
+        .select("id, sender_id, receiver_id, status, created_at")
+        .or("sender_id.eq." + uid + ",receiver_id.eq." + uid)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      const requests = rows || [];
+      const relatedIds = [...new Set(requests.map(row => row.sender_id === uid ? row.receiver_id : row.sender_id))];
+      let profiles = [];
+      if (relatedIds.length) {
+        const result = await db.from("profiles")
+          .select("id, username, display_name, avatar_url")
+          .in("id", relatedIds);
+        if (result.error) throw result.error;
+        profiles = result.data || [];
+      }
+      const profileMap = new Map(profiles.map(item => [item.id, item]));
+      const attach = row => ({
+        ...row,
+        profile: profileMap.get(row.sender_id === uid ? row.receiver_id : row.sender_id) || null
+      });
+      return {
+        friends: requests.filter(row => row.status === "accepted").map(attach),
+        incoming: requests.filter(row => row.status === "pending" && row.receiver_id === uid).map(attach),
+        outgoing: requests.filter(row => row.status === "pending" && row.sender_id === uid).map(attach)
+      };
+    },
+    async sendFriendRequest(receiverId) {
+      const db = requireClient();
+      const { data: auth, error: authError } = await db.auth.getUser();
+      if (authError) throw authError;
+      if (!auth.user) throw new Error("Сначала войди в аккаунт.");
+      if (!receiverId || receiverId === auth.user.id) throw new Error("Нельзя добавить этот аккаунт.");
+      const { data: existing, error: lookupError } = await db.from("friend_requests")
+        .select("id, status, sender_id, receiver_id")
+        .or("and(sender_id.eq." + auth.user.id + ",receiver_id.eq." + receiverId + "),and(sender_id.eq." + receiverId + ",receiver_id.eq." + auth.user.id + ")");
+      if (lookupError) throw lookupError;
+      if ((existing || []).some(row => row.status === "accepted")) throw new Error("Вы уже друзья.");
+      if ((existing || []).some(row => row.status === "pending")) throw new Error("Заявка уже отправлена или ожидает твоего ответа.");
+      const { data, error } = await db.from("friend_requests")
+        .insert({ sender_id: auth.user.id, receiver_id: receiverId, status: "pending" })
+        .select("id, sender_id, receiver_id, status, created_at").single();
+      if (error) throw error;
+      return data;
+    },
+    async respondFriendRequest(requestId, status) {
+      if (!["accepted", "declined"].includes(status)) throw new Error("Недопустимый ответ на заявку.");
+      const db = requireClient();
+      const { data: auth, error: authError } = await db.auth.getUser();
+      if (authError) throw authError;
+      if (!auth.user) throw new Error("Сначала войди в аккаунт.");
+      const { data, error } = await db.from("friend_requests")
+        .update({ status }).eq("id", requestId)
+        .eq("receiver_id", auth.user.id).eq("status", "pending")
+        .select("id, sender_id, receiver_id, status").maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("Заявка уже обработана или недоступна.");
+      return data;
+    },
+    async createDirectConversation(targetUserId) {
+      const { data, error } = await requireClient().rpc("create_direct_conversation", {
+        target_user_id: targetUserId
+      });
+      if (error) throw error;
+      return data;
+    },
+    subscribeToFriendRequests(onChange) {
+      return requireClient().channel("wingram-friend-requests")
+        .on("postgres_changes", {
+          event: "*", schema: "public", table: "friend_requests"
+        }, payload => onChange(payload))
+        .subscribe();
+    },
     subscribeToMessages(conversationId, onMessage) {
       return requireClient().channel("wingram-messages-" + conversationId)
         .on("postgres_changes", {
