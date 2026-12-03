@@ -27,7 +27,12 @@
       const { data, error } = await requireClient().auth.signInAnonymously({
         options: { data: { display_name: cleanName } }
       });
-      if (error) throw error;
+      if (error) {
+        if (/anonymous.*(disabled|not enabled)|anonymous sign.?ins.*disabled/i.test(error.message || "")) {
+          throw new Error("Анонимная регистрация отключена в Supabase. Включи Anonymous Sign-Ins в настройках Authentication → Sign In / Providers.");
+        }
+        throw error;
+      }
       if (!data.user?.is_anonymous || !data.session) {
         throw new Error("Supabase не создал анонимную сессию.");
       }
