@@ -19,18 +19,23 @@
       </header>
       <section class="main-menu hidden" id="mainMenu" aria-label="Главное меню">
         <div class="menu-profile">
-          <div class="menu-avatar">W</div>
-          <div><strong id="menuProfileName">WinGram</strong><small id="menuProfileNumber">Мессенджер</small></div>
+          <div class="menu-avatar" id="menuAvatar">W</div>
+          <div class="menu-profile-copy"><strong id="menuProfileName">WinGram</strong><small id="menuProfileNumber">Мессенджер</small><span id="menuProfileUsername"></span></div>
+          <span class="menu-profile-chevron" aria-hidden="true">⌄</span>
         </div>
+        <div class="menu-section-label">Аккаунт</div>
         <button class="menu-item" type="button" data-menu-action="profile"><span>♙</span> Мой профиль</button>
         <button class="menu-item" type="button" data-menu-action="contacts"><span>♧</span> Контакты</button>
         <button class="menu-item" type="button" data-menu-action="calls"><span>☎</span> Звонки</button>
         <button class="menu-item" type="button" data-menu-action="saved"><span>☆</span> Избранное</button>
-        <button class="menu-item" type="button" data-menu-action="gifts"><span>🎁</span> Подарки</button>
+        <div class="menu-divider"></div>
+        <div class="menu-section-label">WinGram</div>
+        <button class="menu-item" type="button" data-menu-action="gifts"><span>🎁</span> Подарки и Premium</button>
         <button class="menu-item" type="button" data-menu-action="creator"><span>✦</span> Creator <small>ADMIN</small></button>
         <div class="menu-divider"></div>
         <button class="menu-item" type="button" data-menu-action="settings"><span>⚙</span> Настройки</button>
         <button class="menu-item" type="button" data-menu-action="about"><span>ⓘ</span> О WinGram</button>
+        <div class="menu-footer">WinGram <span>независимый мессенджер</span></div>
       </section>
       <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Поиск чатов" autocomplete="off" aria-label="Поиск чатов"></div>
       <nav class="filter-tabs" aria-label="Фильтр чатов">
