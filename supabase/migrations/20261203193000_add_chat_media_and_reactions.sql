@@ -67,3 +67,13 @@ using (
   and private.wingram_is_member(((storage.foldername(name))[1])::uuid)
   and (storage.foldername(name))[2] = (select auth.uid())::text
 );
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname='supabase_realtime' and schemaname='public' and tablename='message_reactions'
+  ) then
+    alter publication supabase_realtime add table public.message_reactions;
+  end if;
+end $$;
