@@ -409,3 +409,42 @@ button { -webkit-tap-highlight-color:transparent; }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+
+
+/* Additional generated states: pinned gifts, balance controls and account indicators */
+.account-switcher-check { margin-left:auto; color:var(--sg-blue); font-weight:800; }
+.account-switcher-item.active { background:#303034; }
+.my-gift-collection { display:grid; gap:9px; }
+.my-gift-item { display:flex; align-items:center; gap:10px; padding:11px; border:1px solid #414147; border-radius:8px; background:#303034; }
+.my-gift-item.is-hidden-gift { opacity:.58; }
+.my-gift-emoji { display:grid; place-items:center; width:48px; height:48px; flex:0 0 48px; border-radius:8px; background:#242426; font-size:26px; }
+.my-gift-copy { min-width:0; flex:1; display:flex; flex-direction:column; gap:3px; }
+.my-gift-copy strong { color:var(--sg-text); font-size:12px; }
+.my-gift-copy small,.my-gift-copy p,.gift-collectible-traits { margin:0; color:var(--sg-muted); font-size:10px; overflow-wrap:anywhere; }
+.gift-collectible-traits { color:var(--sg-blue)!important; }
+.gift-item-actions { display:flex; flex-wrap:wrap; gap:5px; }
+.gift-item-actions button { min-height:29px; padding:4px 8px; border:1px solid #414147; border-radius:5px; background:#242426; color:#d7d7da; font-size:10px; cursor:pointer; }
+.gift-item-actions button:disabled { opacity:.4; cursor:not-allowed; }
+.gift-pin-counter { color:var(--sg-muted); font-size:10px; }
+.profile-handle { display:inline-flex; margin-left:5px; color:var(--sg-blue); font-size:11px; }
+.gift-rarity-common,.gift-rarity-ordinary { color:#b5b5bb; }
+.gift-rarity-rare { color:#64b5ef; }
+.gift-rarity-epic,.gift-rarity-legendary { color:#c39bff; }
+[class*="gift-tone-"] { border-color:#414147; }
+.send-gift-preview-art { display:grid; place-items:center; width:48px; height:48px; flex:0 0 48px; border-radius:7px; background:#242426; font-size:25px; }
+.send-gift-preview-copy { min-width:0; flex:1; display:flex; flex-direction:column; gap:3px; }
+.send-gift-preview-copy strong { color:var(--sg-text); font-size:12px; }
+.send-gift-preview-copy small { color:var(--sg-muted); font-size:10px; }
+.send-gift-selected> b { color:var(--sg-blue); font-size:11px; }
+.send-gift-option { display:flex; flex-direction:column; align-items:center; gap:5px; border:1px solid #414147; border-radius:8px; background:#303034; color:var(--sg-text); cursor:pointer; }
+.send-gift-option:hover,.send-gift-option.selected { border-color:var(--sg-blue); background:#34343a; }
+.send-gift-option .send-gift-art { background:#242426; }
+.nft-empty { grid-column:1/-1; padding:25px 12px; color:var(--sg-muted); text-align:center; font-size:12px; }
+.creator-balance-form button { min-height:36px; border:0; border-radius:6px; background:#366caf; color:#fff; font-weight:600; cursor:pointer; }
+.creator-balance-history { margin-top:8px; }
+.demo-history-row strong { color:var(--sg-text); font-weight:600; }
+@media (max-width:520px) {
+  .my-gift-item { align-items:flex-start; flex-wrap:wrap; }
+  .gift-item-actions { width:100%; padding-left:58px; }
+  .friend-actions { margin-left:auto; }
+}
