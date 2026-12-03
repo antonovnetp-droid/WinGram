@@ -262,3 +262,34 @@ button{transition:background-color .16s ease,color .16s ease,border-color .16s e
 .nft-market-price{color:#ffd36b;font-weight:750}
 .nft-buy-button{width:100%;min-height:36px;margin-top:6px;border:0;border-radius:8px;background:#2b5278;color:#fff;font-weight:700;cursor:pointer}
 .nft-buy-button:disabled{background:#34424e;color:#a0adb7;cursor:not-allowed}
+
+/* Telegram-inspired gift collectibles and wallet dashboard */
+.wallet-card{width:min(100%,520px);padding:20px;background:#101b2a;border-color:#26394d}
+.wallet-brand{display:flex;align-items:center;gap:11px}
+.wallet-brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#53b5ef,#2777c1);color:white;font-size:22px;font-weight:850;box-shadow:0 6px 18px #238bd544}
+.wallet-header h2{font-size:23px}
+.wallet-account-strip{display:flex;align-items:center;gap:10px;margin:17px 0;padding:10px 12px;border:1px solid #293d51;border-radius:13px;background:#172638}
+.wallet-account-avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#315c7d;color:#e5f5ff;font-weight:800}
+.wallet-account-strip>div{display:grid;gap:2px;flex:1;min-width:0}
+.wallet-account-strip strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.wallet-account-strip small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8da5b8;font-size:10px}
+.wallet-network-pill{padding:4px 8px;border:1px solid #47745e;border-radius:15px;background:#1d4434;color:#9be0b8;font-size:9px;font-weight:800;letter-spacing:.8px}
+.wallet-warning{margin:0 0 13px;padding:9px 11px;font-size:10px}
+.wallet-balance-panel{padding:20px;background:radial-gradient(circle at 85% 15%,#4a91c6 0,transparent 42%),linear-gradient(125deg,#24527c,#1c3b5c 65%,#20304b)}
+.wallet-balance-panel>strong{font-size:34px}
+.wallet-quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.wallet-quick-actions button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:54px;border:1px solid #ffffff25;border-radius:11px;background:#ffffff12;color:#fff;font-size:18px}
+.wallet-quick-actions button span{font-size:10px;font-weight:650}
+.wallet-quick-actions button:active{background:#ffffff24}
+.wallet-tabs{margin:14px 0 10px}
+.gift-profile-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-3px 0 10px;padding:10px 12px;border:1px solid #e3ebf1;border-radius:11px;background:#f5f9fc;color:#526a7a;font-size:11px}
+.gift-profile-summary small{color:#8798a5;font-size:10px;text-align:right}
+.gift-pin-counter{margin:0;color:#7c8e9b;font-size:10px}
+.my-gift-item{flex-wrap:wrap;align-items:flex-start}
+.my-gift-item.is-collectible{border-color:#d6bd82;background:linear-gradient(130deg,#fff9e9,#f7f3e8)}
+.my-gift-item.is-hidden-gift{opacity:.68}
+.gift-collectible-traits{color:#a0782d!important;font-size:9px!important;line-height:1.35}
+.gift-item-actions{display:flex;flex-wrap:wrap;gap:5px;width:100%;padding-left:59px}
+.gift-item-actions button{min-height:28px;padding:4px 8px;border:1px solid #dce5eb;border-radius:8px;background:#fff;color:#526b7a;font-size:9px;font-weight:650;cursor:pointer}
+.gift-item-actions button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:430px){.wallet-card{padding:16px}.gift-profile-summary{align-items:flex-start;flex-direction:column}.gift-profile-summary small{text-align:left}.gift-item-actions{padding-left:0}}
