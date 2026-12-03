@@ -16,6 +16,7 @@ WinGram is an independent, responsive web messenger prototype.
 - Demo collectible shop with local demo-Star balance and purchase buttons; items are browser-local collectibles, not on-chain NFTs and have no monetary value.
 - Multiple anonymous account sessions on one browser profile, with a local account switcher.
 - Creator Console with server-checked account statistics and verified-badge management.
+- Creator Console can grant or deduct internal demo Stars and TON DEMO units for a selected account; each change is server-authorized and recorded in a private audit ledger. Users can view their own demo balances and recent history. These balances have no monetary value and are not connected to Telegram Stars, TON blockchain, wallets, or payments.
 - Row Level Security policies for profile, conversation, membership and message access.
 - Local demo mode remains available when Supabase configuration is absent.
 
