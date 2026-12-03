@@ -28,8 +28,8 @@
         options: { data: { display_name: cleanName } }
       });
       if (error) {
-        if (/anonymous.*(disabled|not enabled)|anonymous sign.?ins.*disabled/i.test(error.message || "")) {
-          throw new Error("Анонимная регистрация отключена в Supabase. Включи Anonymous Sign-Ins в настройках Authentication → Sign In / Providers.");
+        if (/anonymous.*(disabled|not enabled)|anonymous sign.?ins.*disabled|anonymous_provider_disabled/i.test(error.message || error.code || "")) {
+          throw new Error("Анонимная регистрация отключена в Supabase. Включи Anonymous Sign-Ins в Authentication → Sign In / Providers.");
         }
         throw error;
       }
@@ -51,7 +51,16 @@
         };
       }
       const { data, error } = await requireClient().auth.signInWithOtp({ phone: normalized, options });
-      if (error) throw error;
+      if (error) {
+        const message = String(error.message || "");
+        if (/sms.*(provider|configured|not configured)|provider.*(sms|message)|twilio|vonage/i.test(message)) {
+          throw new Error("Supabase не настроил отправку SMS. Владелец проекта должен включить Phone provider и подключить SMS-провайдера в Authentication → Providers → Phone.");
+        }
+        if (/phone.*(disabled|not enabled)|phone provider/i.test(message)) {
+          throw new Error("В Supabase отключён вход по телефону. Включи Phone provider в Authentication → Sign In / Providers.");
+        }
+        throw error;
+      }
       return { ...data, phone: normalized };
     },
     async verifyPhoneOtp(phone, token) {
