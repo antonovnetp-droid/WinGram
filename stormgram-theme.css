@@ -116,3 +116,296 @@ body { background: #181819; }
   .chat-header, .composer { background: #232326; }
   .messages { background: #181819; }
 }
+
+
+/* Full-screen StormGram-inspired treatment for the existing WinGram features.
+   Independent CSS based on the supplied APK theme palette; no APK code/assets copied. */
+:root {
+  --sg-bg: #181819;
+  --sg-panel: #232326;
+  --sg-panel-raised: #242426;
+  --sg-panel-soft: #1e1e1f;
+  --sg-field: #303034;
+  --sg-stroke: #36363b;
+  --sg-text: #f1f1f1;
+  --sg-muted: #a0a0a4;
+  --sg-subtle: #85858b;
+  --sg-blue: #64b5ef;
+  --sg-blue-deep: #366caf;
+  --sg-hover: #303034;
+  --sg-selected: #31363b;
+}
+html, body { min-height:100%; background:var(--sg-bg); color:var(--sg-text); }
+body { font-family:Roboto, "Segoe UI", Arial, sans-serif; }
+button, input, textarea, select { font:inherit; }
+button { -webkit-tap-highlight-color:transparent; }
+:focus-visible { outline:2px solid var(--sg-blue); outline-offset:2px; }
+::selection { background:#366caf88; color:#fff; }
+* { scrollbar-width:thin; scrollbar-color:#4a4a50 transparent; }
+*::-webkit-scrollbar { width:6px; height:6px; }
+*::-webkit-scrollbar-thumb { background:#4a4a50; border-radius:8px; }
+*::-webkit-scrollbar-track { background:transparent; }
+
+/* Main app frame and chat list */
+.app { max-width:none; box-shadow:none; grid-template-columns: minmax(300px, 360px) minmax(0,1fr); }
+.sidebar { background:var(--sg-bg); border-right:1px solid #303034; }
+.side-header { height:60px; padding:0 14px; gap:12px; background:var(--sg-panel); border-bottom:1px solid #303034; }
+.brand { color:var(--sg-text); font-size:17px; font-weight:650; letter-spacing:0; }
+.brand-mark,.empty-logo { background:var(--sg-blue-deep); border-radius:50%; }
+.icon-btn { color:#b7b7bb; transition:background .14s,color .14s; }
+.icon-btn:hover { background:#ffffff12; color:#fff; }
+.search-wrap { margin:10px 12px 8px; height:40px; border-radius:8px; background:var(--sg-panel-raised); color:#96969b; }
+.search-wrap input { color:var(--sg-text); font-size:14px; }
+.search-wrap:focus-within { border-color:var(--sg-blue); }
+.filter-tabs { gap:3px; padding:0 9px 8px; border-bottom:1px solid #303034; }
+.filter-tab { min-height:34px; padding:7px 6px; border-radius:6px; color:var(--sg-muted); font-size:12px; white-space:nowrap; }
+.filter-tab.active { background:var(--sg-selected); color:var(--sg-blue); }
+.chat-list { padding:3px 4px; }
+.chat-item { min-height:72px; gap:11px; padding:8px 10px; border-radius:8px; transition:background .12s; }
+.chat-item:hover { background:#242426; }
+.chat-item.active { background:#31363b; }
+.chat-item.active .chat-copy { border-color:transparent; }
+.avatar { flex-basis:48px; width:48px; height:48px; border-radius:50%; font-size:17px; }
+.chat-copy { padding:3px 0 8px; border-color:#303034; }
+.chat-top strong { color:var(--sg-text); font-size:14px; font-weight:600; }
+.chat-time,.chat-preview,.chat-bottom { color:var(--sg-muted); font-size:12px; }
+.chat-preview { margin-top:4px; }
+.chat-username { display:block; margin-top:1px; color:var(--sg-blue); font-size:11px; }
+.unread { min-width:20px; padding:2px 6px; background:var(--sg-blue); color:#18212a; border-radius:12px; text-align:center; }
+.empty-list { padding:25px 20px; color:var(--sg-muted); line-height:1.55; }
+.side-footer { min-height:45px; padding:9px 13px; background:var(--sg-panel); border-top:1px solid #303034; color:var(--sg-muted); }
+.account-btn { border:0; border-radius:6px; background:#303034; color:#e5e5e7; }
+
+/* Conversation header, wallpaper, message bubbles and composer */
+.conversation,.empty-state { background:#181819; background-image:none; }
+.empty-state { color:var(--sg-text); }
+.empty-state h1 { font-size:23px; font-weight:600; }
+.empty-state p { color:#b0b0b4; }
+.empty-state span { color:var(--sg-subtle); }
+.empty-logo { width:64px; height:64px; border-radius:50%; }
+.chat-view { background:var(--sg-bg); }
+.chat-header { height:60px; padding:0 16px; gap:11px; background:var(--sg-panel); border-bottom:1px solid #303034; box-shadow:none; }
+.header-avatar { width:42px; height:42px; flex-basis:42px; }
+.header-person strong { color:var(--sg-text); font-size:15px; font-weight:600; }
+.header-person small { color:#9a9aa0; font-size:12px; }
+.header-actions .icon-btn { width:38px; height:38px; }
+.messages { gap:7px; padding:20px clamp(14px,5vw,72px); background:#181819; }
+.day-label { padding:4px 11px; background:#303034; color:#d4d4d8; border-radius:12px; font-size:11px; box-shadow:none; }
+.message { max-width:min(72%,560px); padding:8px 11px 6px; border-radius:12px; background:#1f2123; color:var(--sg-text); box-shadow:none; line-height:1.4; }
+.message.incoming { border-bottom-left-radius:4px; }
+.message.outgoing { border-bottom-right-radius:4px; background:#366caf; color:#fff; }
+.message-time { margin-top:4px; color:#a9a9ae; font-size:10px; }
+.message.outgoing .message-time { color:#d3e2f5; }
+.composer { width:calc(100% - 28px); max-width:980px; min-height:52px; margin:0 auto 12px; padding:4px 7px; gap:7px; border:1px solid #303034; border-radius:8px; background:var(--sg-panel); box-shadow:none; }
+.composer input { min-height:40px; padding:9px 7px; border:0; border-radius:6px; background:transparent; color:var(--sg-text); }
+.composer input:focus { border:0; outline:0; }
+.attach-btn { flex:0 0 36px; width:36px; height:36px; }
+.send-btn { width:38px; height:38px; background:var(--sg-blue); color:#17212b; font-size:17px; }
+.send-btn:hover { background:#83c6f5; }
+
+/* StormGram-style account menu and submenus */
+.main-menu { width:300px; max-height:min(84dvh,720px); overflow:auto; padding:0; border:1px solid #36363b; border-radius:8px; background:#242426; color:var(--sg-text); box-shadow:0 12px 38px #000b; }
+.menu-profile-head { padding:13px 12px 10px; background:#242426; border-color:#36363b; }
+.menu-account-top { gap:8px; }
+.menu-account { gap:10px; }
+.menu-avatar { width:42px; height:42px; flex:0 0 42px; border:0; background:#366caf; }
+.menu-account-copy { gap:2px; }
+.menu-account-copy strong { color:var(--sg-text); font-size:14px; font-weight:600; }
+.menu-account-copy small,.menu-account-copy span { color:#b6b6bb; font-size:11px; }
+.menu-account-expand { min-width:36px; height:36px; border-radius:6px; background:transparent; color:var(--sg-text); }
+.menu-account-expand:hover { background:#303034; }
+.account-switcher-list { padding:3px 0; }
+.account-switcher-item { min-height:48px; padding:7px 9px; border-radius:6px; color:var(--sg-text); }
+.account-switcher-item:hover { background:#303034; }
+.account-switcher-avatar { width:34px; height:34px; border-radius:50%; background:#366caf; }
+.account-switcher-copy strong { color:var(--sg-text); }
+.account-switcher-copy small { color:var(--sg-muted); }
+.menu-add-account { min-height:38px; color:var(--sg-blue); border-radius:6px; }
+.menu-add-account:hover { background:#303034; }
+.menu-section { padding:5px 7px; border-color:#36363b; }
+.menu-item { min-height:42px; height:42px; padding:0 10px; gap:12px; border-radius:6px; color:var(--sg-text); font-size:13px; }
+.menu-item:hover,.menu-back:hover { background:#303034; color:#fff; }
+.menu-icon { width:22px; height:22px; color:#a5a5aa; }
+.menu-icon svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.menu-chevron,.menu-back { color:var(--sg-muted); }
+.menu-more-heading { padding:10px 13px 3px; color:#929297; font-size:11px; }
+.menu-footer { padding:10px 13px; color:#d0d0d4; border-top:1px solid #36363b; }
+.menu-footer span { color:#929297; }
+.menu-admin-tag { color:var(--sg-blue); }
+
+/* Authentication and country selector */
+.auth-screen { background:#181819eF; backdrop-filter:blur(8px); }
+.auth-card { max-height:calc(100dvh - 28px); overflow:auto; padding:27px 25px; border:1px solid #36363b; border-radius:12px; background:#232326; color:var(--sg-text); box-shadow:0 18px 55px #0009; }
+.auth-card h1 { color:var(--sg-text); font-size:23px; font-weight:600; }
+.auth-subtitle,.auth-notice { color:var(--sg-muted); }
+.auth-card label,.field-caption { color:#d0d0d4; }
+.auth-card input,.auth-card .phone-input-row,.country-picker-button { background:#303034; border-color:#414147; color:var(--sg-text); }
+.auth-card input:focus,.country-picker-button:focus-visible { border-color:var(--sg-blue); }
+.auth-methods { gap:4px; padding:4px; border-radius:7px; background:#303034; }
+.auth-method { border-radius:6px; color:var(--sg-muted); }
+.auth-method.active,.auth-submit { background:#366caf; color:#fff; }
+.auth-submit { min-height:42px; border-radius:7px; font-weight:600; }
+.auth-switch { color:var(--sg-blue); }
+.country-picker-panel { background:#242426; border-color:#414147; }
+.country-option { background:transparent; color:var(--sg-text); }
+.country-option:hover,.country-option:focus { background:#303034; }
+.country-name { color:var(--sg-text); }
+.country-dial { color:var(--sg-muted); }
+
+/* Shared dialogs and profile screens */
+.gift-modal,.friends-modal,.send-gift-modal,.creator-modal,.wallet-modal,.nft-modal { background:#000b; backdrop-filter:blur(5px); }
+.gift-card,.friends-card,.send-gift-card,.creator-card,.wallet-card,.nft-card {
+  background:#232326; border:1px solid #36363b; border-radius:10px; color:var(--sg-text); box-shadow:0 18px 55px #000a;
+}
+.gift-close { width:32px; height:32px; display:grid; place-items:center; border-radius:50%; background:#303034; color:#d0d0d4; }
+.gift-close:hover { background:#414147; color:#fff; }
+.profile-card { max-height:min(92dvh,820px); overflow:auto; }
+.profile-cover { background:linear-gradient(120deg,#284e7d,#366caf); }
+.profile-card h2,.friends-header h2,.send-gift-card h2,.wallet-header h2,.nft-header h2,.creator-header h2 { color:var(--sg-text); }
+.profile-card>p,.friends-header p,.nft-header p { color:var(--sg-muted); }
+.profile-tabs { border-color:#36363b; background:#303034; }
+.profile-tab { color:#a0a0a4; }
+.profile-tab.active { color:var(--sg-blue); border-color:var(--sg-blue); background:#303034; }
+.profile-section-title { color:#e5e5e7; }
+.profile-footnote,.wallet-footnote,.wallet-muted,.nft-market-note { color:#929297!important; }
+.gift-profile-summary,.profile-demo-row,.profile-balance-card,.premium-list li { background:#303034; border-color:#414147; color:var(--sg-text); }
+.gift-profile-summary small,.profile-demo-row small,.profile-balance-card small { color:var(--sg-muted); }
+.profile-demo-row b { color:var(--sg-blue); }
+.premium-hero { background:linear-gradient(135deg,#263f62,#366caf); }
+.premium-list { color:#d0d0d4; }
+.premium-list li { border-bottom-color:#36363b; }
+.premium-action { background:#366caf; color:#fff; border-radius:7px; }
+
+/* Friends, requests, verified badges and search results */
+.friends-card { width:min(100%,520px); max-height:min(90dvh,800px); overflow:auto; padding:22px; }
+.friends-header { border-bottom:1px solid #36363b; padding:0 38px 13px 0; }
+.friends-header h2 { margin:0 0 4px; font-size:21px; }
+.friends-header p { margin:0; font-size:12px; }
+.friends-search-label,.creator-tools label,.send-gift-note-label { color:#d0d0d4; font-size:12px; }
+.friends-search,.creator-tools input,.send-gift-card input { width:100%; min-height:42px; border:1px solid #414147; border-radius:7px; background:#303034; color:var(--sg-text); padding:9px 11px; }
+.friends-search:focus,.creator-tools input:focus,.send-gift-card input:focus { outline:0; border-color:var(--sg-blue); }
+.friends-section { border-top:1px solid #36363b; padding-top:14px; margin-top:16px; }
+.friends-section h3 { color:#e5e5e7; font-size:13px; }
+.friends-section h3 span { color:var(--sg-blue); }
+.friends-hint,.creator-note { color:#929297; font-size:12px; }
+.friend-row { display:flex; align-items:center; gap:11px; min-height:58px; padding:8px 0; border-bottom:1px solid #36363b; }
+.friend-avatar { width:40px; height:40px; flex:0 0 40px; display:grid; place-items:center; border-radius:50%; background:#366caf; color:#fff; font-weight:600; }
+.friend-copy { min-width:0; flex:1; display:flex; flex-direction:column; gap:3px; }
+.friend-copy strong { color:var(--sg-text); font-size:13px; }
+.friend-copy small { color:var(--sg-muted); font-size:11px; }
+.friend-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.friend-action { min-height:32px; padding:5px 10px; border:1px solid #414147; border-radius:6px; background:#303034; color:#e5e5e7; font-size:11px; cursor:pointer; }
+.friend-action.primary { border-color:#366caf; background:#366caf; color:#fff; }
+.verified-badge { display:inline-grid; place-items:center; width:16px; height:16px; margin-left:4px; border-radius:50%; background:#64b5ef; color:#18212a!important; font-size:10px; font-weight:900; }
+
+/* Gift picker, collectible collection, wallet and creator console */
+.send-gift-card { width:min(100%,460px); max-height:90dvh; overflow:auto; padding:24px; }
+.send-gift-heading { font-size:35px; }
+.send-gift-brand,.wallet-eyebrow { color:var(--sg-blue); font-size:10px; font-weight:750; letter-spacing:.12em; }
+.send-gift-card h2 { margin:7px 0; font-size:21px; }
+.send-gift-recipient,.send-gift-footnote { color:var(--sg-muted); font-size:12px; }
+.send-gift-category-tabs,.nft-store-tabs,.wallet-tabs { display:flex; gap:5px; padding:4px; border-radius:7px; background:#303034; }
+.send-gift-category,.nft-store-tab,.wallet-tab { flex:1; min-height:34px; border:0; border-radius:5px; background:transparent; color:var(--sg-muted); font-size:12px; cursor:pointer; }
+.send-gift-category.active,.nft-store-tab.active,.wallet-tab.active { background:#366caf; color:#fff; }
+.send-gift-grid,.nft-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:13px 0; }
+.send-gift-option,.nft-item-card { min-width:0; padding:12px 9px; border:1px solid #414147; border-radius:8px; background:#303034; color:var(--sg-text); }
+.send-gift-art,.send-gift-preview-art,.nft-item-art { display:grid; place-items:center; min-height:70px; border-radius:7px; background:#242426; font-size:32px; }
+.send-gift-option strong,.nft-item-card strong { display:block; margin-top:7px; color:var(--sg-text); font-size:12px; }
+.send-gift-free,.nft-market-price,.nft-rarity { display:block; margin-top:4px; color:var(--sg-muted); font-size:10px; }
+.send-gift-selected { display:flex; align-items:center; gap:10px; padding:10px; border:1px solid #414147; border-radius:7px; background:#303034; }
+.send-gift-selected>div { min-width:0; flex:1; }
+.send-gift-selected strong { color:var(--sg-text); font-size:12px; }
+.send-gift-selected small { display:block; color:var(--sg-muted); font-size:10px; }
+.send-gift-submit,.nft-buy-button,.wallet-primary-action { width:100%; min-height:40px; border:0; border-radius:7px; background:#366caf; color:#fff; font-weight:600; cursor:pointer; }
+.send-gift-submit:disabled,.nft-buy-button:disabled { opacity:.45; cursor:not-allowed; }
+.nft-card { width:min(100%,620px); max-height:90dvh; overflow:auto; padding:22px; }
+.nft-header { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; }
+.nft-header h2 { margin:4px 0; font-size:22px; }
+.nft-market-balance,.nft-collection-summary { display:flex; align-items:center; justify-content:space-between; margin:12px 0; padding:11px 13px; border:1px solid #414147; border-radius:7px; background:#303034; color:var(--sg-muted); font-size:12px; }
+.nft-market-balance strong,.nft-collection-summary strong { color:var(--sg-blue); }
+.nft-item-card { text-align:center; }
+.nft-buy-button { margin-top:9px; min-height:34px; font-size:11px; }
+.wallet-card { width:min(100%,520px); max-height:90dvh; overflow:auto; padding:22px; }
+.wallet-header,.creator-header { display:flex; align-items:center; justify-content:space-between; gap:15px; }
+.wallet-brand { display:flex; align-items:center; gap:10px; }
+.wallet-brand-mark { display:grid; place-items:center; width:40px; height:40px; border-radius:50%; background:#366caf; color:white; font-weight:800; }
+.wallet-header h2 { margin:2px 0; font-size:22px; }
+.wallet-account-strip,.wallet-asset-row { display:flex; align-items:center; gap:10px; padding:12px; border:1px solid #414147; border-radius:8px; background:#303034; }
+.wallet-account-strip>div,.wallet-asset-row>span:nth-child(2) { min-width:0; flex:1; display:flex; flex-direction:column; }
+.wallet-account-strip strong,.wallet-asset-row strong { color:var(--sg-text); font-size:12px; }
+.wallet-account-strip small,.wallet-asset-row small { color:var(--sg-muted); font-size:10px; }
+.wallet-network-pill { color:var(--sg-blue); font-size:10px; font-weight:800; }
+.wallet-warning { margin:12px 0; padding:11px; border:1px solid #75633a; border-radius:7px; background:#393326; color:#e7d7ac; font-size:11px; }
+.wallet-warning strong,.wallet-warning span { display:block; }
+.wallet-balance-panel { margin:12px 0; padding:18px; border-radius:8px; background:linear-gradient(125deg,#366caf,#284e7d 65%,#232f43); color:#fff; }
+.wallet-balance-panel>strong { display:block; margin:4px 0; font-size:30px; }
+.wallet-balance-panel>small { color:#d5e5f7; font-size:10px; }
+.wallet-quick-actions { display:flex; gap:8px; margin-top:15px; }
+.wallet-quick-actions button { flex:1; min-height:48px; border:1px solid #ffffff30; border-radius:7px; background:#ffffff15; color:#fff; font-size:17px; }
+.wallet-quick-actions button span { display:block; font-size:10px; }
+.wallet-tabs { margin:12px 0; }
+.wallet-overview-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
+.wallet-overview-grid>div { padding:12px; border:1px solid #414147; border-radius:7px; background:#303034; }
+.wallet-overview-grid span,.wallet-overview-grid strong { display:block; }
+.wallet-overview-grid span { color:var(--sg-muted); font-size:10px; }
+.wallet-overview-grid strong { margin-top:5px; color:var(--sg-text); font-size:17px; }
+.wallet-asset-row { margin:8px 0; }
+.wallet-empty-activity { padding:25px 10px; text-align:center; color:var(--sg-muted); }
+.wallet-empty-activity small { display:block; margin-top:5px; }
+.wallet-footnote { margin:13px 0 0; color:#929297; font-size:10px; line-height:1.5; }
+.creator-card { width:min(100%,620px); max-height:90dvh; overflow:auto; padding:22px; }
+.creator-header h2 { margin:0; font-size:21px; }
+.creator-header p { margin:4px 0 0; color:var(--sg-muted); font-size:11px; }
+.creator-access { display:flex; align-items:center; gap:9px; margin:15px 0; padding:10px; border-radius:7px; background:#303034; }
+.creator-access-dot { width:8px; height:8px; border-radius:50%; background:#62c88c; }
+.creator-access strong,.creator-access small { display:block; }
+.creator-access strong { font-size:12px; }
+.creator-access small { color:var(--sg-muted); font-size:10px; }
+.creator-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
+.creator-stats>div { padding:12px; border:1px solid #414147; border-radius:7px; background:#303034; text-align:center; }
+.creator-stats strong,.creator-stats small { display:block; }
+.creator-stats strong { color:var(--sg-blue); font-size:20px; }
+.creator-stats small { color:var(--sg-muted); font-size:10px; }
+.creator-tools { padding:13px 0; border-top:1px solid #36363b; }
+.creator-tools h3 { margin:0 0 5px; color:var(--sg-text); font-size:14px; }
+.creator-tools p { color:var(--sg-muted); font-size:11px; }
+.creator-user-row { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #36363b; }
+.creator-user-info { min-width:0; flex:1; }
+.creator-user-info strong,.creator-user-info small { display:block; overflow-wrap:anywhere; }
+.creator-user-info strong { color:var(--sg-text); font-size:12px; }
+.creator-user-info small { color:var(--sg-muted); font-size:10px; }
+.creator-verify-toggle,.creator-balance-open { min-height:32px; padding:5px 9px; border:1px solid #414147; border-radius:6px; background:#303034; color:var(--sg-text); font-size:10px; cursor:pointer; }
+.creator-balance-panel { margin:9px 0; padding:12px; border:1px solid #414147; border-radius:8px; background:#303034; }
+.creator-balance-current { color:var(--sg-blue); font-size:12px; }
+.creator-balance-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:9px; }
+.creator-balance-form input,.creator-balance-form select { min-width:0; min-height:36px; padding:7px; border:1px solid #414147; border-radius:6px; background:#242426; color:var(--sg-text); }
+.creator-balance-history-title { margin-top:12px; color:var(--sg-muted); font-size:11px; }
+.demo-history-row { display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px solid #414147; color:var(--sg-muted); font-size:10px; }
+
+/* Small-screen layout and reduced motion */
+@media (max-width:720px) {
+  .app { grid-template-columns:minmax(0,1fr); }
+  .sidebar,.side-header,.side-footer { background:var(--sg-bg); }
+  .side-header { height:56px; }
+  .chat-header { height:56px; padding:0 9px; }
+  .chat-item { min-height:68px; padding:7px 9px; }
+  .messages { padding:15px 10px; }
+  .message { max-width:88%; }
+  .composer { width:calc(100% - 16px); margin-bottom:8px; }
+  .main-menu { top:50px; left:7px; width:min(300px,calc(100vw - 14px)); max-height:calc(100dvh - 62px); }
+  .friends-card,.send-gift-card,.wallet-card,.nft-card,.creator-card { max-height:calc(100dvh - 20px); padding:17px; }
+  .friends-modal,.send-gift-modal,.wallet-modal,.nft-modal,.creator-modal,.gift-modal { padding:10px; }
+  .send-gift-grid,.nft-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .creator-balance-form { grid-template-columns:1fr; }
+  .profile-cover { margin-left:-17px; margin-right:-17px; }
+}
+@media (max-width:380px) {
+  .brand { font-size:15px; }
+  .filter-tab { padding-inline:3px; font-size:11px; }
+  .avatar { flex-basis:43px; width:43px; height:43px; }
+  .chat-item { gap:8px; }
+  .friends-card,.send-gift-card,.wallet-card,.nft-card,.creator-card { padding:14px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+}
