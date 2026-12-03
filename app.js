@@ -424,7 +424,7 @@
     renderAccountSwitcher();
   });
   document.addEventListener("click",event=>{if(!mainMenu.contains(event.target)&&!$("menuButton").contains(event.target))closeMainMenu()});
-  document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMainMenu();giftModal.classList.add("hidden");$("sendGiftModal").classList.add("hidden")}});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMainMenu();giftModal.classList.add("hidden");$("sendGiftModal").classList.add("hidden");$("walletModal").classList.add("hidden");$("nftModal").classList.add("hidden")}});
   $("menuMoreBack").addEventListener("click",()=>{
     $("menuMore").classList.add("hidden");$("menuPrimary").classList.remove("hidden");mainMenu.classList.remove("more-open");
   });
@@ -452,6 +452,8 @@
     else if(action==="archive")toast("Архив чатов пока не реализован");
     else if(action==="stories")toast("Истории пока не реализованы");
     else if(action==="gifts"){openProfileTab("gifts");}
+    else if(action==="wallet"){openWallet("overview");}
+    else if(action==="nft"){void openNftCollection();}
     else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Creator Console");return;}try{creatorAccess=await backend.isCreator();if(!creatorAccess){toast("У этого аккаунта нет прав Creator");return;}$("creatorModal").classList.remove("hidden");void refreshCreatorConsole();}catch(error){toast("Не удалось проверить права Creator: "+error.message);}}
     else if(action==="settings")toast("Настройки уведомлений и приватности ещё разрабатываются");
     else if(action==="about")toast("WinGram — независимый мессенджер");
@@ -564,6 +566,48 @@
     $("profilePremium").classList.toggle("hidden",tab!=="premium");
     $("giftTitle").textContent=tab==="premium"?"WinGram Premium":"Мой профиль";
   }
+  async function loadOwnedGifts(){
+    if(!remote||!user)return [];
+    try{return await backend.listMyGifts()}catch(error){toast("Не удалось загрузить коллекцию: "+error.message);return []}
+  }
+  async function syncWalletCounts(){
+    const gifts=await loadOwnedGifts();
+    $("walletGiftCount").textContent=String(gifts.length);
+    $("walletNftCount").textContent=String(gifts.length);
+    $("walletAssetNftCount").textContent=String(gifts.length);
+    return gifts;
+  }
+  function openWallet(tab="overview"){
+    $("walletModal").classList.remove("hidden");
+    document.querySelectorAll("[data-wallet-tab]").forEach(button=>button.classList.toggle("active",button.dataset.walletTab===tab));
+    ["overview","assets","activity"].forEach(name=>$("wallet"+name[0].toUpperCase()+name.slice(1)).classList.toggle("hidden",name!==tab));
+    void syncWalletCounts();
+  }
+  async function openNftCollection(){
+    $("nftModal").classList.remove("hidden");
+    const root=$("nftCollection");root.replaceChildren();
+    const loading=document.createElement("p");loading.className="wallet-muted";loading.textContent="Загружаем коллекцию…";root.append(loading);
+    const gifts=await loadOwnedGifts();root.replaceChildren();
+    $("nftOwnedCount").textContent=String(gifts.length);
+    if(!gifts.length){
+      const empty=document.createElement("p");empty.className="nft-empty";empty.textContent=remote&&user?"Коллекция пока пуста. Полученные подарки появятся здесь.":"Войди в аккаунт, чтобы увидеть полученные подарки.";root.append(empty);return;
+    }
+    gifts.forEach(gift=>{
+      const data=giftCatalog.find(item=>item.code===gift.gift_code)||giftCatalog[0];
+      const card=document.createElement("article");card.className="nft-item-card";
+      const art=document.createElement("div");art.className="nft-item-art";art.textContent=data.emoji;
+      const name=document.createElement("strong");name.textContent=data.name;
+      const rarity=document.createElement("span");rarity.className="nft-rarity";rarity.textContent=data.rarity;
+      const sender=document.createElement("small");sender.textContent="От "+(gift.sender?.display_name||gift.sender?.username||"пользователя WinGram");
+      card.append(art,name,rarity,sender);root.append(card);
+    });
+  }
+  document.querySelectorAll("[data-wallet-tab]").forEach(button=>button.addEventListener("click",()=>openWallet(button.dataset.walletTab)));
+  $("walletClose").addEventListener("click",()=>$("walletModal").classList.add("hidden"));
+  $("walletModal").addEventListener("click",event=>{if(event.target===$("walletModal"))$("walletModal").classList.add("hidden")});
+  $("walletOpenNft").addEventListener("click",()=>{ $("walletModal").classList.add("hidden");void openNftCollection();});
+  $("nftClose").addEventListener("click",()=>$("nftModal").classList.add("hidden"));
+  $("nftModal").addEventListener("click",event=>{if(event.target===$("nftModal"))$("nftModal").classList.add("hidden")});
   $("giftClose").addEventListener("click",()=>giftModal.classList.add("hidden"));
   $("creatorClose").addEventListener("click",()=> $("creatorModal").classList.add("hidden"));
   $("creatorModal").addEventListener("click",event=>{if(event.target===$("creatorModal"))$("creatorModal").classList.add("hidden")});
