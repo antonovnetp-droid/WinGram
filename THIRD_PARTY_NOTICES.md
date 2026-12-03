@@ -1,0 +1,26 @@
+# Third-party notices
+
+## Telegram for Android
+
+This project adapts selected interface structures and interaction patterns from the official Telegram for Android source release **11.4.2 (build 5469)** supplied by the project maintainer.
+
+- Upstream source: https://github.com/DrKLO/Telegram
+- Upstream project: Telegram for Android
+- Relevant source components consulted for this web adaptation:
+  - `TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java`
+  - `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java`
+  - `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java`
+  - `TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java`
+  - `TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java`
+  - `TMessagesProj/src/main/java/org/telegram/ui/Cells/DrawerProfileCell.java`
+  - `TMessagesProj/src/main/java/org/telegram/ui/Cells/DrawerActionCell.java`
+  - `TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java`
+  - `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java`
+- Upstream license: GNU General Public License, version 2 (GPL-2.0-only). A copy is provided in [LICENSE](./LICENSE).
+- WinGram modifications: adapted for a browser-based messenger and changed to WinGram branding and web interaction model. Modification date for this milestone: 2026-12-03.
+
+WinGram is unofficial and is not affiliated with, endorsed by, or sponsored by Telegram. The Telegram name and standard Telegram logo are not used as WinGram branding.
+
+## Other dependencies
+
+The web app optionally loads Supabase JS v2 from jsDelivr. Supabase JS is a separate dependency and remains under its own license; consult the package's upstream license for the version served.
