@@ -591,25 +591,61 @@
     ["overview","assets","activity"].forEach(name=>$("wallet"+name[0].toUpperCase()+name.slice(1)).classList.toggle("hidden",name!==tab));
     void syncWalletCounts();
   }
-  async function openNftCollection(){
-    $("nftModal").classList.remove("hidden");
-    const root=$("nftCollection");root.replaceChildren();
-    const loading=document.createElement("p");loading.className="wallet-muted";loading.textContent="Загружаем коллекцию…";root.append(loading);
-    const gifts=await loadOwnedGifts();root.replaceChildren();
-    $("nftOwnedCount").textContent=String(gifts.length);
-    if(!gifts.length){
-      const empty=document.createElement("p");empty.className="nft-empty";empty.textContent=remote&&user?"Коллекция пока пуста. Полученные подарки появятся здесь.":"Войди в аккаунт, чтобы увидеть полученные подарки.";root.append(empty);return;
-    }
-    gifts.forEach(gift=>{
-      const data=giftCatalog.find(item=>item.code===gift.gift_code)||giftCatalog[0];
+  const nftPrices={star:60,heart:80,cake:100,rocket:140,trophy:180,flower:90,planet:220,diamond:300};
+  function nftStorageKey(){return "wingram-demo-nft-v1:"+String(user?.id||"guest")}
+  function readDemoNfts(){try{const value=JSON.parse(localStorage.getItem(nftStorageKey())||'{"balance":500,"owned":[]}');return {balance:Number.isFinite(value.balance)?Math.max(0,value.balance):500,owned:Array.isArray(value.owned)?value.owned:[]}}catch{return {balance:500,owned:[]}}}
+  function writeDemoNfts(value){try{localStorage.setItem(nftStorageKey(),JSON.stringify(value));return true}catch{return false}}
+  function renderNftMarket(){
+    const state=readDemoNfts(),root=$("nftMarketGrid");$("nftDemoBalance").textContent=state.balance+" ⭐";root.replaceChildren();
+    giftCatalog.forEach(item=>{
+      const card=document.createElement("article");card.className="nft-item-card nft-market-card";
+      const art=document.createElement("div");art.className="nft-item-art";art.textContent=item.emoji;
+      const name=document.createElement("strong");name.textContent=item.name;
+      const rarity=document.createElement("span");rarity.className="nft-rarity";rarity.textContent=item.rarity;
+      const price=document.createElement("small");price.className="nft-market-price";price.textContent=nftPrices[item.code]+" ⭐";
+      const owned=state.owned.some(entry=>entry.code===item.code);
+      const buy=document.createElement("button");buy.type="button";buy.className="nft-buy-button";buy.textContent=owned?"Уже куплено":"Купить";
+      buy.disabled=owned||state.balance<nftPrices[item.code];buy.dataset.nftBuy=item.code;
+      card.append(art,name,rarity,price,buy);root.append(card);
+    });
+  }
+  function renderOwnedNfts(){
+    const state=readDemoNfts(),root=$("nftCollection");root.replaceChildren();$("nftOwnedCount").textContent=String(state.owned.length);
+    if(!state.owned.length){const empty=document.createElement("p");empty.className="nft-empty";empty.textContent="Коллекция пока пуста. Загляни в магазин!";root.append(empty);return}
+    state.owned.forEach(entry=>{
+      const data=giftCatalog.find(item=>item.code===entry.code);if(!data)return;
       const card=document.createElement("article");card.className="nft-item-card";
       const art=document.createElement("div");art.className="nft-item-art";art.textContent=data.emoji;
       const name=document.createElement("strong");name.textContent=data.name;
       const rarity=document.createElement("span");rarity.className="nft-rarity";rarity.textContent=data.rarity;
-      const sender=document.createElement("small");sender.textContent="От "+(gift.sender?.display_name||gift.sender?.username||"пользователя WinGram");
-      card.append(art,name,rarity,sender);root.append(card);
+      const date=document.createElement("small");date.textContent="Получено: "+new Date(entry.purchasedAt).toLocaleDateString("ru-RU");
+      card.append(art,name,rarity,date);root.append(card);
     });
   }
+  async function openNftCollection(){
+    $("nftModal").classList.remove("hidden");
+    document.querySelectorAll("[data-nft-tab]").forEach(button=>button.classList.toggle("active",button.dataset.nftTab==="market"));
+    $("nftMarketPanel").classList.remove("hidden");$("nftOwnedPanel").classList.add("hidden");
+    renderNftMarket();renderOwnedNfts();
+  }
+  document.querySelectorAll("[data-nft-tab]").forEach(button=>button.addEventListener("click",()=>{
+    const tab=button.dataset.nftTab;
+    document.querySelectorAll("[data-nft-tab]").forEach(item=>item.classList.toggle("active",item===button));
+    $("nftMarketPanel").classList.toggle("hidden",tab!=="market");
+    $("nftOwnedPanel").classList.toggle("hidden",tab!=="owned");
+    if(tab==="market")renderNftMarket();else renderOwnedNfts();
+  }));
+  $("nftMarketGrid").addEventListener("click",event=>{
+    const button=event.target.closest("[data-nft-buy]");if(!button)return;
+    const code=button.dataset.nftBuy,price=nftPrices[code],item=giftCatalog.find(entry=>entry.code===code);
+    if(!item||!Number.isInteger(price))return;
+    const state=readDemoNfts();
+    if(state.owned.some(entry=>entry.code===code)){toast("Этот предмет уже есть в коллекции");return}
+    if(state.balance<price){toast("Не хватает демо-звёзд");return}
+    state.balance-=price;state.owned.push({code,purchasedAt:new Date().toISOString()});
+    if(!writeDemoNfts(state)){toast("Не удалось сохранить покупку в этом браузере");return}
+    renderNftMarket();renderOwnedNfts();toast("Предмет добавлен в коллекцию!");
+  });
   document.querySelectorAll("[data-wallet-tab]").forEach(button=>button.addEventListener("click",()=>openWallet(button.dataset.walletTab)));
   $("walletClose").addEventListener("click",()=>$("walletModal").classList.add("hidden"));
   $("walletModal").addEventListener("click",event=>{if(event.target===$("walletModal"))$("walletModal").classList.add("hidden")});
