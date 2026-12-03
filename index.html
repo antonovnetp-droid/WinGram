@@ -206,9 +206,17 @@
     <div class="send-gift-card">
       <button class="gift-close" id="sendGiftClose" type="button" aria-label="Закрыть">×</button>
       <div class="send-gift-heading">🎁</div>
+      <div class="send-gift-brand">WINGRAM GIFTS</div>
       <h2 id="sendGiftTitle">Отправить подарок</h2>
       <p class="send-gift-recipient" id="sendGiftRecipient">Выбери подарок для друга</p>
+      <div class="send-gift-category-tabs" role="tablist" aria-label="Категории подарков">
+        <button type="button" class="send-gift-category active" data-gift-category="all">Все</button>
+        <button type="button" class="send-gift-category" data-gift-category="Обычный">Обычные</button>
+        <button type="button" class="send-gift-category" data-gift-category="Редкий">Редкие</button>
+        <button type="button" class="send-gift-category" data-gift-category="Эпический">Коллекционные</button>
+      </div>
       <div class="send-gift-grid" id="sendGiftGrid"></div>
+      <div class="send-gift-selected" id="sendGiftSelected"><span>🎁</span><div><strong>Подарок не выбран</strong><small>Нажми на карточку, чтобы посмотреть подарок</small></div><b>Бесплатно</b></div>
       <label class="send-gift-note-label" for="sendGiftNote">Подпись (необязательно)</label>
       <input id="sendGiftNote" maxlength="120" placeholder="Напиши пару тёплых слов">
       <button class="send-gift-submit" id="sendGiftSubmit" type="button" disabled>Отправить подарок</button>
