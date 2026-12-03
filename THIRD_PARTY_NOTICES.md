@@ -1,3 +1,4 @@
+<!-- Modified 2026-12-03: clarified upstream GPL-2.0-or-later terms. -->
 # Third-party notices
 
 ## Telegram for Android
@@ -16,7 +17,7 @@ This project adapts selected interface structures and interaction patterns from 
   - `TMessagesProj/src/main/java/org/telegram/ui/Cells/DrawerActionCell.java`
   - `TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java`
   - `TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java`
-- Upstream license: GNU General Public License, version 2 (GPL-2.0-only). A copy is provided in [LICENSE](./LICENSE).
+- Upstream license: GNU General Public License, version 2 or later (GPL-2.0-or-later). A copy is provided in [LICENSE](./LICENSE).
 - WinGram modifications: adapted for a browser-based messenger and changed to WinGram branding and web interaction model. Modification date for this milestone: 2026-12-03.
 
 WinGram is unofficial and is not affiliated with, endorsed by, or sponsored by Telegram. The Telegram name and standard Telegram logo are not used as WinGram branding.
