@@ -1,6 +1,7 @@
+<!-- Modified 2026-12-03: documented GPL-2.0-or-later source adaptation. -->
 # WinGram
 
-WinGram is an independent, responsive web messenger prototype. This repository is distributed under **GNU GPL v2**; see [LICENSE](./LICENSE).
+WinGram is an independent, responsive web messenger prototype. This repository is distributed under **GNU GPL v2 or later**; see [LICENSE](./LICENSE).
 
 The project includes a web adaptation of selected interface structures from Telegram for Android 11.4.2 (build 5469). It is unofficial and is not affiliated with Telegram. Attribution, source paths, and adaptation notes are in [SOURCE_ORIGIN.md](./SOURCE_ORIGIN.md) and [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
@@ -54,4 +55,4 @@ The interface port is based on the user-supplied Telegram Android 11.4.2-5469 so
 
 ## License
 
-WinGram is licensed under GNU GPL version 2 only. The full license text is in [LICENSE](./LICENSE). Third-party components retain their own licenses as listed in the notices file.
+WinGram is licensed under GNU GPL version 2 or (at your option) any later version. The full license text is in [LICENSE](./LICENSE). Third-party components retain their own licenses as listed in the notices file.
