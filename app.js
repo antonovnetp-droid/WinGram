@@ -22,6 +22,37 @@
   function loadDemo(){try{return JSON.parse(localStorage.getItem("wingram-demo-chats")) || seed}catch{return seed}}
   function persistDemo(){try{localStorage.setItem("wingram-demo-chats",JSON.stringify(chats))}catch{}}
   function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)}
+  function renderHandle(target, username, verified){
+    target.replaceChildren();
+    if(!username)return;
+    target.append(document.createTextNode("@"+username));
+    if(verified){const badge=document.createElement("span");badge.className="verified-badge";badge.textContent="✓";badge.title="Подтверждённый аккаунт WinGram";badge.setAttribute("aria-label","Подтверждённый аккаунт");target.append(badge)}
+  }
+  async function clearAccountChannels(){
+    if(channel){await backend.unsubscribe(channel);channel=null}
+    if(friendChannel){await backend.unsubscribe(friendChannel);friendChannel=null}
+  }
+  function renderAccountSwitcher(){
+    const root=$("accountSwitcherList");if(!root||!remote)return;
+    root.replaceChildren();
+    backend.listAccounts().forEach(account=>{
+      const button=document.createElement("button");button.type="button";
+      button.className="account-switcher-item"+(account.id===user?.id?" active":"");
+      const avatar=document.createElement("span");avatar.className="account-switcher-avatar";avatar.textContent=(account.name||"W").slice(0,1).toUpperCase();
+      const copy=document.createElement("span");copy.className="account-switcher-copy";
+      const name=document.createElement("strong");name.textContent=account.name||"WinGram";
+      const sub=document.createElement("small");sub.textContent=account.username?"@"+account.username:(account.virtualNumber||"Аккаунт WinGram");
+      copy.append(name,sub);button.append(avatar,copy);
+      if(account.id===user?.id){const check=document.createElement("span");check.className="account-switcher-check";check.textContent="✓";button.append(check)}
+      button.addEventListener("click",async()=>{
+        if(account.id===user?.id){closeMainMenu();return}
+        button.disabled=true;
+        try{await clearAccountChannels();const session=await backend.switchAccount(account.storageKey);closeMainMenu();await applySession(session);toast("Аккаунт переключён")}
+        catch(error){button.disabled=false;toast("Не удалось переключить аккаунт: "+error.message)}
+      });
+      root.append(button);
+    });
+  }
   function initials(chat){return chat.avatar || chat.name?.slice(0,1).toUpperCase() || "W"}
   function timeOf(value){return value ? new Date(value).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}) : ""}
   function authNotice(message,error=false){$("authNotice").textContent=message;$("authNotice").classList.toggle("error",error)}
@@ -123,7 +154,9 @@
       const time=document.createElement("span");time.className="chat-time";time.textContent=last?(last.created_at?timeOf(last.created_at):last.time||""):"";
       top.append(name,time);
       const preview=document.createElement("div");preview.className="chat-preview";preview.textContent=last?(last.sender_id===user?.id||last.from==="out"?"Вы: ":"")+ (last.body||last.text):"Нет сообщений";
-      copy.append(top,preview);item.append(avatar,copy);
+      if(chat.username){const handle=document.createElement("small");handle.className="chat-username";renderHandle(handle,chat.username,chat.verified);copy.append(top,handle,preview)}
+      else copy.append(top,preview);
+      item.append(avatar,copy);
       if(chat.unread){const count=document.createElement("span");count.className="unread";count.textContent=chat.unread;item.append(count)}
       item.addEventListener("click",()=>openChat(chat.id));item.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openChat(chat.id)}});
       $("chatList").append(item);
@@ -172,7 +205,9 @@
     avatar.textContent = (person.display_name || person.username || "?").slice(0,1).toUpperCase();
     const copy = document.createElement("div"); copy.className = "friend-copy";
     const name = document.createElement("strong"); name.textContent = person.display_name || person.username || "Пользователь";
-    const detail = document.createElement("small"); detail.textContent = subtitle || (person.username ? "@" + person.username : (person.virtual_number || "Пользователь WinGram"));
+    const detail = document.createElement("small");
+    if(person.username && (!subtitle || subtitle.startsWith("@"))) renderHandle(detail, person.username, person.verified);
+    else detail.textContent = subtitle || person.virtual_number || "Пользователь WinGram";
     copy.append(name, detail); row.append(avatar, copy); return { row, copy };
   }
   async function refreshFriendPanel() {
@@ -271,6 +306,8 @@
   async function refreshRemote(){
     try{
       profile=await backend.getProfile(user.id);
+      backend.rememberAccount(user,profile);
+      renderAccountSwitcher();
       try{creatorAccess=await backend.isCreator()}catch{creatorAccess=false}
       if(!profile)throw new Error("Профиль ещё создаётся. Обнови страницу через несколько секунд.");
       $("connectionLabel").textContent=(profile.display_name||user.phone||"WinGram")+" · "+(profile.virtual_number||"");
@@ -280,7 +317,7 @@
         const other=row.members.filter(m=>m.user_id!==user.id);
         const first=other[0]?.profile;
         const name=row.kind==="group"?(row.title||"Группа"):((first?.display_name||first?.username||"Новый чат"));
-        return {id:row.id,name,group:row.kind==="group",avatar:name.slice(0,1).toUpperCase(),color:"#527f9f",messages:[],members:row.members};
+        return {id:row.id,name,username:first?.username||"",verified:Boolean(first?.verified),group:row.kind==="group",avatar:name.slice(0,1).toUpperCase(),color:"#527f9f",messages:[],members:row.members};
       });
       renderList();
       if(activeId&&!chats.some(c=>c.id===activeId)){activeId=null;$("chatView").classList.add("hidden");$("emptyState").classList.remove("hidden")}
@@ -387,7 +424,14 @@
       openProfileTab("gifts");
     }else if(action==="contacts"){$("newChatButton").click()}
     else if(action==="newchat"){$("newChatButton").click()}
-    else if(action==="add-account")toast("Переключение нескольких аккаунтов пока не подключено");
+    else if(action==="add-account"){
+      if(!remote){toast("Дополнительные аккаунты доступны после подключения Supabase");return}
+      const displayName=window.prompt("Имя нового аккаунта WinGram:");
+      if(displayName===null)return;
+      if(!displayName.trim()){toast("Имя аккаунта не может быть пустым");return}
+      try{await clearAccountChannels();const data=await backend.addAdditionalAnonymousAccount(displayName);await applySession(data.session);closeMainMenu();toast("Дополнительный аккаунт создан")}
+      catch(error){toast("Не удалось создать аккаунт: "+error.message)}
+    }
     else if(action==="calls")toast("Звонки появятся после подключения аудио- и видеосвязи");
     else if(action==="saved")toast("Избранное пока не синхронизируется между устройствами");
     else if(action==="archive")toast("Архив чатов пока не реализован");
@@ -454,7 +498,8 @@
   function openProfileTab(tab){
     giftModal.classList.remove("hidden");
     if(tab==="gifts")void refreshGiftCollection();
-    $("profileIdentity").textContent=(profile?.display_name||"Гость")+" · "+(profile?.virtual_number||"аккаунт WinGram")+(profile?.username?" · @"+profile.username:"");
+    $("profileIdentity").replaceChildren(document.createTextNode((profile?.display_name||"Гость")+" · "+(profile?.virtual_number||"аккаунт WinGram")));
+    if(profile?.username){const handle=document.createElement("span");handle.className="profile-handle";renderHandle(handle,profile.username,profile.verified);$("profileIdentity").append(handle)}
     document.querySelectorAll("[data-profile-tab]").forEach(button=>button.classList.toggle("active",button.dataset.profileTab===tab));
     $("profileGifts").classList.toggle("hidden",tab!=="gifts");
     $("profilePremium").classList.toggle("hidden",tab!=="premium");
