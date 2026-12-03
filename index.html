@@ -161,6 +161,14 @@
       </div>
     </div>
   </section>
+
+  <section class="creator-modal hidden" id="creatorModal" role="dialog" aria-modal="true" aria-labelledby="creatorTitle">
+    <div class="creator-card">
+      <header class="creator-header"><div><h2 id="creatorTitle">✦ Creator Console</h2><p>Панель создателя WinGram</p></div><button class="gift-close" id="creatorClose" type="button" aria-label="Закрыть">×</button></header>
+      <div class="creator-access"><span class="creator-access-dot"></span><div><strong>Доступ подтверждён</strong><small>Аккаунт @creator · роль Creator</small></div></div>
+      <p class="creator-note">Права аккаунта проверяются сервером. Управляющие инструменты будут добавляться сюда отдельно.</p>
+    </div>
+  </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./backend-config.js"></script>
