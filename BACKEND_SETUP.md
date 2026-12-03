@@ -1,43 +1,31 @@
 # WinGram backend setup
 
-The current website is a browser-only prototype. This guide adds a real hosted database and authentication provider using Supabase.
+The frontend is connected to the Supabase project in the repository's `backend-config.js` using its public publishable key. The key is designed for browser use; RLS is the security boundary.
 
-## 1. Create a Supabase project
+## Database
 
-Create a project in your own Supabase account. Keep the database password private. In **Project Settings → API**, copy the project URL and the public publishable/anon key.
+The base schema is in [supabase/schema.sql](./supabase/schema.sql). The connected project has the four application tables and RLS enabled. A follow-up migration moves authorization helper functions into the non-exposed `private` schema, restricts their execution, hardens the trigger functions, and adds `public.messages` to `supabase_realtime`.
 
-Do not use a service-role key in browser code. Do not send passwords, email login links, or verification codes to anyone.
+## Authentication
 
-## 2. Create the database tables and policies
+WinGram currently supports email/password registration and login. Passwords must be at least 10 characters. With email confirmation enabled, a new user must confirm their email before signing in. In Supabase Authentication URL Configuration, set the Site URL to:
 
-Open the Supabase SQL Editor and run [supabase/schema.sql](./supabase/schema.sql). It creates profiles, conversations, memberships and messages, plus row-level security policies.
+`https://antonovnetp-droid.github.io/WinGram/`
 
-The policies are the security boundary: users can read conversations only when they are members, and can send messages only as their own authenticated account.
+Add that exact URL to the allowed redirect URLs. Keep email confirmation enabled.
 
-## 3. Configure the browser client
+## Current frontend functionality
 
-Copy `backend-config.example.js` to `backend-config.js`, then replace the two placeholders with the project's URL and public publishable/anon key.
+- Sign-up and sign-in screens.
+- Profile display after login.
+- Load conversations, members and message history for the signed-in user.
+- Create a direct chat by entering another user's exact username.
+- Send and receive text messages using Supabase Realtime.
 
-The browser adapter in `backend.js` exposes email/password authentication, profile updates, user search, conversation creation, message history and realtime message subscriptions.
+To create a username, users can later be given a profile editor; until then the initial profile display name is set during registration. The current user-search flow searches the username field, so direct-chat discovery needs a username to be set in the profile. A profile editor is the next required feature for a usable public launch.
 
-The configuration file contains only public client settings. Never commit database passwords or service-role/secret keys.
+## Important limitations
 
-## 4. Enable authentication protections
+This is an early connected prototype, not a production-ready service. No group-management UI, voice/video calls, file uploads, push notifications, gifts/payments, moderation tools, account recovery UX, or admin console are implemented. The app does not verify phone-number ownership and does not reserve phone numbers. Do not treat unverified phone numbers as account identities.
 
-In Supabase Authentication settings:
-- Enable email confirmation.
-- Configure the allowed site URL and redirect URLs for the deployed WinGram domain.
-- Keep password and abuse protections enabled.
-- Use rate limits appropriate for a public application.
-
-For production, add an email provider and test account recovery before inviting users.
-
-## 5. Deploy the static frontend
-
-The current frontend can be hosted on any static web host that serves the repository root. Add `backend-config.js` as a deployment secret/file during the hosting setup; it is not included in the repository by default.
-
-## Current limitations
-
-This is a backend foundation, not a finished production service. Before public launch, WinGram still needs a fully integrated sign-in screen and chat UI, server-side moderation/reporting, account recovery testing, abuse controls, backups, privacy/terms pages, and security review. Voice/video calls, file storage, push notifications, gifts/payments and a trusted admin console are not implemented.
-
-Phone numbers are intentionally not treated as verified identifiers. If phone login is added later, ownership must be verified by a trusted provider before a number can be reserved. Never implement "first person to type a number owns it".
+Never add a service-role or secret key to frontend code. Do not share passwords or verification codes. Review security and abuse controls before inviting other people.
