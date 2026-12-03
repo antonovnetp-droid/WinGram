@@ -1,4 +1,4 @@
-/* Modified 2026-12-03: WinGram interaction layer adapted for the Telegram Android 11.4.2 UI port. See SOURCE_ORIGIN.md. Licensed under GPL-2.0-only. */
+/* Modified 2026-12-03: WinGram interaction layer adapted for the Telegram Android 11.4.2 UI port. See SOURCE_ORIGIN.md. Licensed under GPL-2.0-or-later. */
 (() => {
   const $ = id => document.getElementById(id);
   const seed = [
