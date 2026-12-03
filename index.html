@@ -74,6 +74,8 @@
           <div class="menu-more-heading">Дополнительные разделы</div>
           <div class="menu-section">
             <button class="menu-item" type="button" data-menu-action="gifts"><span class="menu-icon">🎁</span><span>Подарки и Premium</span></button>
+          <button class="menu-item" type="button" data-menu-action="nft"><span class="menu-icon">◇</span><span>NFT-коллекция</span></button>
+          <button class="menu-item" type="button" data-menu-action="wallet"><span class="menu-icon">▣</span><span>Wallet</span><small class="menu-admin-tag">DEMO</small></button>
             <button class="menu-item" type="button" data-menu-action="creator"><span class="menu-icon">✦</span><span>Creator Console</span><small class="menu-admin-tag">ADMIN</small></button>
             <button class="menu-item" type="button" data-menu-action="about"><span class="menu-icon">ⓘ</span><span>О WinGram</span></button>
           </div>
@@ -202,6 +204,48 @@
       <input id="sendGiftNote" maxlength="120" placeholder="Напиши пару тёплых слов">
       <button class="send-gift-submit" id="sendGiftSubmit" type="button" disabled>Отправить подарок</button>
       <p class="send-gift-footnote">Подарки бесплатные и не имеют денежной стоимости.</p>
+    </div>
+  </section>
+  <section class="wallet-modal hidden" id="walletModal" role="dialog" aria-modal="true" aria-labelledby="walletTitle">
+    <div class="wallet-card">
+      <header class="wallet-header">
+        <div><p class="wallet-eyebrow">WINGRAM · DEMO</p><h2 id="walletTitle">Wallet</h2></div>
+        <button class="gift-close" id="walletClose" type="button" aria-label="Закрыть">×</button>
+      </header>
+      <div class="wallet-warning"><strong>Демонстрационный интерфейс</strong><span>Это не настоящий криптокошелёк. Здесь нет блокчейн-подключения, приватных ключей, реальных токенов или денежных операций.</span></div>
+      <div class="wallet-balance-panel">
+        <span>Демо-баланс</span><strong>0.00 <small>WGR</small></strong><small>Тестовые единицы · не имеют стоимости</small>
+      </div>
+      <nav class="wallet-tabs" aria-label="Разделы кошелька">
+        <button type="button" class="wallet-tab active" data-wallet-tab="overview">Обзор</button>
+        <button type="button" class="wallet-tab" data-wallet-tab="assets">Активы</button>
+        <button type="button" class="wallet-tab" data-wallet-tab="activity">История</button>
+      </nav>
+      <section class="wallet-panel" id="walletOverview">
+        <div class="wallet-section-heading">Мои цифровые предметы <span id="walletNftCount">0</span></div>
+        <div class="wallet-overview-grid">
+          <div><span>Коллекционные подарки</span><strong id="walletGiftCount">0</strong></div>
+          <div><span>Демо-токены</span><strong>0.00 WGR</strong></div>
+        </div>
+        <button class="wallet-primary-action" type="button" id="walletOpenNft">Открыть NFT-коллекцию</button>
+      </section>
+      <section class="wallet-panel hidden" id="walletAssets">
+        <div class="wallet-asset-row"><span class="wallet-asset-icon">W</span><span><strong>WinGram Demo</strong><small>WGR · демонстрационный актив</small></span><b>0.00</b></div>
+        <div class="wallet-asset-row"><span class="wallet-asset-icon">◇</span><span><strong>Коллекционные подарки</strong><small>NFT-подобные предметы профиля</small></span><b id="walletAssetNftCount">0</b></div>
+        <p class="wallet-muted">Реальные криптовалюты и импорт внешних активов не поддерживаются.</p>
+      </section>
+      <section class="wallet-panel hidden" id="walletActivity">
+        <div class="wallet-empty-activity">Пока нет операций.<small>Демо-кошелёк не отправляет и не принимает транзакции.</small></div>
+      </section>
+      <p class="wallet-footnote">Не вводи сюда seed-фразы, пароли или ключи. Для настоящего кошелька этот демонстрационный экран не предназначен.</p>
+    </div>
+  </section>
+  <section class="nft-modal hidden" id="nftModal" role="dialog" aria-modal="true" aria-labelledby="nftTitle">
+    <div class="nft-card">
+      <header class="nft-header"><div><p class="wallet-eyebrow">WINGRAM · COLLECTIBLES</p><h2 id="nftTitle">Моя коллекция</h2><p>Подарки, полученные в WinGram</p></div><button class="gift-close" id="nftClose" type="button" aria-label="Закрыть">×</button></header>
+      <div class="nft-collection-summary"><span>Предметов в коллекции</span><strong id="nftOwnedCount">0</strong></div>
+      <div class="nft-grid" id="nftCollection"><p class="wallet-muted">Войди в аккаунт, чтобы загрузить коллекцию.</p></div>
+      <p class="wallet-footnote">Это внутренняя коллекция WinGram, а не NFT в блокчейне. Предметы не продаются и не имеют денежной стоимости.</p>
     </div>
   </section>
   <section class="creator-modal hidden" id="creatorModal" role="dialog" aria-modal="true" aria-labelledby="creatorTitle">
