@@ -22,8 +22,8 @@
       return requireClient().auth.onAuthStateChange(callback);
     },
     async sendPhoneOtp(phone, shouldCreateUser, displayName, username) {
-      const normalized = String(phone || "").replace(/[\\s().-]/g, "");
-      if (!/^\\+[1-9]\\d{7,14}$/.test(normalized)) throw new Error("Введи номер в международном формате, например +31612345678.");
+      const normalized = String(phone || "").replace(/[\s().-]/g, "");
+      if (!/^\+[1-9]\d{7,14}$/.test(normalized)) throw new Error("Введи номер в международном формате, например +31612345678.");
       const options = { shouldCreateUser: Boolean(shouldCreateUser) };
       if (shouldCreateUser) {
         const cleanUsername = String(username || "").trim();
@@ -38,10 +38,10 @@
       return { ...data, phone: normalized };
     },
     async verifyPhoneOtp(phone, token) {
-      const normalized = String(phone || "").replace(/[\\s().-]/g, "");
+      const normalized = String(phone || "").replace(/[\s().-]/g, "");
       const code = String(token || "").trim();
-      if (!/^\\+[1-9]\\d{7,14}$/.test(normalized)) throw new Error("Неверный формат номера телефона.");
-      if (!/^\\d{6}$/.test(code)) throw new Error("Введи шестизначный код из SMS.");
+      if (!/^\+[1-9]\d{7,14}$/.test(normalized)) throw new Error("Неверный формат номера телефона.");
+      if (!/^\d{6}$/.test(code)) throw new Error("Введи шестизначный код из SMS.");
       const { data, error } = await requireClient().auth.verifyOtp({ phone: normalized, token: code, type: "sms" });
       if (error) throw error;
       return data;
