@@ -361,6 +361,10 @@
       <p class="about-disclaimer">WinGram не использует название Telegram как название продукта и не использует стандартный логотип Telegram.</p>
     </div>
   </section>
+  <section class="message-media-viewer hidden" id="messageMediaViewer" role="dialog" aria-modal="true" aria-label="Просмотр изображения" aria-hidden="true">
+    <button class="message-media-viewer-close" id="messageMediaViewerClose" type="button" aria-label="Закрыть">×</button>
+    <img id="messageMediaViewerImage" alt="Изображение">
+  </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./backend-config.js"></script>
