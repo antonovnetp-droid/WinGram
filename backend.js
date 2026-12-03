@@ -203,6 +203,36 @@
       return data;
     },
 
+    async sendGift(targetUserId, giftCode, note = "") {
+      const { data, error } = await requireClient().rpc("wingram_send_gift", {
+        target_user_id: targetUserId,
+        gift_code: giftCode,
+        gift_note: String(note || "").slice(0, 120)
+      });
+      if (error) throw error;
+      return data;
+    },
+    async listMyGifts() {
+      const db = requireClient();
+      const { data: auth, error: authError } = await db.auth.getUser();
+      if (authError) throw authError;
+      if (!auth.user) throw new Error("Сначала войди в аккаунт.");
+      const { data, error } = await db.from("wingram_gifts")
+        .select("id, sender_id, recipient_id, gift_code, note, created_at")
+        .eq("recipient_id", auth.user.id)
+        .order("created_at", { ascending: false }).limit(100);
+      if (error) throw error;
+      const senderIds = [...new Set((data || []).map(row => row.sender_id))];
+      let profiles = [];
+      if (senderIds.length) {
+        const result = await db.from("profiles")
+          .select("id, username, display_name").in("id", senderIds);
+        if (result.error) throw result.error;
+        profiles = result.data || [];
+      }
+      const map = new Map(profiles.map(row => [row.id, row]));
+      return (data || []).map(row => ({ ...row, sender: map.get(row.sender_id) || null }));
+    },
     async listFriendData() {
       const db = requireClient();
       const { data: auth, error: authError } = await db.auth.getUser();
