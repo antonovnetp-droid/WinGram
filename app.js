@@ -17,6 +17,7 @@
   function authNotice(message,error=false){$("authNotice").textContent=message;$("authNotice").classList.toggle("error",error)}
   let authMethod="phone", otpPending=false, pendingPhone="";
   const countries=[
+    ["Анонимный номер WinGram","WinGram anonymous number","🕶️","+888","anonymous"],
     ["Нидерланды","Netherlands","🇳🇱","+31"],["Россия","Russia","🇷🇺","+7"],["Украина","Ukraine","🇺🇦","+380"],["Беларусь","Belarus","🇧🇾","+375"],["Казахстан","Kazakhstan","🇰🇿","+7"],["Узбекистан","Uzbekistan","🇺🇿","+998"],["Германия","Germany","🇩🇪","+49"],["Франция","France","🇫🇷","+33"],["Великобритания","United Kingdom","🇬🇧","+44"],["США","United States","🇺🇸","+1"],["Канада","Canada","🇨🇦","+1"],["Польша","Poland","🇵🇱","+48"],["Испания","Spain","🇪🇸","+34"],["Италия","Italy","🇮🇹","+39"],["Турция","Türkiye","🇹🇷","+90"],["Грузия","Georgia","🇬🇪","+995"],["Армения","Armenia","🇦🇲","+374"],["Азербайджан","Azerbaijan","🇦🇿","+994"],["Молдова","Moldova","🇲🇩","+373"],["Латвия","Latvia","🇱🇻","+371"],["Литва","Lithuania","🇱🇹","+370"],["Эстония","Estonia","🇪🇪","+372"],["Швеция","Sweden","🇸🇪","+46"],["Норвегия","Norway","🇳🇴","+47"],["Финляндия","Finland","🇫🇮","+358"],["Чехия","Czechia","🇨🇿","+420"],["Румыния","Romania","🇷🇴","+40"],["Израиль","Israel","🇮🇱","+972"],["ОАЭ","United Arab Emirates","🇦🇪","+971"],["Индия","India","🇮🇳","+91"],["Китай","China","🇨🇳","+86"],["Япония","Japan","🇯🇵","+81"],["Южная Корея","South Korea","🇰🇷","+82"],["Северная Корея","North Korea","🇰🇵","+850"],["Бразилия","Brazil","🇧🇷","+55"],["Австралия","Australia","🇦🇺","+61"],["ЮАР","South Africa","🇿🇦","+27"]
   ];
   let selectedCountry=countries[0];
@@ -131,6 +132,7 @@
     event.preventDefault();$("authSubmit").disabled=true;authNotice(otpPending?"Проверяем код...":"Отправляем запрос...");
     try{
       if(authMethod==="phone"){
+        if(!otpPending && selectedCountry[4]==="anonymous")throw new Error("Анонимный номер +888 добавлен в список, но анонимный вход WinGram пока не подключён. SMS на +888 не отправляются.");
         if(otpPending){
           const data=await backend.verifyPhoneOtp(pendingPhone,$("otpInput").value);
           otpPending=false;$("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");
