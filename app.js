@@ -197,8 +197,9 @@
     }else{renderMessages()}
     renderList();
   }
-  let openMessageActions = null;
+  let openMessageActions = null, dismissMessageActions = null;
   function closeMessageActions(){
+    if(dismissMessageActions){document.removeEventListener("pointerdown",dismissMessageActions,true);dismissMessageActions=null}
     if(openMessageActions){openMessageActions.remove();openMessageActions=null}
   }
   async function copyMessageText(message){
@@ -217,8 +218,8 @@
       if(message.from==="out"){addAction("Изменить",()=>void editChatMessage(message),"✎");addAction("Удалить",()=>void deleteChatMessage(message),"⌫")}
     }
     anchor.append(menu);openMessageActions=menu;
-    const dismiss=event=>{if(!menu.contains(event.target)&&!anchor.contains(event.target)){closeMessageActions();document.removeEventListener("pointerdown",dismiss,true)}};
-    setTimeout(()=>document.addEventListener("pointerdown",dismiss,true),0);
+    dismissMessageActions=event=>{if(!menu.contains(event.target)&&!anchor.contains(event.target))closeMessageActions()};
+    setTimeout(()=>{if(openMessageActions===menu&&dismissMessageActions)document.addEventListener("pointerdown",dismissMessageActions,true)},0);
   }
   function openMessageImage(url,alt){
     const viewer=$("messageMediaViewer");if(!viewer)return;
