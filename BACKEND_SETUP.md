@@ -8,7 +8,7 @@ The base schema is in [supabase/schema.sql](./supabase/schema.sql). The connecte
 
 ## Authentication
 
-WinGram now offers phone-number authentication by SMS OTP. Users choose a country calling code (North Korea is +850), enter a number in international E.164 format, receive a real SMS code, and verify it before a session is created. New phone accounts choose a display name and unique username. Email/password remains available as a fallback for existing email accounts. Phone numbers are verified by Supabase Auth; the app never accepts a number as owned merely because it was typed. In Supabase Authentication URL Configuration, set the Site URL to:
+WinGram now offers phone-number authentication by SMS OTP. Users choose a country calling code (North Korea is +850), enter a number in international E.164 format, receive a real SMS code, and verify it before a session is created. The +888 WinGram account option is shown as a separate authentication method, not as a country calling code. New phone accounts choose a display name and unique username. Email/password remains available as a fallback for existing email accounts. Phone numbers are verified by Supabase Auth; the app never accepts a number as owned merely because it was typed. In Supabase Authentication URL Configuration, set the Site URL to:
 
 `https://antonovnetp-droid.github.io/WinGram/`
 
