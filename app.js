@@ -197,38 +197,103 @@
     }else{renderMessages()}
     renderList();
   }
+  let openMessageActions = null;
+  function closeMessageActions(){
+    if(openMessageActions){openMessageActions.remove();openMessageActions=null}
+  }
+  async function copyMessageText(message){
+    const value=message.body||message.text||"";
+    if(!value){toast("В сообщении нет текста для копирования");return}
+    try{await navigator.clipboard.writeText(value);toast("Текст скопирован")}
+    catch{toast("Браузер запретил доступ к буферу обмена")}
+  }
+  function showMessageActions(message,anchor){
+    closeMessageActions();
+    const menu=document.createElement("div");menu.className="message-context-menu";menu.setAttribute("role","group");menu.setAttribute("aria-label","Действия с сообщением");
+    const addAction=(label,handler,icon)=>{const button=document.createElement("button");button.type="button";button.className="message-context-action";button.textContent=(icon?icon+" ":"")+label;button.addEventListener("click",()=>{closeMessageActions();handler()});menu.append(button)};
+    addAction("Копировать",()=>void copyMessageText(message),"▢");
+    if(message.id&&remote){
+      ["👍","❤️","😂","🔥"].forEach(emoji=>addAction("Реакция "+emoji,async()=>{try{await backend.toggleMessageReaction(message.id,activeId,emoji);await reloadActiveMessages()}catch(error){toast("Не удалось поставить реакцию: "+error.message)}},emoji));
+      if(message.from==="out"){addAction("Изменить",()=>void editChatMessage(message),"✎");addAction("Удалить",()=>void deleteChatMessage(message),"⌫")}
+    }
+    anchor.append(menu);openMessageActions=menu;
+    const dismiss=event=>{if(!menu.contains(event.target)&&!anchor.contains(event.target)){closeMessageActions();document.removeEventListener("pointerdown",dismiss,true)}};
+    setTimeout(()=>document.addEventListener("pointerdown",dismiss,true),0);
+  }
+  function openMessageImage(url,alt){
+    const viewer=$("messageMediaViewer");if(!viewer)return;
+    const image=$("messageMediaViewerImage");image.src=url;image.alt=alt||"Изображение";
+    viewer.classList.remove("hidden");viewer.setAttribute("aria-hidden","false");
+  }
+  function renderMessageAttachment(bubble,media){
+    if(!media?.signed_url)return;
+    const type=String(media.content_type||"").toLowerCase();
+    if(type.startsWith("image/")){
+      const image=document.createElement("img");image.className="message-attachment-image";image.src=media.signed_url;image.alt=media.file_name||"Изображение";image.loading="lazy";image.tabIndex=0;
+      image.addEventListener("click",()=>openMessageImage(media.signed_url,image.alt));
+      image.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openMessageImage(media.signed_url,image.alt)}});
+      bubble.append(image);
+    }else if(type.startsWith("video/")){
+      const video=document.createElement("video");video.className="message-attachment-video";video.src=media.signed_url;video.controls=true;video.preload="metadata";video.playsInline=true;video.setAttribute("aria-label",media.file_name||"Видео");bubble.append(video);
+    }else if(type.startsWith("audio/")){
+      const audio=document.createElement("audio");audio.className="message-attachment-audio";audio.src=media.signed_url;audio.controls=true;audio.preload="metadata";audio.setAttribute("aria-label",media.file_name||"Аудио");bubble.append(audio);
+    }else{
+      const link=document.createElement("a");link.className="message-file-card";link.href=media.signed_url;link.target="_blank";link.rel="noopener noreferrer";
+      const icon=document.createElement("span");icon.className="message-file-icon";icon.textContent="↧";
+      const copy=document.createElement("span");copy.className="message-file-copy";
+      const name=document.createElement("strong");name.textContent=media.file_name||"Файл";
+      const detail=document.createElement("small");detail.textContent=(media.content_type||"Документ")+" · "+formatFileSize(media.file_size);
+      copy.append(name,detail);link.append(icon,copy);bubble.append(link);
+    }
+  }
+  function formatMessageDate(value){
+    const date=new Date(value);if(Number.isNaN(date.getTime()))return "";
+    const today=new Date(),yesterday=new Date(today);yesterday.setDate(today.getDate()-1);
+    const key=d=>d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
+    if(key(date)===key(today))return "Сегодня";
+    if(key(date)===key(yesterday))return "Вчера";
+    return new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"long",year:date.getFullYear()===today.getFullYear()?undefined:"numeric"}).format(date);
+  }
   function renderMessages(){
-    const chat=chats.find(c=>c.id===activeId),root=$("messages");root.innerHTML="";
-    const day=document.createElement("div");day.className="day-label";day.textContent="Сообщения";root.append(day);
-    (chat?.messages||[]).forEach(message=>{
-      const bubble=document.createElement("article");bubble.className="message "+(message.from==="out"?"outgoing":"incoming");
-      if(message.attachment){
-        const media=message.attachment;
-        if(media.content_type?.startsWith("image/")){
-          const image=document.createElement("img");image.className="message-attachment-image";image.src=media.signed_url;image.alt=media.file_name||"Изображение";image.loading="lazy";bubble.append(image);
-        }
-        const fileLink=document.createElement("a");fileLink.className="message-file-link";fileLink.href=media.signed_url;fileLink.target="_blank";fileLink.rel="noopener noreferrer";fileLink.textContent="📎 "+(media.file_name||"Файл")+" · "+formatFileSize(media.file_size);bubble.append(fileLink);
+    const chat=chats.find(c=>c.id===activeId),root=$("messages");root.innerHTML="";closeMessageActions();
+    const messages=chat?.messages||[];
+    if(!messages.length){const empty=document.createElement("div");empty.className="messages-empty-state";empty.textContent="Пока нет сообщений. Напиши первым.";root.append(empty);return}
+    let previousDay="",previousSender="",previousTime=0;
+    messages.forEach(message=>{
+      const stamp=message.created_at?new Date(message.created_at):null;
+      const dayKey=stamp&&!Number.isNaN(stamp.getTime())?stamp.getFullYear()+"-"+stamp.getMonth()+"-"+stamp.getDate():"unknown";
+      if(dayKey!==previousDay){
+        const separator=document.createElement("div");separator.className="day-label";separator.textContent=stamp?formatMessageDate(stamp):"Сообщения";root.append(separator);previousDay=dayKey;previousSender="";previousTime=0;
       }
-      const text=document.createElement("span");text.className="message-body";text.textContent=message.body||message.text||"";bubble.append(text);
+      const senderKey=message.sender_id||message.from||"unknown",time=stamp&&!Number.isNaN(stamp.getTime())?stamp.getTime():0;
+      const grouped=senderKey===previousSender&&time&&previousTime&&time-previousTime<5*60*1000;
+      const bubble=document.createElement("article");bubble.className="message "+(message.from==="out"?"outgoing":"incoming")+(grouped?" message-grouped":"");
+      bubble.dataset.messageId=message.id||"";
+      if(message.from!=="out"&&chat?.group&&!grouped&&message.sender_name){
+        const sender=document.createElement("strong");sender.className="message-sender-name";sender.textContent=message.sender_name;bubble.append(sender);
+      }
+      if(message.attachment)renderMessageAttachment(bubble,message.attachment);
+      const body=message.body||message.text||"";
+      if(body){const text=document.createElement("span");text.className="message-body";text.textContent=body;bubble.append(text)}
       const meta=document.createElement("div");meta.className="message-meta";
-      const time=document.createElement("small");time.className="message-time";time.textContent=(message.created_at?timeOf(message.created_at):message.time||"")+(message.from==="out"?"  ✓":"")+(message.edited_at?" · изменено":"");meta.append(time);
-      if(message.from==="out"&&message.id&&remote){
-        const edit=document.createElement("button");edit.type="button";edit.className="message-action";edit.textContent="Изменить";edit.addEventListener("click",()=>void editChatMessage(message));meta.append(edit);
-        const remove=document.createElement("button");remove.type="button";remove.className="message-action";remove.textContent="Удалить";remove.addEventListener("click",()=>void deleteChatMessage(message));meta.append(remove);
-      }
+      const timeLabel=document.createElement("small");timeLabel.className="message-time";
+      timeLabel.textContent=(message.created_at?timeOf(message.created_at):message.time||"")+(message.from==="out"?"  ✓":"")+(message.edited_at?" · изменено":"");meta.append(timeLabel);
       bubble.append(meta);
       if(message.id&&remote){
         const reactions=document.createElement("div");reactions.className="message-reactions";
         const counts=new Map();(message.reactions||[]).forEach(item=>counts.set(item.emoji,(counts.get(item.emoji)||0)+1));
         ["👍","❤️","😂","🔥","👏","😮","😢"].forEach(emoji=>{
           const button=document.createElement("button");button.type="button";button.className="reaction-button"+((message.reactions||[]).some(item=>item.user_id===user?.id&&item.emoji===emoji)?" selected":"");
-          button.textContent=emoji+(counts.has(emoji)?" "+counts.get(emoji):"");button.title="Поставить или убрать реакцию";
+          button.textContent=emoji+(counts.has(emoji)?" "+counts.get(emoji):"");button.title="Поставить или убрать реакцию";button.setAttribute("aria-label","Реакция "+emoji);
           button.addEventListener("click",async()=>{button.disabled=true;try{await backend.toggleMessageReaction(message.id,activeId,emoji);await reloadActiveMessages()}catch(error){button.disabled=false;toast("Не удалось поставить реакцию: "+error.message)}});
           reactions.append(button);
         });
         bubble.append(reactions);
       }
-      root.append(bubble);
+      const more=document.createElement("button");more.type="button";more.className="message-more-button";more.textContent="⋯";more.title="Действия с сообщением";more.setAttribute("aria-label","Действия с сообщением");
+      more.addEventListener("click",event=>{event.stopPropagation();if(openMessageActions?.parentElement===bubble){closeMessageActions();return}showMessageActions(message,bubble)});bubble.append(more);
+      bubble.addEventListener("contextmenu",event=>{event.preventDefault();showMessageActions(message,bubble)});
+      root.append(bubble);previousSender=senderKey;previousTime=time;
     });
     root.scrollTop=root.scrollHeight;
   }
