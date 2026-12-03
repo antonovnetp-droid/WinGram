@@ -15,7 +15,7 @@
   function initials(chat){return chat.avatar || chat.name?.slice(0,1).toUpperCase() || "W"}
   function timeOf(value){return value ? new Date(value).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}) : ""}
   function authNotice(message,error=false){$("authNotice").textContent=message;$("authNotice").classList.toggle("error",error)}
-  function setAuthMode(mode){authMode=mode;const signup=mode==="signup";$("displayNameLabel").classList.toggle("hidden",!signup);$("displayNameInput").required=signup;$("authSubmit").textContent=signup?"Создать аккаунт":"Войти";$("authSwitch").textContent=signup?"Уже есть аккаунт? Войти":"Создать аккаунт";$("authSubtitle").textContent=signup?"Регистрация в WinGram":"Войди в свой аккаунт WinGram";$("passwordInput").autocomplete=signup?"new-password":"current-password";authNotice("")}
+  function setAuthMode(mode){authMode=mode;const signup=mode==="signup";$("displayNameLabel").classList.toggle("hidden",!signup);$("usernameLabel").classList.toggle("hidden",!signup);$("displayNameInput").required=signup;$("usernameInput").required=signup;$("authSubmit").textContent=signup?"Создать аккаунт":"Войти";$("authSwitch").textContent=signup?"Уже есть аккаунт? Войти":"Создать аккаунт";$("authSubtitle").textContent=signup?"Регистрация в WinGram":"Войди в свой аккаунт WinGram";$("passwordInput").autocomplete=signup?"new-password":"current-password";authNotice("")}
   function showAuth(){ $("authScreen").classList.remove("hidden"); $("app").classList.add("auth-locked"); }
   function hideAuth(){ $("authScreen").classList.add("hidden"); $("app").classList.remove("auth-locked"); }
   function renderList(){
@@ -99,7 +99,7 @@
     try{
       const email=$("emailInput").value.trim(),password=$("passwordInput").value;
       if(authMode==="signup"){
-        const data=await backend.signUp(email,password,$("displayNameInput").value);
+        const data=await backend.signUp(email,password,$("displayNameInput").value,$("usernameInput").value);
         if(data.session){await applySession(data.session);toast("Аккаунт создан")}
         else authNotice("Аккаунт создан. Проверь почту и подтверди адрес, затем войди.");
       }else{
@@ -140,7 +140,7 @@
     }catch(error){toast("Не удалось создать чат: "+error.message)}
   });
   $("backButton").addEventListener("click",()=>$("app").classList.remove("chat-open"));
-  $("menuButton").addEventListener("click",()=>toast(profile?.username?"Твой username: @"+profile.username:"Профиль WinGram"));
+  $("menuButton").addEventListener("click",async()=>{if(!remote||!user){toast("Профиль WinGram");return}if(profile?.username){toast("Твой username: @"+profile.username);return}const value=window.prompt("Придумай username (3–24 символа: латинские буквы, цифры или _):");if(!value)return;try{profile=await backend.updateProfile({username:value});toast("Username сохранён: @"+profile.username)}catch(error){toast("Не удалось сохранить username: "+error.message)}});
   $("callButton").addEventListener("click",()=>toast("Звонки пока не реализованы"));
   $("chatMenuButton").addEventListener("click",()=>{const chat=chats.find(c=>c.id===activeId);if(chat)toast(chat.group?"Групповой чат":"Личный чат")});
   $("attachButton").addEventListener("click",()=>toast("Отправка файлов пока не реализована"));
