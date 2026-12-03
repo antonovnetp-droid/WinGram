@@ -162,7 +162,7 @@
     avatar.textContent = (person.display_name || person.username || "?").slice(0,1).toUpperCase();
     const copy = document.createElement("div"); copy.className = "friend-copy";
     const name = document.createElement("strong"); name.textContent = person.display_name || person.username || "Пользователь";
-    const detail = document.createElement("small"); detail.textContent = subtitle || (person.username ? "@" + person.username : "Пользователь WinGram");
+    const detail = document.createElement("small"); detail.textContent = subtitle || (person.username ? "@" + person.username : (person.virtual_number || "Пользователь WinGram"));
     copy.append(name, detail); row.append(avatar, copy); return { row, copy };
   }
   async function refreshFriendPanel() {
@@ -176,7 +176,7 @@
       if (!friendsData.incoming.length) appendFriendEmpty(incomingRoot, "Нет новых заявок");
       friendsData.incoming.forEach(request => {
         const person = request.profile || { display_name: "Пользователь" };
-        const item = friendPersonRow(person, person.username ? "@" + person.username : "Заявка в друзья");
+        const item = friendPersonRow(person, person.username ? "@" + person.username : (person.virtual_number || "Заявка в друзья"));
         const actions = document.createElement("div"); actions.className = "friend-actions";
         const accept = document.createElement("button"); accept.className = "friend-action primary"; accept.textContent = "Принять";
         accept.addEventListener("click", async () => {
@@ -196,7 +196,7 @@
       if (!friendsData.friends.length) appendFriendEmpty(friendRoot, "Пока никого нет в друзьях");
       friendsData.friends.forEach(friend => {
         const person = friend.profile || { display_name: "Пользователь" };
-        const item = friendPersonRow(person, person.username ? "@" + person.username : "Друг WinGram");
+        const item = friendPersonRow(person, person.username ? "@" + person.username : (person.virtual_number || "Друг WinGram"));
         const open = document.createElement("button"); open.className = "friend-action primary"; open.textContent = "Написать";
         open.addEventListener("click", () => openFriendChat(person));
         item.row.append(open); friendRoot.append(item.row);
