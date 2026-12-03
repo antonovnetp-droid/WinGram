@@ -56,13 +56,17 @@
       <div class="empty-logo auth-logo">W</div>
       <h1>WinGram</h1>
       <p class="auth-subtitle" id="authSubtitle">Войди или создай аккаунт</p>
+      <div class="auth-methods"><button class="auth-method active" id="phoneMethodButton" type="button">По номеру</button><button class="auth-method" id="emailMethodButton" type="button">По email</button></div>
       <form id="authForm">
+        <label id="phoneLabel">Номер телефона<input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="+31 6 12345678" required></label>
         <label id="displayNameLabel" class="hidden">Имя в WinGram<input id="displayNameInput" type="text" maxlength="60" autocomplete="nickname" placeholder="Как тебя называть"></label>
         <label id="usernameLabel" class="hidden">Username<input id="usernameInput" type="text" maxlength="24" autocomplete="username" placeholder="например wingram_user"></label>
-        <label>Email<input id="emailInput" type="email" required autocomplete="email" placeholder="name@example.com"></label>
-        <label>Пароль<input id="passwordInput" type="password" required minlength="10" autocomplete="current-password" placeholder="Не менее 10 символов"></label>
-        <button class="auth-submit" id="authSubmit" type="submit">Войти</button>
+        <label id="otpLabel" class="hidden">Код из SMS<input id="otpInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 цифр"></label>
+        <label id="emailLabel" class="hidden">Email<input id="emailInput" type="email" autocomplete="email" placeholder="name@example.com"></label>
+        <label id="passwordLabel" class="hidden">Пароль<input id="passwordInput" type="password" minlength="10" autocomplete="current-password" placeholder="Не менее 10 символов"></label>
+        <button class="auth-submit" id="authSubmit" type="submit">Получить код</button>
       </form>
+      <button class="auth-switch hidden" id="changePhoneButton" type="button">Изменить номер</button>
       <p class="auth-notice" id="authNotice" role="status" aria-live="polite"></p>
       <button class="auth-switch" id="authSwitch" type="button">Создать аккаунт</button>
     </div>
