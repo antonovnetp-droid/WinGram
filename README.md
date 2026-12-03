@@ -4,8 +4,9 @@ WinGram is an independent, responsive web messenger prototype.
 
 ## Current implementation
 
-- Responsive chat interface for desktop and mobile.
-- Supabase email/password sign-up and sign-in using the project's publishable client key.
+- Responsive Telegram-inspired messenger layout with original WinGram branding for desktop and mobile.
+- Supabase phone-number sign-up/sign-in with SMS OTP verification (requires an SMS provider configured in Supabase).
+- Email/password fallback for existing accounts.
 - Profiles, conversation membership and message history stored in Supabase.
 - Realtime message inserts through Supabase Realtime.
 - Row Level Security policies for profile, conversation, membership and message access.
