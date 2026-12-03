@@ -893,6 +893,14 @@
     renderNftMarket();renderOwnedNfts();toast("Предмет добавлен в коллекцию!");
   });
   document.querySelectorAll("[data-wallet-tab]").forEach(button=>button.addEventListener("click",()=>openWallet(button.dataset.walletTab)));
+
+  function closeMessageMediaViewer(){
+    const viewer=$("messageMediaViewer");if(!viewer)return;
+    viewer.classList.add("hidden");viewer.setAttribute("aria-hidden","true");$("messageMediaViewerImage").removeAttribute("src");
+  }
+  $("messageMediaViewerClose").addEventListener("click",closeMessageMediaViewer);
+  $("messageMediaViewer").addEventListener("click",event=>{if(event.target===$("messageMediaViewer"))closeMessageMediaViewer()});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMessageMediaViewer();closeMessageActions()}});
   $("aboutClose").addEventListener("click",()=>$("aboutModal").classList.add("hidden"));
   $("aboutModal").addEventListener("click",event=>{if(event.target===$("aboutModal"))$("aboutModal").classList.add("hidden")});
   $("walletClose").addEventListener("click",()=>$("walletModal").classList.add("hidden"));
