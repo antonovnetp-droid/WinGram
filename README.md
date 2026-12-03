@@ -1,31 +1,30 @@
 # WinGram
 
-WinGram is an independent, community-style web messaging client project.
+WinGram is an independent web-messaging project. It is not an official Telegram project and is not affiliated with Telegram.
 
-## Upstream
+## Current prototype
 
-The planned web-client base is [Telegram Web K](https://github.com/TelegramOrg/Telegram-web-k), which is a browser application (unlike Telegram Desktop, which is a native C++ application).
+The repository now contains a small, dependency-free browser prototype:
 
-**This repository is not an official Telegram project and is not affiliated with Telegram.**
+- Responsive desktop and mobile chat layout
+- Chat list with search and All / Unread / Groups filters
+- Sample conversations and local chat creation
+- Sending messages inside the current browser
+- Local demo persistence through browser storage
+- Basic installable-web-app manifest
 
-## Current status
+### Run
 
-This repository is currently the WinGram project workspace. The upstream Telegram Web K source has **not** yet been imported or modified here.
+Open `index.html` in a modern browser, or serve this folder with any static HTTP server. No build step is required for this prototype.
 
-Planned first-stage scope:
-- Keep the chat list, conversation view, contacts and search.
-- Apply WinGram name and visual identity.
-- Remove optional sections only after checking their dependencies.
-- Keep Telegram network/account integration clearly separate from any future independent WinGram backend.
+### Important limitations
 
-## Development
+This is a **front-end preview**, not a production messenger. Messages are stored only in the current browser and are not delivered to other people or synchronized between devices. There is no real account system, phone-number verification, shared database, file upload, voice/video calling, push notification service, or admin backend. The call and attachment controls currently explain that those services are not connected.
 
-Telegram Web K documents a pnpm-based workflow. Its current upstream README and package manifest should be checked before installing dependencies, because required Node.js and pnpm versions can change.
+Do not enter real passwords, verification codes, or private information into this demo.
 
-Upstream development guide: https://github.com/TelegramOrg/Telegram-web-k#developing
+## Planned upstream evaluation
 
-## Licensing and notices
-
-Telegram Web K states that its source code is licensed under **GNU GPL v3**. Any imported or modified covered source must retain required copyright and license notices, identify modifications, and comply with GPLv3 when conveyed. See the upstream [LICENSE](https://github.com/TelegramOrg/Telegram-web-k/blob/master/LICENSE).
+The planned web-client reference is [Telegram Web K](https://github.com/TelegramOrg/Telegram-web-k). Its source has **not** been imported into this repository. Any future reuse or modification must retain required notices and comply with the upstream project's GNU GPL v3 license.
 
 WinGram branding does not imply endorsement by or affiliation with Telegram.
