@@ -41,23 +41,23 @@
     // Accept national formats, E.164, and the 00 international prefix.
     let raw=$("phoneInput").value.trim();
     if(!raw)throw new Error("Введи номер телефона.");
-    raw=raw.replace(/\\(\\s*0\\s*\\)/g,"").replace(/[\\s().-]/g,"");
+    raw=raw.replace(/\(\s*0\s*\)/g,"").replace(/[\s().-]/g,"");
     if(raw.startsWith("00"))raw="+"+raw.slice(2);
     if(raw.startsWith("+")){
-      const international="+"+raw.slice(1).replace(/\\D/g,"");
-      if(!/^\\+[1-9]\\d{7,14}$/.test(international))
+      const international="+"+raw.slice(1).replace(/\D/g,"");
+      if(!/^\+[1-9]\d{7,14}$/.test(international))
         throw new Error("Проверь номер: нужен международный формат с кодом страны, например +31612345678.");
       return international;
     }
-    let digits=raw.replace(/\\D/g,"");
+    let digits=raw.replace(/\D/g,"");
     const dialDigits=selectedCountry[3].slice(1);
     if(digits.startsWith(dialDigits)&&digits.length>dialDigits.length+6){
       const international="+"+digits;
-      if(/^\\+[1-9]\\d{7,14}$/.test(international))return international;
+      if(/^\+[1-9]\d{7,14}$/.test(international))return international;
     }
     if(digits.startsWith("0"))digits=digits.slice(1);
     const international=selectedCountry[3]+digits;
-    if(!/^\\+[1-9]\\d{7,14}$/.test(international))
+    if(!/^\+[1-9]\d{7,14}$/.test(international))
       throw new Error("Проверь номер и выбранную страну. Номер должен содержать 8–15 цифр с кодом страны.");
     return international;
   }
