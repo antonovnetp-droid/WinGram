@@ -406,7 +406,8 @@
     $("menuProfileName").textContent=menuName;
     $("menuAvatar").textContent=menuName.trim().slice(0,1).toUpperCase()||"W";
     $("menuProfileNumber").textContent=profile?.virtual_number||user?.phone||"Мессенджер";
-    $("menuProfileUsername").textContent=profile?.username?"@"+profile.username:"";
+    renderHandle($("menuProfileUsername"),profile?.username,profile?.verified);
+    renderAccountSwitcher();
   });
   document.addEventListener("click",event=>{if(!mainMenu.contains(event.target)&&!$("menuButton").contains(event.target))closeMainMenu()});
   document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMainMenu();giftModal.classList.add("hidden");$("sendGiftModal").classList.add("hidden")}});
