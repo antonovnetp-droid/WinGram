@@ -180,3 +180,47 @@ button{transition:background-color .16s ease,color .16s ease,border-color .16s e
 .menu-back:hover{background:#202b36}
 .menu-view-more .menu-section{padding-top:4px}
 @media(max-width:760px){.main-menu{position:absolute;top:0;left:0;bottom:0;width:min(330px,calc(100vw - 48px));max-height:100dvh;border-radius:0 13px 13px 0}.menu-view{padding-bottom:12px}}
+
+/* WinGram demo Wallet and collectible gallery */
+.wallet-modal,.nft-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:#07111dcc;backdrop-filter:blur(8px);overflow:auto}
+.wallet-card,.nft-card{position:relative;width:min(560px,100%);max-height:min(90dvh,900px);overflow:auto;padding:24px;border:1px solid #314455;border-radius:20px;background:linear-gradient(160deg,#1c2b39,#14202c 55%);color:#eaf2f8;box-shadow:0 24px 80px #0009}
+.wallet-header,.nft-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.wallet-header h2,.nft-header h2{margin:2px 0 0;font-size:26px;letter-spacing:-.6px}
+.wallet-eyebrow{margin:0;color:#7eb9e6;font-size:10px;font-weight:800;letter-spacing:1.6px}
+.wallet-warning{display:grid;gap:4px;margin:18px 0;padding:12px 14px;border:1px solid #7d6938;border-radius:12px;background:#493c1d55;color:#f2d89b;font-size:12px}
+.wallet-warning span{color:#d5c7a6;line-height:1.5}
+.wallet-balance-panel{display:grid;gap:5px;padding:22px;border-radius:16px;background:linear-gradient(125deg,#2c6691,#244768 65%,#263d5a)}
+.wallet-balance-panel>span,.wallet-balance-panel>small{color:#c6dced;font-size:12px}
+.wallet-balance-panel strong{font-size:36px;letter-spacing:-1px}
+.wallet-balance-panel strong small{font-size:15px;color:#c6dced}
+.wallet-tabs{display:flex;gap:5px;margin:18px 0 12px;padding:4px;border-radius:11px;background:#0d1822}
+.wallet-tab{flex:1;padding:9px;border:0;border-radius:8px;background:transparent;color:#9fb0bd;font-size:13px;cursor:pointer}
+.wallet-tab.active{background:#2b5278;color:#fff}
+.wallet-panel{min-height:110px}
+.wallet-section-heading{display:flex;justify-content:space-between;padding:8px 0 12px;font-size:14px;font-weight:650}
+.wallet-section-heading span,.nft-collection-summary strong{padding:1px 9px;border-radius:20px;background:#2c4052;color:#b9d8ed}
+.wallet-overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wallet-overview-grid>div{display:grid;gap:6px;padding:14px;border:1px solid #2d4050;border-radius:12px;background:#1a2936}
+.wallet-overview-grid span{color:#9eafbc;font-size:11px}
+.wallet-overview-grid strong{font-size:20px}
+.wallet-primary-action{width:100%;margin-top:14px;padding:12px;border:0;border-radius:10px;background:#3d91ca;color:#fff;font-weight:650;cursor:pointer}
+.wallet-primary-action:hover{background:#55a5dc}
+.wallet-asset-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid #2b3c4b}
+.wallet-asset-row>span:nth-child(2){display:grid;gap:3px;flex:1}
+.wallet-asset-row small,.wallet-muted,.wallet-footnote{color:#91a4b3;font-size:11px;line-height:1.5}
+.wallet-asset-row>b{font-size:13px}
+.wallet-asset-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#2b5278;font-weight:750}
+.wallet-muted{padding:12px 0}
+.wallet-empty-activity{display:grid;place-items:center;gap:8px;min-height:110px;color:#dce7ef;font-size:13px;text-align:center}
+.wallet-empty-activity small{max-width:280px;color:#91a4b3;font-size:11px}
+.wallet-footnote{margin:16px 0 0}
+.nft-header>div>p:last-child{margin:5px 0 0;color:#9fb0bd;font-size:12px}
+.nft-collection-summary{display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px;color:#b8c8d4;font-size:13px}
+.nft-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.nft-item-card{display:flex;min-width:0;flex-direction:column;gap:6px;padding:9px;border:1px solid #304455;border-radius:13px;background:#1a2936}
+.nft-item-art{display:grid;place-items:center;aspect-ratio:1.15;border-radius:9px;background:radial-gradient(circle at 50% 25%,#5483a8,#273f56 65%,#1d2b3b);font-size:42px}
+.nft-item-card strong{font-size:13px}
+.nft-rarity{align-self:flex-start;padding:2px 7px;border-radius:20px;background:#2b5278;color:#d6eafa;font-size:10px}
+.nft-item-card small{overflow:hidden;color:#94a6b4;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.nft-empty{grid-column:1/-1;padding:32px 10px;color:#a8b8c4;text-align:center;font-size:13px}
+@media(max-width:520px){.wallet-modal,.nft-modal{padding:9px;align-items:end}.wallet-card,.nft-card{max-height:92dvh;padding:18px;border-radius:18px 18px 10px 10px}.nft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
