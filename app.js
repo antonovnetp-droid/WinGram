@@ -33,24 +33,28 @@
     if(friendChannel){await backend.unsubscribe(friendChannel);friendChannel=null}
   }
   function renderAccountSwitcher(){
-    const root=$("accountSwitcherList");if(!root||!remote)return;
-    root.replaceChildren();
-    backend.listAccounts().forEach(account=>{
-      const button=document.createElement("button");button.type="button";
-      button.className="account-switcher-item"+(account.id===user?.id?" active":"");
-      const avatar=document.createElement("span");avatar.className="account-switcher-avatar";avatar.textContent=(account.name||"W").slice(0,1).toUpperCase();
-      const copy=document.createElement("span");copy.className="account-switcher-copy";
-      const name=document.createElement("strong");name.textContent=account.name||"WinGram";
-      const sub=document.createElement("small");sub.textContent=account.username?"@"+account.username:(account.virtualNumber||"Аккаунт WinGram");
-      copy.append(name,sub);button.append(avatar,copy);
-      if(account.id===user?.id){const check=document.createElement("span");check.className="account-switcher-check";check.textContent="✓";button.append(check)}
-      button.addEventListener("click",async()=>{
-        if(account.id===user?.id){closeMainMenu();return}
-        button.disabled=true;
-        try{await clearAccountChannels();const session=await backend.switchAccount(account.storageKey);closeMainMenu();await applySession(session);toast("Аккаунт переключён")}
-        catch(error){button.disabled=false;toast("Не удалось переключить аккаунт: "+error.message)}
+    if(!remote)return;
+    const accounts=backend.listAccounts();
+    [$("accountSwitcherList"),$("authAccountList")].filter(Boolean).forEach(root=>{
+      root.replaceChildren();
+      root.classList.toggle("hidden",root.id==="authAccountList"&&!accounts.length);
+      accounts.forEach(account=>{
+        const button=document.createElement("button");button.type="button";
+        button.className="account-switcher-item"+(account.id===user?.id?" active":"");
+        const avatar=document.createElement("span");avatar.className="account-switcher-avatar";avatar.textContent=(account.name||"W").slice(0,1).toUpperCase();
+        const copy=document.createElement("span");copy.className="account-switcher-copy";
+        const name=document.createElement("strong");name.textContent=account.name||"WinGram";
+        const sub=document.createElement("small");sub.textContent=account.username?"@"+account.username:(account.virtualNumber||"Аккаунт WinGram");
+        copy.append(name,sub);button.append(avatar,copy);
+        if(account.id===user?.id){const check=document.createElement("span");check.className="account-switcher-check";check.textContent="✓";button.append(check)}
+        button.addEventListener("click",async()=>{
+          if(account.id===user?.id){closeMainMenu();return}
+          button.disabled=true;
+          try{await clearAccountChannels();const session=await backend.switchAccount(account.storageKey);closeMainMenu();await applySession(session);toast("Аккаунт переключён")}
+          catch(error){button.disabled=false;toast("Не удалось переключить аккаунт: "+error.message)}
+        });
+        root.append(button);
       });
-      root.append(button);
     });
   }
   function initials(chat){return chat.avatar || chat.name?.slice(0,1).toUpperCase() || "W"}
