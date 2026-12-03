@@ -8,17 +8,11 @@ The base schema is in [supabase/schema.sql](./supabase/schema.sql). The connecte
 
 ## Authentication
 
-WinGram now offers phone-number authentication by SMS OTP. Users enter a number in international E.164 format, receive a real SMS code, and verify it before a session is created. New phone accounts choose a display name and unique username. Email/password remains available as a fallback for existing email accounts. Phone numbers are verified by Supabase Auth; the app never accepts a number as owned merely because it was typed. In Supabase Authentication URL Configuration, set the Site URL to:
+WinGram now offers phone-number authentication by SMS OTP. Users choose a country calling code (North Korea is +850), enter a number in international E.164 format, receive a real SMS code, and verify it before a session is created. New phone accounts choose a display name and unique username. Email/password remains available as a fallback for existing email accounts. Phone numbers are verified by Supabase Auth; the app never accepts a number as owned merely because it was typed. In Supabase Authentication URL Configuration, set the Site URL to:
 
 `https://antonovnetp-droid.github.io/WinGram/`
 
 Add that exact URL to the allowed redirect URLs. Keep email confirmation enabled.
-
-## Анонимные номера WinGram +888
-
-В форме регистрации есть отдельный режим «Анонимный +888». Пользователь сам выбирает свободный номер вида +88812345678 (6–10 цифр после +888). Номер записывается в профиль и защищён уникальным индексом базы данных; если он уже занят, регистрация с ним отклоняется. Это внутренний идентификатор WinGram, а не реальный телефон и не номер Telegram.
-
-Для этого режима включите Anonymous Sign-Ins в Supabase Dashboard → Authentication → Sign In / Providers. Анонимный аккаунт сохраняется в текущем браузере, но без привязки телефона/email его нельзя восстановить после выхода, очистки данных браузера или перехода на другое устройство. Поэтому это удобный гостевой/анонимный аккаунт, а не надёжно восстанавливаемая учётная запись. Добавление привязки телефона/email — отдельный следующий шаг.
 
 ## Enable SMS phone authentication
 
