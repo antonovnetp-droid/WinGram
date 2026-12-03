@@ -247,17 +247,28 @@
     const action=button.dataset.menuAction;closeMainMenu();
     if(action==="profile"){
       if(!remote||!user){toast("Профиль доступен после входа");return}
-      toast((profile?.display_name||"Профиль")+" · "+(profile?.virtual_number||"без номера")+" · "+(profile?.username?"@"+profile.username:"username не задан"));
+      openProfileTab("gifts");
     }else if(action==="contacts"){$("newChatButton").click()}
     else if(action==="calls")toast("Звонки появятся после подключения аудио- и видеосвязи");
     else if(action==="saved")toast("Избранное пока не синхронизируется между устройствами");
-    else if(action==="gifts"){giftModal.classList.remove("hidden");}
+    else if(action==="gifts"){openProfileTab("gifts");}
+    else if(action==="creator"){toast("Creator пока закрыт: пароль должен проверяться на сервере, а не в коде сайта.");}
     else if(action==="settings")toast("Настройки уведомлений и приватности ещё разрабатываются");
     else if(action==="about")toast("WinGram — независимый мессенджер");
   }));
+  function openProfileTab(tab){
+    giftModal.classList.remove("hidden");
+    $("profileIdentity").textContent=(profile?.display_name||"Гость")+" · "+(profile?.virtual_number||"аккаунт WinGram")+(profile?.username?" · @"+profile.username:"");
+    document.querySelectorAll("[data-profile-tab]").forEach(button=>button.classList.toggle("active",button.dataset.profileTab===tab));
+    $("profileGifts").classList.toggle("hidden",tab!=="gifts");
+    $("profilePremium").classList.toggle("hidden",tab!=="premium");
+    $("giftTitle").textContent=tab==="premium"?"WinGram Premium":"Мой профиль";
+  }
   $("giftClose").addEventListener("click",()=>giftModal.classList.add("hidden"));
   giftModal.addEventListener("click",event=>{if(event.target===giftModal)giftModal.classList.add("hidden")});
-  document.querySelectorAll("[data-gift]").forEach(button=>button.addEventListener("click",()=>toast("«"+button.dataset.gift+"» выбран. Отправка подарков скоро появится.")));
+  document.querySelectorAll("[data-profile-tab]").forEach(button=>button.addEventListener("click",()=>openProfileTab(button.dataset.profileTab)));
+  document.querySelectorAll("[data-gift]").forEach(button=>button.addEventListener("click",()=>toast("«"+button.dataset.gift+"» выбран. Отправка подарков пока не подключена.")));
+  $("premiumInfoButton").addEventListener("click",()=>toast("Premium пока в разработке. Покупки не принимаются."));
   $("callButton").addEventListener("click",()=>toast("Звонки пока не реализованы"));
   $("chatMenuButton").addEventListener("click",()=>{const chat=chats.find(c=>c.id===activeId);if(chat)toast(chat.group?"Групповой чат":"Личный чат")});
   $("attachButton").addEventListener("click",()=>toast("Отправка файлов пока не реализована"));
