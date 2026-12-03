@@ -5,6 +5,7 @@ WinGram is an independent, responsive web messenger prototype.
 ## Current implementation
 
 - Responsive Telegram-inspired messenger layout with original WinGram branding for desktop and mobile.
+- Anonymous WinGram account registration with a server-generated unique +888 account number (no phone or SMS; requires Anonymous Sign-Ins enabled in Supabase).
 - Phone-number sign-up/sign-in with searchable country picker (flags and calling codes, including North Korea +850) and SMS OTP verification (requires an SMS provider configured in Supabase).
 - Email/password fallback for existing accounts.
 - Profiles, conversation membership and message history stored in Supabase.
@@ -26,4 +27,4 @@ The browser config file `backend-config.js` contains only the Supabase project U
 
 ## Limitations
 
-This is an early functional foundation, not a production-ready messenger. Direct chats and text messages are connected. Group management, calls, file uploads, push notifications, gifts/payments, moderation, account recovery hardening, and a production admin console are not implemented. Email confirmation and redirect URLs must be configured in Supabase Auth. Review RLS and operational security before inviting users.
+Anonymous +888 accounts are tied to the current browser session and cannot be recovered after sign-out, cleared site data, or switching devices unless an identity-recovery method is added. +888 is an internal WinGram account identifier, not a real phone prefix. Enable CAPTCHA/rate limiting before public launch. This is an early functional foundation, not a production-ready messenger. Direct chats and text messages are connected. Group management, calls, file uploads, push notifications, gifts/payments, moderation, account recovery hardening, and a production admin console are not implemented. Email confirmation and redirect URLs must be configured in Supabase Auth. Review RLS and operational security before inviting users.
