@@ -571,9 +571,8 @@
     $("profileIdentity").replaceChildren(document.createTextNode((profile?.display_name||"Гость")+" · "+(profile?.virtual_number||"аккаунт WinGram")));
     if(profile?.username){const handle=document.createElement("span");handle.className="profile-handle";renderHandle(handle,profile.username,profile.verified);$("profileIdentity").append(handle)}
     document.querySelectorAll("[data-profile-tab]").forEach(button=>button.classList.toggle("active",button.dataset.profileTab===tab));
-    $("profileGifts").classList.toggle("hidden",tab!=="gifts");
-    $("profilePremium").classList.toggle("hidden",tab!=="premium");
-    $("giftTitle").textContent=tab==="premium"?"WinGram Premium":"Мой профиль";
+    ["gifts","premium","stars","ton"].forEach(name=>$("profile"+name[0].toUpperCase()+name.slice(1)).classList.toggle("hidden",name!==tab));
+    $("giftTitle").textContent=tab==="premium"?"WinGram Premium":tab==="stars"?"Мои Stars":tab==="ton"?"TON Wallet":"Мой профиль";
   }
   async function loadOwnedGifts(){
     if(!remote||!user)return [];
