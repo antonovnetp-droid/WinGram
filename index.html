@@ -310,6 +310,35 @@
       <p class="creator-note">Все изменения баланса выполняются сервером и попадают в журнал. Настоящие платежи и криптооперации не подключены.</p>
     </div>
   </section>
+
+  <section class="storm-settings-modal hidden" id="stormSettingsModal" role="dialog" aria-modal="true" aria-labelledby="stormSettingsTitle">
+    <div class="storm-settings-card">
+      <header class="storm-settings-header"><div><p class="settings-eyebrow">STORMGRAM STYLE</p><h2 id="stormSettingsTitle">Настройки</h2></div><button class="gift-close" id="stormSettingsClose" type="button" aria-label="Закрыть">×</button></header>
+      <nav class="storm-settings-tabs"><button type="button" class="storm-settings-tab active" data-settings-tab="appearance">Оформление</button><button type="button" class="storm-settings-tab" data-settings-tab="chat">Чаты</button></nav>
+      <section class="storm-settings-panel" id="settingsAppearance">
+        <h3>Тема оформления</h3><p class="settings-description">Палитры взяты из файлов тем внутри присланного StormGrams APK и воспроизведены отдельно.</p>
+        <div class="storm-theme-grid">
+          <button type="button" class="storm-theme-option" data-storm-theme="night"><span class="theme-preview theme-night"><i></i><i></i><b></b></span><strong>Night</strong></button>
+          <button type="button" class="storm-theme-option" data-storm-theme="darkblue"><span class="theme-preview theme-darkblue"><i></i><i></i><b></b></span><strong>Dark Blue</strong></button>
+          <button type="button" class="storm-theme-option" data-storm-theme="day"><span class="theme-preview theme-day"><i></i><i></i><b></b></span><strong>Day</strong></button>
+          <button type="button" class="storm-theme-option" data-storm-theme="arctic"><span class="theme-preview theme-arctic"><i></i><i></i><b></b></span><strong>Arctic</strong></button>
+          <button type="button" class="storm-theme-option" data-storm-theme="bluebubbles"><span class="theme-preview theme-bluebubbles"><i></i><i></i><b></b></span><strong>Blue Bubbles</strong></button>
+        </div>
+      </section>
+      <section class="storm-settings-panel hidden" id="settingsChat">
+        <h3>Поведение чатов</h3>
+        <label class="settings-range-label" for="settingsFontSize">Размер текста сообщений <output id="settingsFontSizeValue">15 px</output></label>
+        <input id="settingsFontSize" type="range" min="13" max="19" step="1" value="15">
+        <label class="settings-switch"><span><strong>Компактный список чатов</strong><small>Уменьшает высоту строк в списке</small></span><input id="settingsCompactMode" type="checkbox"></label>
+        <label class="settings-switch"><span><strong>Enter отправляет сообщение</strong><small>Отключи, чтобы Enter добавлял перенос строки</small></span><input id="settingsEnterSend" type="checkbox" checked></label>
+      </section>
+      <p class="settings-save-note">Настройки сохраняются только в этом браузере и не меняют данные аккаунта.</p>
+    </div>
+  </section>
+  <section class="storm-chat-info-modal hidden" id="stormChatInfoModal" role="dialog" aria-modal="true" aria-labelledby="stormChatInfoTitle">
+    <div class="storm-chat-info-card"><header><div><p class="settings-eyebrow">CHAT DETAILS</p><h2 id="stormChatInfoTitle">Информация о чате</h2></div><button class="gift-close" id="stormChatInfoClose" type="button" aria-label="Закрыть">×</button></header><div class="storm-chat-info-summary" id="stormChatInfoSummary"></div><h3>Участники</h3><div id="stormChatMembers" class="storm-chat-members"></div><p class="settings-save-note">Групповые инструменты администратора и звонки пока не подключены.</p></div>
+  </section>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./backend-config.js"></script>

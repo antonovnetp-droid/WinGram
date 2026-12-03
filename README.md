@@ -4,6 +4,10 @@ WinGram is an independent, responsive web messenger prototype.
 
 ## Current implementation
 
+- StormGram-style appearance settings with five palettes reconstructed from the supplied APK theme resources, plus local chat density and message text-size preferences.
+- Chat information dialog with member list, and message actions for editing/deleting own messages, emoji reactions, and private media uploads.
+
+
 - Authenticated chat media: private Supabase Storage uploads for images, documents, audio and video (up to 25 MB), with member-only signed links and uploader-scoped deletion.
 - Message interactions: per-user emoji reactions, edit and delete controls for your own messages, and edited timestamps. Requires the matching Supabase migration.
 

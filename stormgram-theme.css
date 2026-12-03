@@ -467,3 +467,22 @@ button { -webkit-tap-highlight-color:transparent; }
 .reaction-button.selected{border-color:var(--accent);background:#64b5ef22}
 .reaction-button:disabled{opacity:.5;cursor:wait}
 .attach-btn:disabled{opacity:.5;cursor:wait}
+
+/* Shared token-driven component surfaces for every selectable theme. */
+:root[data-storm-theme] .app{background:var(--bg)}
+:root[data-storm-theme] .sidebar{background:var(--bg);border-color:var(--line)}
+:root[data-storm-theme] .side-header,:root[data-storm-theme] .chat-header,:root[data-storm-theme] .composer,:root[data-storm-theme] .side-footer{background:var(--panel);border-color:var(--line)}
+:root[data-storm-theme] .conversation,:root[data-storm-theme] .messages,:root[data-storm-theme] .empty-state{background:var(--bg);color:var(--text)}
+:root[data-storm-theme] .message.incoming{background:var(--bubble);color:var(--text);border:1px solid var(--line)}
+:root[data-storm-theme] .message.outgoing{background:var(--out);color:#fff}
+:root[data-storm-theme] .main-menu,:root[data-storm-theme] .auth-card,:root[data-storm-theme] .friends-card,:root[data-storm-theme] .gift-card,:root[data-storm-theme] .send-gift-card,:root[data-storm-theme] .creator-card,:root[data-storm-theme] .wallet-card,:root[data-storm-theme] .nft-card,:root[data-storm-theme] .storm-settings-card,:root[data-storm-theme] .storm-chat-info-card{background:var(--panel2);color:var(--text);border-color:var(--line)}
+:root[data-storm-theme] .menu-item,:root[data-storm-theme] .menu-back,:root[data-storm-theme] .header-person strong,:root[data-storm-theme] .chat-top strong{color:var(--text)}
+:root[data-storm-theme] .chat-preview,:root[data-storm-theme] .chat-time,:root[data-storm-theme] .header-person small,:root[data-storm-theme] .settings-description,:root[data-storm-theme] .settings-save-note{color:var(--muted)}
+:root[data-storm-theme] .search-wrap,:root[data-storm-theme] .composer input,:root[data-storm-theme] .friends-search,:root[data-storm-theme] .creator-tools input,:root[data-storm-theme] .auth-card input{background:var(--panel);color:var(--text);border-color:var(--line)}
+:root[data-storm-theme] .icon-btn{color:var(--muted)}
+:root[data-storm-theme] .icon-btn:hover,:root[data-storm-theme] .menu-item:hover{background:var(--tg-hover)}
+:root[data-storm-theme] .chat-item.active{background:var(--tg-active)}
+:root[data-storm-theme] .filter-tab.active,:root[data-storm-theme] .profile-tab.active,:root[data-storm-theme] .wallet-tab.active{background:var(--out);color:#fff}
+:root[data-storm-theme="bluebubbles"] .message.outgoing{color:#31516a;border-color:#d6e5f1}
+:root[data-storm-theme="bluebubbles"] .send-btn{background:#077fc8;color:#fff}
+:root[data-storm-theme="day"] .send-btn,:root[data-storm-theme="arctic"] .send-btn{background:var(--accent);color:#fff}

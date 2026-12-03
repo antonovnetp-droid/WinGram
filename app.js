@@ -505,7 +505,7 @@
     else if(action==="wallet"){openWallet("overview");}
     else if(action==="nft"){void openNftCollection();}
     else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Creator Console");return;}try{creatorAccess=await backend.isCreator();if(!creatorAccess){toast("У этого аккаунта нет прав Creator");return;}$("creatorModal").classList.remove("hidden");void refreshCreatorConsole();}catch(error){toast("Не удалось проверить права Creator: "+error.message);}}
-    else if(action==="settings")toast("Настройки уведомлений и приватности ещё разрабатываются");
+    else if(action==="settings")openStormSettings("appearance");
     else if(action==="about")toast("WinGram — независимый мессенджер");
   }));
   let giftCategoryFilter="all";
@@ -829,9 +829,60 @@
   giftModal.addEventListener("click",event=>{if(event.target===giftModal)giftModal.classList.add("hidden")});
   document.querySelectorAll("[data-profile-tab]").forEach(button=>button.addEventListener("click",()=>openProfileTab(button.dataset.profileTab)));
 
+
+  const stormSettingsModal=$("stormSettingsModal"),stormChatInfoModal=$("stormChatInfoModal");
+  const stormSettingsKey="wingram-storm-settings-v1";
+  const stormThemes=["night","darkblue","day","arctic","bluebubbles"];
+  function readStormSettings(){try{return {...{theme:"night",fontSize:15,compact:false,enterSend:true},...JSON.parse(localStorage.getItem(stormSettingsKey)||"{}")}}catch{return {theme:"night",fontSize:15,compact:false,enterSend:true}}}
+  let stormSettings=readStormSettings();
+  function saveStormSettings(){try{localStorage.setItem(stormSettingsKey,JSON.stringify(stormSettings))}catch{}}
+  function applyStormSettings(){
+    const theme=stormThemes.includes(stormSettings.theme)?stormSettings.theme:"night";
+    document.documentElement.dataset.stormTheme=theme;
+    document.documentElement.style.setProperty("--chat-font-size",Math.min(19,Math.max(13,Number(stormSettings.fontSize)||15))+"px");
+    document.body.classList.toggle("compact-chats",Boolean(stormSettings.compact));
+    $("settingsFontSize").value=String(stormSettings.fontSize);$("settingsFontSizeValue").textContent=stormSettings.fontSize+" px";
+    $("settingsCompactMode").checked=Boolean(stormSettings.compact);$("settingsEnterSend").checked=stormSettings.enterSend!==false;
+    document.querySelectorAll("[data-storm-theme]").forEach(button=>button.classList.toggle("active",button.dataset.stormTheme===theme));
+  }
+  function openStormSettings(tab="appearance"){
+    stormSettingsModal.classList.remove("hidden");
+    document.querySelectorAll("[data-settings-tab]").forEach(button=>button.classList.toggle("active",button.dataset.settingsTab===tab));
+    $("settingsAppearance").classList.toggle("hidden",tab!=="appearance");$("settingsChat").classList.toggle("hidden",tab!=="chat");applyStormSettings();
+  }
+  $("stormSettingsClose").addEventListener("click",()=>stormSettingsModal.classList.add("hidden"));
+  stormSettingsModal.addEventListener("click",event=>{if(event.target===stormSettingsModal)stormSettingsModal.classList.add("hidden")});
+  document.querySelectorAll("[data-settings-tab]").forEach(button=>button.addEventListener("click",()=>openStormSettings(button.dataset.settingsTab)));
+  document.querySelectorAll("[data-storm-theme]").forEach(button=>button.addEventListener("click",()=>{stormSettings.theme=button.dataset.stormTheme;saveStormSettings();applyStormSettings()}));
+  $("settingsFontSize").addEventListener("input",event=>{stormSettings.fontSize=Number(event.target.value);saveStormSettings();applyStormSettings()});
+  $("settingsCompactMode").addEventListener("change",event=>{stormSettings.compact=event.target.checked;saveStormSettings();applyStormSettings()});
+  $("settingsEnterSend").addEventListener("change",event=>{stormSettings.enterSend=event.target.checked;saveStormSettings()});
+  $("messageInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey&&stormSettings.enterSend!==false){event.preventDefault();$("messageForm").requestSubmit()}});
+  function openStormChatInfo(){
+    const chat=chats.find(item=>item.id===activeId);if(!chat)return;
+    $("stormChatInfoTitle").textContent=chat.name;
+    const summary=$("stormChatInfoSummary");summary.replaceChildren();
+    const avatar=document.createElement("span");avatar.className="storm-info-avatar";avatar.textContent=initials(chat);avatar.style.background=chat.color||"#366caf";
+    const copy=document.createElement("div"),name=document.createElement("strong"),subtitle=document.createElement("small");
+    name.textContent=chat.name;subtitle.textContent=chat.group?"Групповой чат":"Личная переписка";copy.append(name,subtitle);summary.append(avatar,copy);
+    const members=$("stormChatMembers");members.replaceChildren();
+    (chat.members||[]).forEach(member=>{
+      const row=document.createElement("div");row.className="storm-chat-member";
+      const label=document.createElement("span");label.className="storm-member-avatar";label.textContent=(member.profile?.display_name||"?").slice(0,1).toUpperCase();
+      const info=document.createElement("div"),memberName=document.createElement("strong"),role=document.createElement("small");
+      memberName.textContent=member.profile?.display_name||"Участник";role.textContent=member.user_id===user?.id?"Это вы":member.role==="owner"?"Владелец":member.role==="admin"?"Администратор":"Участник";
+      info.append(memberName,role);row.append(label,info);members.append(row);
+    });
+    if(!members.children.length){const empty=document.createElement("p");empty.className="settings-description";empty.textContent="Данные об участниках недоступны в демо-режиме.";members.append(empty)}
+    stormChatInfoModal.classList.remove("hidden");
+  }
+  $("stormChatInfoClose").addEventListener("click",()=>stormChatInfoModal.classList.add("hidden"));
+  stormChatInfoModal.addEventListener("click",event=>{if(event.target===stormChatInfoModal)stormChatInfoModal.classList.add("hidden")});
+  applyStormSettings();
+
   $("premiumInfoButton").addEventListener("click",()=>toast("Premium пока в разработке. Покупки не принимаются."));
   $("callButton").addEventListener("click",()=>toast("Звонки пока не реализованы"));
-  $("chatMenuButton").addEventListener("click",()=>{const chat=chats.find(c=>c.id===activeId);if(chat)toast(chat.group?"Групповой чат":"Личный чат")});
+  $("chatMenuButton").addEventListener("click",openStormChatInfo);
   $("attachButton").addEventListener("click",()=>{if(!remote||!user){toast("Вложения доступны после входа в аккаунт");return}$("attachmentInput").click()});
   $("attachmentInput").addEventListener("change",async()=>{
     const file=$("attachmentInput").files?.[0];if(!file||!activeId)return;
