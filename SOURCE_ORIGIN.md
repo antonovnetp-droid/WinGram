@@ -35,3 +35,16 @@ Not yet ported: all remaining native screens, transitions, contextual sheets, fu
 ## Change record
 
 - 2026-12-03: added the first Android 11.4.2 web-port milestone. Modified files carry dated notices in their headers.
+
+
+## Conversation-cell adaptation — 2026-12-03
+
+The first message-cell pass adapts the message bubble grouping, incoming/outgoing bubble geometry, timestamps, media attachments, reactions, and contextual actions from `TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java`. It also uses conversation structure from `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java`.
+
+Implemented in the browser:
+- Date separators and sender/time-based bubble grouping.
+- Incoming/outgoing bubble surfaces and metadata.
+- Image preview/lightbox, video and audio players, and document cards using the existing signed attachment URLs.
+- Message context actions for copying text, reactions, and editing/deleting own remote messages.
+
+This is a web adaptation of selected behaviors, not a line-for-line Java port. Voice waveform, stickers, GIF, location, poll, contact, reply/forward and other specialized cells remain unimplemented.
