@@ -28,3 +28,14 @@ Do not enter real passwords, verification codes, or private information into thi
 The planned web-client reference is [Telegram Web K](https://github.com/TelegramOrg/Telegram-web-k). Its source has **not** been imported into this repository. Any future reuse or modification must retain required notices and comply with the upstream project's GNU GPL v3 license.
 
 WinGram branding does not imply endorsement by or affiliation with Telegram.
+
+
+## Backend foundation
+
+A Supabase backend schema and browser adapter are included:
+- `supabase/schema.sql` — profiles, conversations, members, messages and row-level security.
+- `backend.js` — email/password auth, profiles, user lookup, conversations, messages and realtime subscription adapter.
+- `backend-config.example.js` — public client configuration template.
+- [Backend setup guide](./BACKEND_SETUP.md).
+
+The adapter remains inactive until a real Supabase project is configured. The existing chat UI is still a local demo and is not yet wired to these backend methods.
