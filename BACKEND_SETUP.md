@@ -8,7 +8,7 @@ The base schema is in [supabase/schema.sql](./supabase/schema.sql). The connecte
 
 ## Authentication
 
-WinGram currently supports email/password registration and login. Passwords must be at least 10 characters. With email confirmation enabled, a new user must confirm their email before signing in. In Supabase Authentication URL Configuration, set the Site URL to:
+WinGram currently supports email/password registration and login. New accounts choose a unique username (3–24 Latin letters, digits or underscores); this is used to find people for direct chats. Passwords must be at least 10 characters. With email confirmation enabled, a new user must confirm their email before signing in. In Supabase Authentication URL Configuration, set the Site URL to:
 
 `https://antonovnetp-droid.github.io/WinGram/`
 
