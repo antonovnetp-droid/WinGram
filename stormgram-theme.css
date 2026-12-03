@@ -1,0 +1,118 @@
+/* StormGram-inspired WinGram theme.
+   Palette values were read from the supplied APK's night.attheme.
+   This is an independent CSS implementation; no APK code or binary assets are bundled. */
+:root {
+  color-scheme: dark;
+  --bg: #181819;
+  --panel: #232326;
+  --panel2: #242426;
+  --line: #303034;
+  --text: #f1f1f1;
+  --muted: #a0a0a4;
+  --accent: #64b5ef;
+  --bubble: #1f2123;
+  --out: #366caf;
+  --tg-hover: #2c2c30;
+  --tg-active: #31363b;
+  --tg-border: #303034;
+}
+html, body { background: #181819; color: #f1f1f1; }
+body { background: #181819; }
+.app { background: #181819; }
+.sidebar { background: #181819; border-right: 1px solid #303034; }
+.side-header, .chat-header, .composer, .side-footer {
+  background: #232326;
+  border-color: #303034;
+}
+.brand { color: #f1f1f1; }
+.brand-mark, .empty-logo { background: #366caf; color: #fff; }
+.icon-btn { color: #b7b7bb; }
+.icon-btn:hover { background: #303034; color: #fff; }
+.search-wrap { background: #242426; border: 1px solid transparent; }
+.search-wrap:focus-within { border-color: #64b5ef; box-shadow: none; }
+.search-wrap input, .composer input { color: #f1f1f1; }
+.search-wrap input::placeholder, .composer input::placeholder { color: #929297; }
+.filter-tabs { border-color: #303034; }
+.filter-tab { color: #a0a0a4; }
+.filter-tab.active { background: #366caf; color: #fff; }
+.chat-item { border-radius: 9px; }
+.chat-item:hover { background: #242426; }
+.chat-item.active { background: #31363b; }
+.chat-copy { border-color: #303034; }
+.chat-top strong, .header-person strong { color: #f1f1f1; }
+.chat-preview, .chat-time, .header-person small { color: #a0a0a4; }
+.unread { background: #64b5ef; color: #18212a; }
+.side-footer { color: #a0a0a4; }
+.account-btn { background: #303034; color: #e5e5e7; }
+.account-btn:hover { background: #3a3a40; }
+.conversation, .empty-state { background-color: #181819; background-image: none; }
+.empty-state p { color: #b0b0b4; }
+.empty-state span { color: #85858b; }
+.chat-header { box-shadow: none; }
+.messages { background: #181819; }
+.message { background: #1f2123; color: #f1f1f1; border-radius: 13px; box-shadow: none; }
+.message.outgoing, .message.own, .message.sent { background: #366caf; color: #fff; }
+.message small, .message-time { color: #a9a9ae; }
+.message.outgoing .message-time { color: #d3e2f5; }
+.day-label { background: #303034; color: #d4d4d8; box-shadow: none; }
+.composer { border-top: 1px solid #303034; }
+.composer input { background: #303034; border: 1px solid transparent; }
+.composer input:focus { border-color: #64b5ef; }
+.send-btn { background: #64b5ef; color: #17212b; }
+.send-btn:hover { background: #83c6f5; }
+.main-menu {
+  background: #242426;
+  border-color: #36363b;
+  color: #f1f1f1;
+  box-shadow: 0 12px 38px #0009;
+}
+.menu-profile-head { background: #242426; border-color: #36363b; }
+.menu-avatar { background: #366caf; }
+.menu-account-copy small, .menu-account-copy span { color: #b6b6bb; }
+.menu-account-expand { color: #f1f1f1; }
+.menu-section { border-color: #36363b; }
+.menu-item { color: #f1f1f1; }
+.menu-item:hover, .menu-back:hover { background: #303034; }
+.menu-icon { color: #a5a5aa; }
+.menu-admin-tag, .verified-badge { color: #64b5ef; }
+.menu-footer { color: #d0d0d4; }
+.menu-footer span, .menu-more-heading { color: #929297; }
+.menu-back { color: #f1f1f1; }
+.auth-screen { background: #181819; }
+.auth-card { background: #232326; border-color: #36363b; box-shadow: 0 16px 50px #0008; }
+.auth-subtitle { color: #a0a0a4; }
+.auth-methods { background: #303034; }
+.auth-method { color: #a0a0a4; }
+.auth-method.active, .auth-submit { background: #366caf; color: #fff; }
+.auth-submit:hover { background: #477fc0; }
+.auth-card input, .auth-card .phone-input-row { background: #303034; border-color: #414147; color: #f1f1f1; }
+.gift-modal, .friends-modal, .send-gift-modal, .creator-modal,
+.wallet-modal, .nft-modal { background: #000b; backdrop-filter: blur(5px); }
+.gift-card, .friends-card, .send-gift-card, .creator-card {
+  background: #232326; border-color: #36363b; color: #f1f1f1;
+}
+.gift-close { background: #303034; color: #d0d0d4; }
+.gift-close:hover { background: #414147; color: #fff; }
+.friends-search, .creator-tools input, .send-gift-card input {
+  background: #303034; border-color: #414147; color: #f1f1f1;
+}
+.friends-search:focus, .creator-tools input:focus, .send-gift-card input:focus { border-color: #64b5ef; }
+.friends-section, .creator-tools, .friend-row { border-color: #36363b; }
+.profile-tabs, .auth-methods { background: #303034; }
+.profile-tab.active, .friend-action.primary, .wallet-tab.active { background: #366caf; color: #fff; }
+.creator-stats > div { background: #303034; border-color: #414147; }
+.toast { background: #303034; border-color: #414147; color: #f1f1f1; }
+.wallet-card, .nft-card {
+  background: #232326; border-color: #3a3a40; color: #f1f1f1;
+}
+.wallet-warning { background: #393326; border-color: #75633a; }
+.wallet-balance-panel { background: linear-gradient(125deg, #366caf, #284e7d 65%, #232f43); }
+.wallet-tabs { background: #181819; }
+.wallet-tab { color: #a0a0a4; }
+.wallet-overview-grid > div, .wallet-asset-row { background: #242426; border-color: #3a3a40; }
+.nft-market-balance, .nft-card .nft-item { background: #303034; border-color: #414147; }
+@media (max-width: 700px) {
+  .sidebar, .side-header, .side-footer { background: #181819; }
+  .chat-header, .composer { background: #232326; }
+  .messages { background: #181819; }
+}
