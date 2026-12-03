@@ -56,15 +56,27 @@
       <div class="empty-logo auth-logo">W</div>
       <h1>WinGram</h1>
       <p class="auth-subtitle" id="authSubtitle">Войди или создай аккаунт</p>
-      <div class="auth-methods"><button class="auth-method active" id="phoneMethodButton" type="button">Телефон</button><button class="auth-method" id="emailMethodButton" type="button">Email</button><button class="auth-method" id="anonymousMethodButton" type="button">Анонимный +888</button></div>
+      <div class="auth-methods"><button class="auth-method active" id="phoneMethodButton" type="button">Номер телефона</button><button class="auth-method" id="anonymousMethodButton" type="button">Анонимный +888</button></div>
       <form id="authForm">
-        <label id="phoneLabel">Номер телефона<input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="+31 6 12345678" required></label>
+        <div id="phoneLabel" class="phone-field">
+          <span class="field-caption">Номер телефона</span>
+          <div class="phone-input-row">
+            <div class="country-picker" id="countryPicker">
+              <button class="country-picker-button" id="countryPickerButton" type="button" aria-expanded="false" aria-label="Выбрать страну">
+                <span id="countryFlag">🇳🇱</span><span id="countryDialCode">+31</span><span class="country-chevron">▾</span>
+              </button>
+              <div class="country-picker-panel hidden" id="countryPickerPanel">
+                <input id="countrySearch" type="search" placeholder="Поиск страны или кода..." autocomplete="off">
+                <div id="countryList" role="listbox" aria-label="Страны"></div>
+              </div>
+            </div>
+            <input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="6 12345678" required>
+          </div>
+        </div>
         <label id="virtualNumberLabel" class="hidden">Твой номер WinGram (+888)<input id="virtualNumberInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Например, 12345678" maxlength="14"></label>
         <label id="displayNameLabel" class="hidden">Имя в WinGram<input id="displayNameInput" type="text" maxlength="60" autocomplete="nickname" placeholder="Как тебя называть"></label>
         <label id="usernameLabel" class="hidden">Username<input id="usernameInput" type="text" maxlength="24" autocomplete="username" placeholder="например wingram_user"></label>
         <label id="otpLabel" class="hidden">Код из SMS<input id="otpInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 цифр"></label>
-        <label id="emailLabel" class="hidden">Email<input id="emailInput" type="email" autocomplete="email" placeholder="name@example.com"></label>
-        <label id="passwordLabel" class="hidden">Пароль<input id="passwordInput" type="password" minlength="10" autocomplete="current-password" placeholder="Не менее 10 символов"></label>
         <button class="auth-submit" id="authSubmit" type="submit">Получить код</button>
       </form>
       <button class="auth-switch hidden" id="changePhoneButton" type="button">Изменить номер</button>
