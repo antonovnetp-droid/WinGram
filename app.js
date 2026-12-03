@@ -502,26 +502,65 @@
     $("sendGiftRecipient").textContent="Для: "+(person.display_name||person.username||"друга")+(person.username?" · @"+person.username:"");
     renderGiftCatalog();$("sendGiftModal").classList.remove("hidden");
   }
+  function giftMetaStorageKey(){return "wingram-gift-meta-v1:"+String(user?.id||"guest")}
+  function readGiftMeta(){
+    try{const value=JSON.parse(localStorage.getItem(giftMetaStorageKey())||"{}");return value&&typeof value==="object"?value:{}}catch{return {}}
+  }
+  function writeGiftMeta(value){try{localStorage.setItem(giftMetaStorageKey(),JSON.stringify(value));return true}catch{return false}}
+  function getGiftMeta(giftId){return readGiftMeta()[String(giftId)]||{}}
+  const collectibleModels=["Crystal Bloom","Golden Orbit","Royal Spark","Moonlight","Aurora"];
+  const collectibleBackdrops=["Midnight Blue","Rose Quartz","Emerald","Starlight","Sunset"];
+  const collectiblePatterns=["Starfall","Waves","Crown","Comet","Petals"];
+  function randomFrom(values){return values[Math.floor(Math.random()*values.length)]}
   async function refreshGiftCollection(){
     const root=$("myGiftCollection");root.replaceChildren();
     if(!remote||!user){const p=document.createElement("p");p.className="profile-footnote";p.textContent="Войди в аккаунт, чтобы увидеть коллекцию.";root.append(p);return}
     try{
-      const gifts=await backend.listMyGifts();$("myGiftCount").textContent=String(gifts.length);
+      const gifts=await backend.listMyGifts(),meta=readGiftMeta();
+      $("myGiftCount").textContent=String(gifts.length);
       if(!gifts.length){const p=document.createElement("p");p.className="profile-footnote";p.textContent="Пока подарков нет. Попроси друга отправить тебе подарок.";root.append(p);return}
+      const pinned=gifts.filter(gift=>meta[String(gift.id)]?.pinned).length;
+      const pinInfo=document.createElement("p");pinInfo.className="gift-pin-counter";pinInfo.textContent="Закреплено в профиле: "+pinned+"/6";root.append(pinInfo);
       gifts.forEach(gift=>{
-        const item=document.createElement("article");item.className="my-gift-item";
         const data=giftCatalog.find(entry=>entry.code===gift.gift_code)||giftCatalog[0];
-        const emoji=document.createElement("span");emoji.className="my-gift-emoji";emoji.textContent=data.emoji;
+        const state=meta[String(gift.id)]||{},item=document.createElement("article");
+        item.className="my-gift-item"+(state.collectible?" is-collectible":"")+(state.hidden?" is-hidden-gift":"");
+        const art=document.createElement("span");art.className="my-gift-emoji";art.textContent=data.emoji;
         const copy=document.createElement("div");copy.className="my-gift-copy";
-        const name=document.createElement("strong");name.textContent=data.name;
+        const name=document.createElement("strong");name.textContent=data.name+(state.collectible?" · Collectible":"");
         const sender=document.createElement("small");sender.textContent="От: "+(gift.sender?.display_name||gift.sender?.username||"пользователя WinGram");
         copy.append(name,sender);
+        if(state.collectible){const traits=document.createElement("small");traits.className="gift-collectible-traits";traits.textContent=state.model+" · "+state.backdrop+" · "+state.pattern+" · #"+state.number;copy.append(traits)}
         if(gift.note){const note=document.createElement("p");note.textContent=gift.note;copy.append(note)}
         const date=document.createElement("time");date.textContent=new Date(gift.created_at).toLocaleDateString("ru-RU");
-        item.append(emoji,copy,date);root.append(item);
+        const actions=document.createElement("div");actions.className="gift-item-actions";
+        const pin=document.createElement("button");pin.type="button";pin.textContent=state.pinned?"Открепить":"Закрепить";pin.disabled=!state.pinned&&pinned>=6;pin.dataset.giftMetaAction="pin";pin.dataset.giftId=String(gift.id);pin.title=pin.disabled?"Можно закрепить не более шести подарков":"";
+        const upgrade=document.createElement("button");upgrade.type="button";upgrade.textContent=state.collectible?"Коллекционный":"Улучшить";upgrade.disabled=Boolean(state.collectible);upgrade.dataset.giftMetaAction="upgrade";upgrade.dataset.giftId=String(gift.id);
+        const visibility=document.createElement("button");visibility.type="button";visibility.textContent=state.hidden?"Показать":"Скрыть";visibility.dataset.giftMetaAction="visibility";visibility.dataset.giftId=String(gift.id);
+        actions.append(pin,upgrade,visibility);item.append(art,copy,date,actions);root.append(item);
       });
     }catch(error){const p=document.createElement("p");p.className="profile-footnote";p.textContent="Не удалось загрузить подарки: "+error.message;root.append(p)}
   }
+  $("myGiftCollection").addEventListener("click",event=>{
+    const button=event.target.closest("[data-gift-meta-action]");if(!button)return;
+    const id=button.dataset.giftId,action=button.dataset.giftMetaAction,meta=readGiftMeta(),state=meta[id]||{};
+    if(action==="pin"&&!state.pinned){
+      const count=Object.values(meta).filter(value=>value?.pinned).length;
+      if(count>=6){toast("В профиле можно закрепить максимум 6 подарков");return}
+      state.pinned=true;
+    }else if(action==="pin")state.pinned=false;
+    else if(action==="visibility")state.hidden=!state.hidden;
+    else if(action==="upgrade"){
+      if(state.collectible){toast("Подарок уже коллекционный");return}
+      state.collectible=true;state.model=randomFrom(collectibleModels);state.backdrop=randomFrom(collectibleBackdrops);state.pattern=randomFrom(collectiblePatterns);state.number=Math.floor(10000+Math.random()*90000);
+    }
+    meta[id]=state;
+    if(!writeGiftMeta(meta)){toast("Не удалось сохранить изменения на этом устройстве");return}
+    if(action==="upgrade")toast("Подарок получил коллекционный облик!");
+    else if(action==="pin")toast(state.pinned?"Подарок закреплён в профиле":"Подарок откреплён");
+    else toast(state.hidden?"Подарок скрыт в профиле":"Подарок снова отображается");
+    void refreshGiftCollection();
+  });
   $("sendGiftGrid").addEventListener("click",event=>{
     const button=event.target.closest("[data-send-gift]");if(!button)return;
     selectedGiftCode=button.dataset.sendGift;renderGiftCatalog();
@@ -599,6 +638,10 @@
     $("walletGiftCount").textContent=String(gifts.length);
     $("walletNftCount").textContent=String(gifts.length);
     $("walletAssetNftCount").textContent=String(gifts.length);
+    const label=profile?.display_name||"WinGram account";
+    $("walletAccountName").textContent=label;
+    $("walletAccountAvatar").textContent=label.trim().slice(0,1).toUpperCase()||"W";
+    $("walletAccountAddress").textContent=profile?.username?"@"+profile.username:(profile?.virtual_number||"Локальный демо-профиль");
     return gifts;
   }
   function openWallet(tab="overview"){
@@ -607,6 +650,7 @@
     ["overview","assets","activity"].forEach(name=>$("wallet"+name[0].toUpperCase()+name.slice(1)).classList.toggle("hidden",name!==tab));
     void syncWalletCounts();
   }
+  document.querySelectorAll("[data-wallet-info]").forEach(button=>button.addEventListener("click",()=>toast(button.dataset.walletInfo)));
   const nftPrices={star:60,heart:80,cake:100,rocket:140,trophy:180,flower:90,planet:220,diamond:300};
   function nftStorageKey(){return "wingram-demo-nft-v1:"+String(user?.id||"guest")}
   function readDemoNfts(){try{const value=JSON.parse(localStorage.getItem(nftStorageKey())||'{"balance":500,"owned":[]}');return {balance:Number.isFinite(value.balance)?Math.max(0,value.balance):500,owned:Array.isArray(value.owned)?value.owned:[]}}catch{return {balance:500,owned:[]}}}
