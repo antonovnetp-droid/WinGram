@@ -8,9 +8,9 @@
     !config.supabaseAnonKey.includes("YOUR_");
   const ACCOUNT_INDEX_KEY = "wingram-account-index-v1";
   const ACTIVE_ACCOUNT_KEY = "wingram-active-storage-key";
-  const DEFAULT_STORAGE_KEY = "wingram-auth-default";
+  const DEFAULT_STORAGE_KEY = "sb-" + (config.supabaseUrl ? new URL(config.supabaseUrl).hostname.split(".")[0] : "wingram") + "-auth-token";
   const readAccountIndex = () => { try { const rows=JSON.parse(localStorage.getItem(ACCOUNT_INDEX_KEY)||"[]"); return Array.isArray(rows)?rows:[]; } catch { return []; } };
-  const writeAccountIndex = rows => { try { localStorage.setItem(ACCOUNT_INDEX_KEY,JSON.stringify(rows.slice(0,40))); } catch {} };
+  const writeAccountIndex = rows => { try { localStorage.setItem(ACCOUNT_INDEX_KEY,JSON.stringify(rows)); } catch {} };
   let activeStorageKey = (()=>{try{return localStorage.getItem(ACTIVE_ACCOUNT_KEY)||DEFAULT_STORAGE_KEY}catch{return DEFAULT_STORAGE_KEY}})();
   const accountClients = new Map();
   let client=null,authCallback=null,authSubscription=null;
@@ -295,7 +295,7 @@
       let profiles = [];
       if (relatedIds.length) {
         const result = await db.from("profiles")
-          .select("id, username, display_name, avatar_url, virtual_number")
+          .select("id, username, display_name, avatar_url, virtual_number, verified")
           .in("id", relatedIds);
         if (result.error) throw result.error;
         profiles = result.data || [];
