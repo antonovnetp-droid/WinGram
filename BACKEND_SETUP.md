@@ -14,6 +14,12 @@ WinGram now offers phone-number authentication by SMS OTP. Users enter a number 
 
 Add that exact URL to the allowed redirect URLs. Keep email confirmation enabled.
 
+## Анонимные номера WinGram +888
+
+В форме регистрации есть отдельный режим «Анонимный +888». Пользователь сам выбирает свободный номер вида +88812345678 (6–10 цифр после +888). Номер записывается в профиль и защищён уникальным индексом базы данных; если он уже занят, регистрация с ним отклоняется. Это внутренний идентификатор WinGram, а не реальный телефон и не номер Telegram.
+
+Для этого режима включите Anonymous Sign-Ins в Supabase Dashboard → Authentication → Sign In / Providers. Анонимный аккаунт сохраняется в текущем браузере, но без привязки телефона/email его нельзя восстановить после выхода, очистки данных браузера или перехода на другое устройство. Поэтому это удобный гостевой/анонимный аккаунт, а не надёжно восстанавливаемая учётная запись. Добавление привязки телефона/email — отдельный следующий шаг.
+
 ## Enable SMS phone authentication
 
 In Supabase Dashboard open Authentication → Sign In / Providers → Phone and enable Phone provider. Configure a supported SMS provider and its credentials in Supabase Auth settings. These provider credentials are secrets: enter them only in the Supabase Dashboard, never in GitHub or browser code. Check the provider's sender/region requirements and SMS costs before enabling it. The app can call Supabase phone OTP APIs, but SMS delivery will not work until this provider setup is complete.
@@ -21,6 +27,7 @@ In Supabase Dashboard open Authentication → Sign In / Providers → Phone and 
 ## Current frontend functionality
 
 - Phone-number sign-up/sign-in with SMS OTP verification (requires configured SMS provider).
+- Anonymous WinGram numbers in the +888 namespace (requires Anonymous Sign-Ins enabled in Supabase).
 - Email/password fallback for existing accounts.
 - Profile display after login.
 - Load conversations, members and message history for the signed-in user.
