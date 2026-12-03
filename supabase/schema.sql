@@ -9,7 +9,7 @@ create table if not exists public.profiles (
   username text unique,
   display_name text not null default 'WinGram user',
   avatar_url text,
-  virtual_number text unique,
+  virtual_number text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint profiles_username_format check (
@@ -50,6 +50,8 @@ create table if not exists public.messages (
   edited_at timestamptz,
   constraint messages_body_length check (char_length(body) between 1 and 4000)
 );
+
+create unique index if not exists profiles_virtual_number_unique on public.profiles (virtual_number) where virtual_number is not null;
 
 create index if not exists conversation_members_user_idx
   on public.conversation_members(user_id, joined_at desc);
