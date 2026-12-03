@@ -33,7 +33,6 @@ This file tracks the web adaptation of the user-supplied Telegram Android 11.4.2
 - [x] Conversation day separators, grouped bubbles, timestamps, edited/deleted labels and existing reaction controls.
 - [x] Message context actions for copy, reactions, and own-message edit/delete.
 - [x] Image, video, audio and document attachment presentation; image lightbox.
-- [x] Photo, video, audio and document attachment presentation.
 - [ ] Voice-note waveform, sticker, GIF, location, poll, contact and link-preview cells.
 - [ ] Context menu, selection mode, message search, jump-to-date and pinned messages.
 - [ ] Composer attachment sheet, emoji/sticker/GIF panels, recording affordances and responsive keyboard behavior.
