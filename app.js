@@ -534,6 +534,7 @@
           toggle.disabled=true;
           try{
             await backend.setUserVerified(person.id,!person.verified);
+            if(user?.id===person.id){profile=await backend.getProfile(user.id);backend.rememberAccount(user,profile);renderHandle($("menuProfileUsername"),profile?.username,profile?.verified)}
             toast(person.verified?"Галочка снята":"Галочка выдана");
             await refreshCreatorConsole();
           }catch(error){toggle.disabled=false;toast("Не удалось изменить статус: "+error.message)}
