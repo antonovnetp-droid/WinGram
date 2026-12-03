@@ -70,4 +70,4 @@ This file tracks the web adaptation of the user-supplied Telegram Android 11.4.2
 
 ## Current status
 
-The first shell/navigation styling milestone exists, but this tracker is intentionally not marked complete. The current web app is not yet a full Telegram Android interface port and does not claim pixel parity.
+The shell/navigation milestone and the first conversation-cell milestone are implemented. The current UI is still not a full Telegram Android interface port and does not claim pixel parity.
