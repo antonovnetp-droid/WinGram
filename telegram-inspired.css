@@ -1,0 +1,126 @@
+/* WinGram Telegram-inspired interface refresh. Original WinGram styling and assets. */
+:root{
+  color-scheme:dark;
+  --bg:#0e1621;--panel:#17212b;--panel2:#202b36;--line:#263542;
+  --text:#f5f7f9;--muted:#8f9eaa;--accent:#5ca9e6;--bubble:#182533;--out:#2b5278;
+  --tg-hover:#202b36;--tg-active:#2b5278;--tg-border:#25313d;
+}
+html,body{height:100%;overflow:hidden}
+body{background:#0e1621;color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:0}
+button,input{font-family:inherit}
+button{transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .16s ease}
+.app{height:100dvh;min-height:0;max-width:none;grid-template-columns: minmax(320px, 390px) minmax(0,1fr);background:var(--bg);box-shadow:none}
+.sidebar{background:#17212b;border-right:1px solid #263542}
+.side-header{height:56px;flex-shrink:0;padding:0 13px;gap:12px}
+.brand{font-size:17px;font-weight:700;letter-spacing:-.25px;gap:9px}
+.brand-mark{height:30px;width:30px;border-radius:50%;font-size:17px}
+.icon-btn{width:40px;height:40px;font-size:22px;color:#aab7c2;border-radius:50%}
+.icon-btn:hover{background:#263542;color:#fff}
+.search-wrap{height:40px;margin:2px 12px 10px;border-radius:22px;background:#242f3d;padding:0 14px;gap:10px;font-size:19px}
+.search-wrap:focus-within{box-shadow:inset 0 0 0 1px #5ca9e6}
+.search-wrap input{font-size:14px;color:#f5f7f9}
+.filter-tabs{gap:4px;padding:0 10px 8px;border-bottom:1px solid #263542;overflow-x:auto;scrollbar-width:none}
+.filter-tab{white-space:nowrap;flex:0 0 auto;padding:7px 12px;border-radius:18px;font-size:13px;font-weight:600;color:#9eacb8}
+.filter-tab.active{background:#2b5278;color:#fff}
+.chat-list{padding:3px 5px 8px;overscroll-behavior:contain}
+.chat-item{min-height:72px;padding:8px 10px;border-radius:10px;gap:11px;margin:1px 0}
+.chat-item:hover{background:#202b36}
+.chat-item.active{background:#2b5278}
+.avatar{width:52px;height:52px;flex-basis:52px;font-size:17px;box-shadow:none}
+.chat-copy{padding:4px 1px 8px;border-bottom:1px solid #263542}
+.chat-top strong{font-size:15px;font-weight:650;letter-spacing:-.1px}
+.chat-time,.chat-preview,.chat-bottom{font-size:12px}
+.chat-preview{font-size:13px;color:#9eacb8;margin-top:3px}
+.chat-item.active .chat-preview,.chat-item.active .chat-time{color:#d5e4ef}
+.unread{min-width:21px;text-align:center;background:#5ca9e6;color:#10202e;padding:2px 7px;border-radius:12px}
+.side-footer{min-height:48px;padding:8px 15px;background:#17212b;border-top:1px solid #263542;font-size:12px}
+.account-btn{margin-left:auto;background:#202b36;border:0;color:#dce5eb;border-radius:18px;padding:6px 12px;cursor:pointer}
+.account-btn:hover{background:#2b5278;color:#fff}
+.conversation{background-color:#0e1822;background-image:radial-gradient(#29405233 .8px,transparent .8px);background-size:18px 18px}
+.empty-state{background:#0e1822e8}
+.empty-logo{border-radius:50%;width:68px;height:68px}
+.empty-state h1{font-size:24px;font-weight:650;letter-spacing:-.5px}
+.empty-state p{font-size:14px;color:#b8c5ce}
+.empty-state span{font-size:12px}
+.chat-view{background:transparent}
+.chat-header{height:56px;min-height:56px;padding:0 16px;background:#17212b;border-bottom:1px solid #263542;box-shadow:0 1px 2px #0002;z-index:1}
+.header-avatar{width:40px;height:40px;flex-basis:40px}
+.header-person strong{font-size:15px;font-weight:650}
+.header-person small{font-size:12px;color:#8f9eaa}
+.header-actions{gap:4px}
+.messages{padding:22px clamp(14px,4vw,58px) 18px;gap:7px;scroll-behavior:smooth;overscroll-behavior:contain}
+.message{max-width:min( min(620px,78%), 78%);border-radius:12px;padding:7px 11px 6px;background:#182533;color:#f5f7f9;box-shadow:0 1px 1px #0002}
+.message.outgoing,.message.own,.message.sent{background:#2b5278}
+.message small,.message-time{font-size:11px;color:#a9bac7}
+.composer{min-height:64px;padding:9px 16px;background:#17212b;border-top:1px solid #263542;gap:10px}
+.composer input{height:44px;border-radius:24px;background:#242f3d;border:1px solid transparent;padding:0 17px;color:#f5f7f9;font-size:15px}
+.composer input:focus{outline:none;border-color:#4c91c5}
+.attach-btn{background:transparent}
+.send-btn{width:42px;height:42px;border-radius:50%;background:#5ca9e6;color:#10202e;border:0;font-size:19px;display:grid;place-items:center;cursor:pointer}
+.send-btn:hover{background:#78baf0;transform:scale(1.04)}
+.back-btn{display:none}
+.main-menu{position:absolute;top:8px;left:8px;width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow:auto;background:#17212b;border:1px solid #2a3947;border-radius:12px;box-shadow:0 12px 38px #0008;z-index:20;padding:7px;scrollbar-width:thin}
+.menu-account{border-radius:9px;padding:11px}
+.menu-item{min-height:42px;border-radius:8px;padding:8px 10px;font-size:14px;color:#e5edf2}
+.menu-item:hover{background:#263542}
+.menu-icon{width:28px;color:#a9bac7}
+.menu-divider{height:1px;background:#2a3947;margin:6px 3px}
+.menu-footer{padding:11px 10px 7px;color:#a0aeba;font-size:12px}
+.menu-footer span{display:block;color:#6f7f8c;font-size:11px;margin-top:2px}
+.menu-back{border-radius:8px}
+.auth-screen{background:#0e1621}
+.auth-card{width:min(420px,calc(100% - 28px));background:#17212b;border:1px solid #263542;border-radius:18px;padding:30px 28px;box-shadow:0 16px 50px #0005}
+.auth-logo{border-radius:50%;margin:0 auto 15px}
+.auth-card h1{text-align:center;font-size:25px;margin:0 0 5px}
+.auth-subtitle{text-align:center;color:#9eacb8;margin:0 0 22px}
+.auth-methods{background:#202b36;border-radius:22px;padding:3px}
+.auth-method{border-radius:19px;color:#9eacb8}
+.auth-method.active{background:#2b5278;color:#fff}
+.auth-card input,.auth-card .phone-input-row{border-radius:9px}
+.auth-submit{height:44px;border-radius:9px;background:#5ca9e6;color:#10202e;font-weight:700}
+.auth-submit:hover{background:#78baf0}
+.gift-modal,.friends-modal,.send-gift-modal,.creator-modal{background:#0009;backdrop-filter:blur(3px);padding:16px}
+.gift-card,.friends-card,.send-gift-card,.creator-card{background:#17212b;border:1px solid #2b3946;border-radius:16px;box-shadow:0 18px 60px #0008;max-height:min(90dvh,900px);overflow:auto}
+.gift-close{width:34px;height:34px;border-radius:50%;background:#263542;color:#c5d0d8}
+.gift-close:hover{background:#354657;color:white}
+.friends-card,.creator-card{width:min(560px,100%);padding:22px}
+.friends-search,.creator-tools input,.send-gift-card input{background:#242f3d;border:1px solid #344454;border-radius:9px;color:#fff;min-height:42px;padding:0 12px}
+.friends-search:focus,.creator-tools input:focus,.send-gift-card input:focus{outline:none;border-color:#5ca9e6}
+.friends-section,.creator-tools{border-top:1px solid #2a3947}
+.profile-cover{border-radius:12px 12px 0 0}
+.profile-tabs{background:#202b36;border-radius:10px;padding:4px}
+.profile-tab{border-radius:8px}
+.profile-tab.active{background:#2b5278}
+.creator-stats>div{background:#202b36;border:1px solid #2b3946;border-radius:10px}
+.toast{border:1px solid #344454;background:#202b36;border-radius:10px;box-shadow:0 8px 28px #0006}
+.account-switcher-list{padding:2px 5px}
+.account-switcher-list button{border-radius:8px}
+.verified-badge{color:#5ca9e6}
+:focus-visible{outline:2px solid #5ca9e6;outline-offset:2px}
+*{scrollbar-color:#405363 transparent;scrollbar-width:thin}
+@media(max-width:760px){
+  html,body{overflow:hidden}
+  .app{display:block;height:100dvh;min-height:0}
+  .sidebar{position:absolute;inset:0;width:100%;border:0;display:flex}
+  .conversation{position:absolute;inset:0;display:none;width:100%;height:100%;z-index:3}
+  .app.chat-open .sidebar{display:none}
+  .app.chat-open .conversation{display:block}
+  .back-btn{display:grid;margin-right:2px}
+  .chat-header{padding:0 9px;gap:8px}
+  .header-actions{margin-left:auto}
+  .messages{padding:14px 10px 12px}
+  .message{max-width:86%}
+  .composer{min-height:60px;padding:7px 9px;gap:6px}
+  .composer input{min-width:0}
+  .side-header{height:54px}
+  .chat-item{min-height:70px}
+  .main-menu{top:5px;left:5px;max-height:calc(100dvh - 10px)}
+  .auth-card{padding:26px 20px}
+  .friends-modal,.creator-modal,.gift-modal,.send-gift-modal{padding:10px}
+  .friends-card,.creator-card{padding:17px}
+}
+@media(min-width:761px){
+  .sidebar{height:100%;min-height:0}
+  .conversation{height:100%;min-height:0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
