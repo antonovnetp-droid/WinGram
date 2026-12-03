@@ -149,6 +149,22 @@
       const {data,error}=await requireClient().rpc("wingram_creator_set_verified",{target_user_id:userId,make_verified:Boolean(verified)});
       if(error)throw error;return data===true;
     },
+    async getMyDemoBalance(){
+      const {data,error}=await requireClient().rpc("wingram_get_my_demo_balance");
+      if(error)throw error;return data||{stars:0,ton:0,history:[]};
+    },
+    async creatorGetDemoBalance(userId){
+      if(!(await this.isCreator()))throw new Error("Недостаточно прав Creator.");
+      const {data,error}=await requireClient().rpc("wingram_creator_get_demo_balance",{target_user_id:userId});
+      if(error)throw error;return data||{stars:0,ton:0,history:[]};
+    },
+    async creatorAdjustDemoBalance(userId,currency,amount,operation,note=""){
+      if(!(await this.isCreator()))throw new Error("Недостаточно прав Creator.");
+      const {data,error}=await requireClient().rpc("wingram_creator_adjust_demo_balance",{
+        target_user_id:userId,currency,amount:Number(amount),operation,note:String(note||"").slice(0,160)
+      });
+      if(error)throw error;return data;
+    },
     async getProfile(userId) {
       const { data, error } = await requireClient().from("profiles")
         .select("id, username, display_name, avatar_url, virtual_number, verified").eq("id", userId).maybeSingle();
