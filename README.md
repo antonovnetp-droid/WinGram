@@ -1,41 +1,28 @@
 # WinGram
 
-WinGram is an independent web-messaging project. It is not an official Telegram project and is not affiliated with Telegram.
+WinGram is an independent, responsive web messenger prototype.
 
-## Current prototype
+## Current implementation
 
-The repository now contains a small, dependency-free browser prototype:
+- Responsive chat interface for desktop and mobile.
+- Supabase email/password sign-up and sign-in using the project's publishable client key.
+- Profiles, conversation membership and message history stored in Supabase.
+- Realtime message inserts through Supabase Realtime.
+- Row Level Security policies for profile, conversation, membership and message access.
+- Local demo mode remains available when Supabase configuration is absent.
 
-- Responsive desktop and mobile chat layout
-- Chat list with search and All / Unread / Groups filters
-- Sample conversations and local chat creation
-- Sending messages inside the current browser
-- Local demo persistence through browser storage
-- Basic installable-web-app manifest
+## Deploy
 
-### Run
+The repository is configured for GitHub Pages from the `main` branch and repository root:
 
-Open `index.html` in a modern browser, or serve this folder with any static HTTP server. No build step is required for this prototype.
+https://antonovnetp-droid.github.io/WinGram/
 
-### Important limitations
+## Backend
 
-This is a **front-end preview**, not a production messenger. Messages are stored only in the current browser and are not delivered to other people or synchronized between devices. There is no real account system, phone-number verification, shared database, file upload, voice/video calling, push notification service, or admin backend. The call and attachment controls currently explain that those services are not connected.
+The connected Supabase project uses `supabase/schema.sql` plus the migration that moves authorization helpers into a non-exposed schema and enables Realtime for messages. Setup notes: [BACKEND_SETUP.md](./BACKEND_SETUP.md).
 
-Do not enter real passwords, verification codes, or private information into this demo.
+The browser config file `backend-config.js` contains only the Supabase project URL and publishable key. These values are intended to be public; never put a database password, service-role key, or secret key in this repository.
 
-## Planned upstream evaluation
+## Limitations
 
-The planned web-client reference is [Telegram Web K](https://github.com/TelegramOrg/Telegram-web-k). Its source has **not** been imported into this repository. Any future reuse or modification must retain required notices and comply with the upstream project's GNU GPL v3 license.
-
-WinGram branding does not imply endorsement by or affiliation with Telegram.
-
-
-## Backend foundation
-
-A Supabase backend schema and browser adapter are included:
-- `supabase/schema.sql` — profiles, conversations, members, messages and row-level security.
-- `backend.js` — email/password auth, profiles, user lookup, conversations, messages and realtime subscription adapter.
-- `backend-config.example.js` — public client configuration template.
-- [Backend setup guide](./BACKEND_SETUP.md).
-
-The adapter remains inactive until a real Supabase project is configured. The existing chat UI is still a local demo and is not yet wired to these backend methods.
+This is an early functional foundation, not a production-ready messenger. Direct chats and text messages are connected. Group management, calls, file uploads, push notifications, gifts/payments, moderation, account recovery hardening, and a production admin console are not implemented. Email confirmation and redirect URLs must be configured in Supabase Auth. Review RLS and operational security before inviting users.
