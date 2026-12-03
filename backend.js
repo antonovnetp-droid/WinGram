@@ -22,8 +22,8 @@
       return requireClient().auth.onAuthStateChange(callback);
     },
     async createAnonymousAccount(displayName, username, requestedNumber) {
-      const suffix = String(requestedNumber || "").trim().replace(/[\\s().-]/g, "").replace(/^\\+888/, "");
-      if (!/^\\d{6,10}$/.test(suffix)) throw new Error("Номер WinGram должен содержать от 6 до 10 цифр после +888.");
+      const suffix = String(requestedNumber || "").trim().replace(/[\s().-]/g, "").replace(/^\+888/, "");
+      if (!/^\d{6,10}$/.test(suffix)) throw new Error("Номер WinGram должен содержать от 6 до 10 цифр после +888.");
       const cleanUsername = String(username || "").trim();
       if (!/^[A-Za-z0-9_]{3,24}$/.test(cleanUsername)) throw new Error("Username: 3–24 символа, только латинские буквы, цифры и _.");
       const virtualNumber = "+888" + suffix;
