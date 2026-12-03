@@ -21,6 +21,31 @@
     onAuthStateChange(callback) {
       return requireClient().auth.onAuthStateChange(callback);
     },
+    async sendPhoneOtp(phone, shouldCreateUser, displayName, username) {
+      const normalized = String(phone || "").replace(/[\\s().-]/g, "");
+      if (!/^\\+[1-9]\\d{7,14}$/.test(normalized)) throw new Error("Введи номер в международном формате, например +31612345678.");
+      const options = { shouldCreateUser: Boolean(shouldCreateUser) };
+      if (shouldCreateUser) {
+        const cleanUsername = String(username || "").trim();
+        if (!/^[A-Za-z0-9_]{3,24}$/.test(cleanUsername)) throw new Error("Username: 3–24 символа, только латинские буквы, цифры и _.");
+        options.data = {
+          display_name: String(displayName || "WinGram user").trim().slice(0, 60),
+          username: cleanUsername
+        };
+      }
+      const { data, error } = await requireClient().auth.signInWithOtp({ phone: normalized, options });
+      if (error) throw error;
+      return { ...data, phone: normalized };
+    },
+    async verifyPhoneOtp(phone, token) {
+      const normalized = String(phone || "").replace(/[\\s().-]/g, "");
+      const code = String(token || "").trim();
+      if (!/^\\+[1-9]\\d{7,14}$/.test(normalized)) throw new Error("Неверный формат номера телефона.");
+      if (!/^\\d{6}$/.test(code)) throw new Error("Введи шестизначный код из SMS.");
+      const { data, error } = await requireClient().auth.verifyOtp({ phone: normalized, token: code, type: "sms" });
+      if (error) throw error;
+      return data;
+    },
     async signUp(email, password, displayName, username) {
       const cleanUsername = String(username || "").trim();
       if (!/^[A-Za-z0-9_]{3,24}$/.test(cleanUsername)) throw new Error("Username: 3–24 символа, только латинские буквы, цифры и _.");
