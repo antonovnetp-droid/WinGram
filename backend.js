@@ -6,20 +6,54 @@
     typeof config.supabaseAnonKey === "string" &&
     config.supabaseAnonKey.length > 20 &&
     !config.supabaseAnonKey.includes("YOUR_");
-  let client = null;
-  if (configured && window.supabase?.createClient) {
-    client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
-  }
-  const requireClient = () => {
-    if (!client) throw new Error("Supabase не настроен. Доступен только демонстрационный режим.");
-    return client;
+  const ACCOUNT_INDEX_KEY = "wingram-account-index-v1";
+  const ACTIVE_ACCOUNT_KEY = "wingram-active-storage-key";
+  const DEFAULT_STORAGE_KEY = "wingram-auth-default";
+  const readAccountIndex = () => { try { const rows=JSON.parse(localStorage.getItem(ACCOUNT_INDEX_KEY)||"[]"); return Array.isArray(rows)?rows:[]; } catch { return []; } };
+  const writeAccountIndex = rows => { try { localStorage.setItem(ACCOUNT_INDEX_KEY,JSON.stringify(rows.slice(0,40))); } catch {} };
+  let activeStorageKey = (()=>{try{return localStorage.getItem(ACTIVE_ACCOUNT_KEY)||DEFAULT_STORAGE_KEY}catch{return DEFAULT_STORAGE_KEY}})();
+  const accountClients = new Map();
+  let client=null,authCallback=null,authSubscription=null;
+  const makeClient = storageKey => {
+    if(!configured||!window.supabase?.createClient)return null;
+    if(!accountClients.has(storageKey))accountClients.set(storageKey,window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{storageKey,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
+    return accountClients.get(storageKey);
+  };
+  if(configured&&window.supabase?.createClient)client=makeClient(activeStorageKey);
+  const attachAuthListener=()=>{
+    if(authSubscription){try{authSubscription.unsubscribe()}catch{}authSubscription=null}
+    if(client&&authCallback){const result=client.auth.onAuthStateChange(authCallback);authSubscription=result.data?.subscription||null}
+  };
+  const requireClient=()=>{if(!client)throw new Error("Supabase не настроен. Доступен только демонстрационный режим.");return client};
+  const storeAccount=(user,profile=null)=>{
+    if(!user?.id)return;
+    const rows=readAccountIndex(),meta=user.user_metadata||{};
+    const item={id:user.id,storageKey:activeStorageKey,name:String(profile?.display_name||meta.display_name||"WinGram").slice(0,60),username:profile?.username||meta.username||"",virtualNumber:profile?.virtual_number||""};
+    writeAccountIndex([item,...rows.filter(row=>row.storageKey!==activeStorageKey)]);
   };
   window.WinGramBackend = Object.freeze({
     isConfigured: () => Boolean(client),
     onAuthStateChange(callback) {
-      return requireClient().auth.onAuthStateChange(callback);
+      authCallback=callback;attachAuthListener();
+      return {data:{subscription:{unsubscribe(){if(authSubscription)authSubscription.unsubscribe();authSubscription=null}}}};
+    },
+    listAccounts(){return readAccountIndex();},
+    rememberAccount(user,profile){storeAccount(user,profile);},
+    async addAdditionalAnonymousAccount(displayName){
+      const name=String(displayName||"").trim().slice(0,60);if(!name)throw new Error("Укажи имя нового аккаунта.");
+      const storageKey="wingram-auth-"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+      const nextClient=makeClient(storageKey);if(!nextClient)throw new Error("Supabase не настроен.");
+      const {data,error}=await nextClient.auth.signInAnonymously({options:{data:{display_name:name}}});if(error)throw error;
+      if(!data.user?.is_anonymous||!data.session)throw new Error("Не удалось создать дополнительный аккаунт.");
+      client=nextClient;activeStorageKey=storageKey;try{localStorage.setItem(ACTIVE_ACCOUNT_KEY,storageKey)}catch{}
+      storeAccount(data.user,{display_name:name});attachAuthListener();return data;
+    },
+    async switchAccount(storageKey){
+      if(!readAccountIndex().some(row=>row.storageKey===storageKey))throw new Error("Этот аккаунт не найден в списке устройства.");
+      const nextClient=makeClient(storageKey);if(!nextClient)throw new Error("Supabase не настроен.");
+      client=nextClient;activeStorageKey=storageKey;try{localStorage.setItem(ACTIVE_ACCOUNT_KEY,storageKey)}catch{}
+      attachAuthListener();const {data,error}=await client.auth.getSession();if(error)throw error;
+      if(!data.session)throw new Error("Сессия аккаунта истекла. Войди снова.");return data.session;
     },
     async createAnonymousAccount(displayName) {
       const cleanName = String(displayName || "").trim().slice(0, 60);
@@ -90,8 +124,9 @@
       return data;
     },
     async signOut() {
-      const { error } = await requireClient().auth.signOut();
-      if (error) throw error;
+      const { error } = await requireClient().auth.signOut();if(error)throw error;
+      writeAccountIndex(readAccountIndex().filter(row=>row.storageKey!==activeStorageKey));
+      try{localStorage.removeItem(activeStorageKey)}catch{}
     },
     async getSession() {
       const { data, error } = await requireClient().auth.getSession();
@@ -99,13 +134,24 @@
       return data.session;
     },
     async isCreator() {
-      const { data, error } = await requireClient().rpc("wingram_is_creator");
-      if (error) throw error;
-      return data === true;
+      const {data,error}=await requireClient().rpc("wingram_is_creator");if(error)throw error;return data===true;
+    },
+    async creatorStats(){const {data,error}=await requireClient().rpc("wingram_creator_stats");if(error)throw error;return data||{};},
+    async creatorSearchUsers(term=""){
+      if(!(await this.isCreator()))throw new Error("Недостаточно прав Creator.");
+      const db=requireClient(),value=String(term||"").trim().replace(/^@/,"");
+      let query=db.from("profiles").select("id, username, display_name, virtual_number, verified").order("created_at",{ascending:false}).limit(30);
+      if(value){if(/^\\+888[0-9]{3,10}$/.test(value))query=query.ilike("virtual_number",value+"%");else query=query.ilike("username",value.replace(/[%_\\\\]/g,ch=>"\\"+ch)+"%")}
+      const {data,error}=await query;if(error)throw error;return data||[];
+    },
+    async setUserVerified(userId,verified){
+      if(!(await this.isCreator()))throw new Error("Недостаточно прав Creator.");
+      const {data,error}=await requireClient().rpc("wingram_creator_set_verified",{target_user_id:userId,make_verified:Boolean(verified)});
+      if(error)throw error;return data===true;
     },
     async getProfile(userId) {
       const { data, error } = await requireClient().from("profiles")
-        .select("id, username, display_name, avatar_url, virtual_number").eq("id", userId).maybeSingle();
+        .select("id, username, display_name, avatar_url, virtual_number, verified").eq("id", userId).maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -113,7 +159,7 @@
       const term = String(query || "").trim().replace(/^@/, "");
       const db = requireClient();
       let request = db.from("profiles")
-        .select("id, username, display_name, avatar_url, virtual_number");
+        .select("id, username, display_name, avatar_url, virtual_number, verified");
       if (/^\+888\d{3,10}$/.test(term)) {
         request = request.ilike("virtual_number", term + "%");
       } else {
@@ -167,7 +213,7 @@
       if (memberError) throw memberError;
       const userIds = [...new Set((members || []).map(row => row.user_id))];
       const { data: profiles, error: profileError } = await db.from("profiles")
-        .select("id, username, display_name, avatar_url").in("id", userIds);
+        .select("id, username, display_name, avatar_url, verified").in("id", userIds);
       if (profileError) throw profileError;
       const profileMap = new Map((profiles || []).map(profile => [profile.id, profile]));
       const memberMap = new Map();
@@ -226,7 +272,7 @@
       let profiles = [];
       if (senderIds.length) {
         const result = await db.from("profiles")
-          .select("id, username, display_name").in("id", senderIds);
+          .select("id, username, display_name, verified").in("id", senderIds);
         if (result.error) throw result.error;
         profiles = result.data || [];
       }
