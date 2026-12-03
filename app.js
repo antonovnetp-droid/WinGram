@@ -6,9 +6,19 @@
     {id:"design",name:"Дизайн и идеи",group:true,avatar:"✦",color:"#b47a54",messages:[{text:"Предлагаю обсудить внешний вид приложения.",from:"in",time:"18:05"}]},
     {id:"notes",name:"Избранное",avatar:"☆",color:"#4e9a83",messages:[{text:"Личные заметки и сохранённые сообщения.",from:"in",time:"09:00"}]}
   ];
+  const giftCatalog = [
+    {code:"star",emoji:"⭐",name:"Звезда",rarity:"Обычный"},
+    {code:"heart",emoji:"💝",name:"Сердце",rarity:"Обычный"},
+    {code:"cake",emoji:"🎂",name:"Торт",rarity:"Обычный"},
+    {code:"rocket",emoji:"🚀",name:"Ракета",rarity:"Редкий"},
+    {code:"trophy",emoji:"🏆",name:"Трофей",rarity:"Редкий"},
+    {code:"flower",emoji:"🌷",name:"Цветок",rarity:"Обычный"},
+    {code:"planet",emoji:"🪐",name:"Планета",rarity:"Эпический"},
+    {code:"diamond",emoji:"💎",name:"Алмаз",rarity:"Эпический"}
+  ];
   const backend = window.WinGramBackend;
   const remote = Boolean(backend?.isConfigured());
-  let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, friendChannel = null, friendsData = { friends: [], incoming: [], outgoing: [] }, friendSearchSequence = 0, authMode = "login", creatorAccess = false;
+  let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, friendChannel = null, friendsData = { friends: [], incoming: [], outgoing: [] }, friendSearchSequence = 0, authMode = "login", creatorAccess = false, giftRecipient = null, selectedGiftCode = "";
   function loadDemo(){try{return JSON.parse(localStorage.getItem("wingram-demo-chats")) || seed}catch{return seed}}
   function persistDemo(){try{localStorage.setItem("wingram-demo-chats",JSON.stringify(chats))}catch{}}
   function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)}
@@ -199,7 +209,11 @@
         const item = friendPersonRow(person, person.username ? "@" + person.username : (person.virtual_number || "Друг WinGram"));
         const open = document.createElement("button"); open.className = "friend-action primary"; open.textContent = "Написать";
         open.addEventListener("click", () => openFriendChat(person));
-        item.row.append(open); friendRoot.append(item.row);
+        const gift = document.createElement("button"); gift.className = "friend-action gift-friend-action"; gift.textContent = "🎁";
+        gift.title = "Отправить подарок";
+        gift.setAttribute("aria-label", "Подарить " + (person.display_name || person.username || "другу"));
+        gift.addEventListener("click", () => openSendGift(person));
+        item.row.append(open, gift); friendRoot.append(item.row);
       });
     } catch (error) { toast("Не удалось загрузить друзей: " + error.message); }
   }
@@ -358,7 +372,7 @@
     $("menuProfileUsername").textContent=profile?.username?"@"+profile.username:"";
   });
   document.addEventListener("click",event=>{if(!mainMenu.contains(event.target)&&!$("menuButton").contains(event.target))closeMainMenu()});
-  document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMainMenu();giftModal.classList.add("hidden")}});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMainMenu();giftModal.classList.add("hidden");$("sendGiftModal").classList.add("hidden")}});
   $("menuMoreBack").addEventListener("click",()=>{
     $("menuMore").classList.add("hidden");$("menuPrimary").classList.remove("hidden");mainMenu.classList.remove("more-open");
   });
@@ -383,8 +397,63 @@
     else if(action==="settings")toast("Настройки уведомлений и приватности ещё разрабатываются");
     else if(action==="about")toast("WinGram — независимый мессенджер");
   }));
+  function renderGiftCatalog(){
+    const root=$("sendGiftGrid");root.replaceChildren();
+    giftCatalog.forEach(gift=>{
+      const button=document.createElement("button");button.type="button";
+      button.className="send-gift-option"+(selectedGiftCode===gift.code?" selected":"");
+      button.dataset.sendGift=gift.code;
+      const emoji=document.createElement("span");emoji.className="send-gift-emoji";emoji.textContent=gift.emoji;
+      const name=document.createElement("strong");name.textContent=gift.name;
+      const rarity=document.createElement("small");rarity.textContent=gift.rarity;
+      button.append(emoji,name,rarity);root.append(button);
+    });
+    $("sendGiftSubmit").disabled=!selectedGiftCode;
+  }
+  function openSendGift(person){
+    if(!remote||!user){toast("Войди в аккаунт, чтобы отправлять подарки");return}
+    giftRecipient=person;selectedGiftCode="";$("sendGiftNote").value="";
+    $("sendGiftRecipient").textContent="Для: "+(person.display_name||person.username||"друга")+(person.username?" · @"+person.username:"");
+    renderGiftCatalog();$("sendGiftModal").classList.remove("hidden");
+  }
+  async function refreshGiftCollection(){
+    const root=$("myGiftCollection");root.replaceChildren();
+    if(!remote||!user){const p=document.createElement("p");p.className="profile-footnote";p.textContent="Войди в аккаунт, чтобы увидеть коллекцию.";root.append(p);return}
+    try{
+      const gifts=await backend.listMyGifts();$("myGiftCount").textContent=String(gifts.length);
+      if(!gifts.length){const p=document.createElement("p");p.className="profile-footnote";p.textContent="Пока подарков нет. Попроси друга отправить тебе подарок.";root.append(p);return}
+      gifts.forEach(gift=>{
+        const item=document.createElement("article");item.className="my-gift-item";
+        const data=giftCatalog.find(entry=>entry.code===gift.gift_code)||giftCatalog[0];
+        const emoji=document.createElement("span");emoji.className="my-gift-emoji";emoji.textContent=data.emoji;
+        const copy=document.createElement("div");copy.className="my-gift-copy";
+        const name=document.createElement("strong");name.textContent=data.name;
+        const sender=document.createElement("small");sender.textContent="От: "+(gift.sender?.display_name||gift.sender?.username||"пользователя WinGram");
+        copy.append(name,sender);
+        if(gift.note){const note=document.createElement("p");note.textContent=gift.note;copy.append(note)}
+        const date=document.createElement("time");date.textContent=new Date(gift.created_at).toLocaleDateString("ru-RU");
+        item.append(emoji,copy,date);root.append(item);
+      });
+    }catch(error){const p=document.createElement("p");p.className="profile-footnote";p.textContent="Не удалось загрузить подарки: "+error.message;root.append(p)}
+  }
+  $("sendGiftGrid").addEventListener("click",event=>{
+    const button=event.target.closest("[data-send-gift]");if(!button)return;
+    selectedGiftCode=button.dataset.sendGift;renderGiftCatalog();
+  });
+  $("sendGiftSubmit").addEventListener("click",async()=>{
+    if(!giftRecipient||!selectedGiftCode)return;
+    const button=$("sendGiftSubmit");button.disabled=true;button.textContent="Отправляем...";
+    try{
+      await backend.sendGift(giftRecipient.id,selectedGiftCode,$("sendGiftNote").value.trim());
+      $("sendGiftModal").classList.add("hidden");toast("Подарок отправлен!");
+      button.textContent="Отправить подарок";selectedGiftCode="";giftRecipient=null;
+    }catch(error){toast("Не удалось отправить подарок: "+error.message);button.textContent="Отправить подарок";button.disabled=false}
+  });
+  $("sendGiftClose").addEventListener("click",()=>$("sendGiftModal").classList.add("hidden"));
+  $("sendGiftModal").addEventListener("click",event=>{if(event.target===$("sendGiftModal"))$("sendGiftModal").classList.add("hidden")});
   function openProfileTab(tab){
     giftModal.classList.remove("hidden");
+    if(tab==="gifts")void refreshGiftCollection();
     $("profileIdentity").textContent=(profile?.display_name||"Гость")+" · "+(profile?.virtual_number||"аккаунт WinGram")+(profile?.username?" · @"+profile.username:"");
     document.querySelectorAll("[data-profile-tab]").forEach(button=>button.classList.toggle("active",button.dataset.profileTab===tab));
     $("profileGifts").classList.toggle("hidden",tab!=="gifts");
@@ -396,7 +465,7 @@
   $("creatorModal").addEventListener("click",event=>{if(event.target===$("creatorModal"))$("creatorModal").classList.add("hidden")});
   giftModal.addEventListener("click",event=>{if(event.target===giftModal)giftModal.classList.add("hidden")});
   document.querySelectorAll("[data-profile-tab]").forEach(button=>button.addEventListener("click",()=>openProfileTab(button.dataset.profileTab)));
-  document.querySelectorAll("[data-gift]").forEach(button=>button.addEventListener("click",()=>toast("«"+button.dataset.gift+"» выбран. Отправка подарков пока не подключена.")));
+
   $("premiumInfoButton").addEventListener("click",()=>toast("Premium пока в разработке. Покупки не принимаются."));
   $("callButton").addEventListener("click",()=>toast("Звонки пока не реализованы"));
   $("chatMenuButton").addEventListener("click",()=>{const chat=chats.find(c=>c.id===activeId);if(chat)toast(chat.group?"Групповой чат":"Личный чат")});
