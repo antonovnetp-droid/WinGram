@@ -252,9 +252,20 @@
   <section class="nft-modal hidden" id="nftModal" role="dialog" aria-modal="true" aria-labelledby="nftTitle">
     <div class="nft-card">
       <header class="nft-header"><div><p class="wallet-eyebrow">WINGRAM · COLLECTIBLES</p><h2 id="nftTitle">Моя коллекция</h2><p>Подарки, полученные в WinGram</p></div><button class="gift-close" id="nftClose" type="button" aria-label="Закрыть">×</button></header>
-      <div class="nft-collection-summary"><span>Предметов в коллекции</span><strong id="nftOwnedCount">0</strong></div>
-      <div class="nft-grid" id="nftCollection"><p class="wallet-muted">Войди в аккаунт, чтобы загрузить коллекцию.</p></div>
-      <p class="wallet-footnote">Это внутренняя коллекция WinGram, а не NFT в блокчейне. Предметы не продаются и не имеют денежной стоимости.</p>
+      <div class="nft-store-tabs" role="tablist" aria-label="Коллекция и магазин">
+        <button type="button" class="nft-store-tab active" data-nft-tab="market">Магазин</button>
+        <button type="button" class="nft-store-tab" data-nft-tab="owned">Моя коллекция</button>
+      </div>
+      <div class="nft-market-balance"><span>Демо-баланс</span><strong id="nftDemoBalance">500 ⭐</strong></div>
+      <section id="nftMarketPanel" class="nft-market-panel">
+        <p class="nft-market-note">Покупай предметы за тестовые звёзды. Это локальная игровая механика, не настоящие Telegram Stars, деньги или NFT.</p>
+        <div class="nft-grid" id="nftMarketGrid"></div>
+      </section>
+      <section id="nftOwnedPanel" class="nft-market-panel hidden">
+        <div class="nft-collection-summary"><span>Предметов в коллекции</span><strong id="nftOwnedCount">0</strong></div>
+        <div class="nft-grid" id="nftCollection"><p class="wallet-muted">Пока нет купленных предметов.</p></div>
+      </section>
+      <p class="wallet-footnote">Коллекционные предметы хранятся только в этом браузере и не являются блокчейн-NFT. Покупки не имеют денежной стоимости и не переносятся между устройствами.</p>
     </div>
   </section>
   <section class="creator-modal hidden" id="creatorModal" role="dialog" aria-modal="true" aria-labelledby="creatorTitle">
