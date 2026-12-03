@@ -1,6 +1,8 @@
 # WinGram
 
-WinGram is an independent, responsive web messenger prototype.
+WinGram is an independent, responsive web messenger prototype. This repository is distributed under **GNU GPL v2**; see [LICENSE](./LICENSE).
+
+The project includes a web adaptation of selected interface structures from Telegram for Android 11.4.2 (build 5469). It is unofficial and is not affiliated with Telegram. Attribution, source paths, and adaptation notes are in [SOURCE_ORIGIN.md](./SOURCE_ORIGIN.md) and [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).
 
 ## Current implementation
 
@@ -12,8 +14,8 @@ WinGram is an independent, responsive web messenger prototype.
 - Message interactions: per-user emoji reactions, edit and delete controls for your own messages, and edited timestamps. Requires the matching Supabase migration.
 
 
-- Full responsive Telegram-inspired interface refresh for desktop and mobile, with original WinGram branding, chat list, navigation, conversation header, message bubbles, composer, menus and modal styling.
-- StormGram-inspired dark UI skin based on the `night.attheme` palette from the user-supplied APK, applied across the chat list, conversation, composer, account menu, authentication, friends, gifts, profile, wallet, NFT-style collectibles and Creator Console. This is an independent CSS recreation; no APK executable code or binary assets are bundled.
+- Telegram Android 11.4.2 interface-port foundation: responsive app shell, Android-style action bars, 74 px dialog-list rhythm, navigation drawer structure, and a license/source information screen. This is a staged web adaptation; not every native Android screen or behavior has been ported yet.
+- StormGram-inspired dark UI skin based on the `night.attheme` palette from the supplied source archive, applied across the chat list, conversation, composer, account menu, authentication, friends, gifts, profile, wallet, NFT-style collectibles and Creator Console.
 - Anonymous WinGram account registration with a server-generated unique +888 account number (no phone or SMS; requires Anonymous Sign-Ins enabled in Supabase).
 - Phone-number sign-up/sign-in with searchable country picker (flags and calling codes, including North Korea +850) and SMS OTP verification (requires an SMS provider configured in Supabase).
 - Email/password fallback for existing accounts.
@@ -44,3 +46,12 @@ The browser config file `backend-config.js` contains only the Supabase project U
 ## Limitations
 
 Anonymous +888 accounts are tied to the current browser session and cannot be recovered after sign-out, cleared site data, or switching devices unless an identity-recovery method is added. +888 is an internal WinGram account identifier, not a real phone prefix. Enable CAPTCHA/rate limiting before public launch. This is an early functional foundation, not a production-ready messenger. Direct chats and text messages are connected. Group management, calls, file uploads, push notifications, paid gifts/payments, blockchain wallet integration, on-chain NFTs, moderation, account recovery hardening, and advanced production administration are not implemented. Multi-account sessions are browser-local and subject to Supabase Auth rate limits. WinGram gifts are currently free catalog items and are not Telegram assets. Email confirmation and redirect URLs must be configured in Supabase Auth. Review RLS and operational security before inviting users.
+
+
+## Telegram Android source adaptation
+
+The interface port is based on the user-supplied Telegram Android 11.4.2-5469 source archive. See [SOURCE_ORIGIN.md](./SOURCE_ORIGIN.md) for the adapted component map and [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for attribution. Changes made to adapted WinGram files are dated in their file headers. The complete corresponding WinGram source is this public repository.
+
+## License
+
+WinGram is licensed under GNU GPL version 2 only. The full license text is in [LICENSE](./LICENSE). Third-party components retain their own licenses as listed in the notices file.
