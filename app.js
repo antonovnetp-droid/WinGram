@@ -325,8 +325,17 @@
   }
   async function applySession(session){
     if(!remote)return;
-    user=session?.user||null;
-    if(!user){profile=null;creatorAccess=false;chats=[];activeId=null;friendsData={friends:[],incoming:[],outgoing:[]};if(friendChannel){void backend.unsubscribe(friendChannel);friendChannel=null}showAuth();$("connectionLabel").textContent="Не выполнен вход";$("accountButton").textContent="Войти";renderList();return}
+    const nextUser=session?.user||null;
+    if(user?.id&&nextUser?.id&&user.id!==nextUser.id){
+      activeId=null;chats=[];$("chatView").classList.add("hidden");$("emptyState").classList.remove("hidden");$("app").classList.remove("chat-open");
+    }
+    user=nextUser;
+    if(!user){
+      profile=null;creatorAccess=false;chats=[];activeId=null;friendsData={friends:[],incoming:[],outgoing:[]};
+      if(channel){void backend.unsubscribe(channel);channel=null}
+      if(friendChannel){void backend.unsubscribe(friendChannel);friendChannel=null}
+      renderAccountSwitcher();showAuth();$("connectionLabel").textContent="Не выполнен вход";$("accountButton").textContent="Войти";renderList();return
+    }
     hideAuth();await refreshRemote();
     if(friendChannel)await backend.unsubscribe(friendChannel);
     friendChannel=backend.subscribeToFriendRequests(()=>{if(!friendsModal.classList.contains("hidden"))void refreshFriendPanel();});
