@@ -26,3 +26,11 @@ WinGram is unofficial and is not affiliated with, endorsed by, or sponsored by T
 ## Other dependencies
 
 The web app optionally loads Supabase JS v2 from jsDelivr. Supabase JS is a separate dependency and remains under its own license; consult the package's upstream license for the version served.
+
+
+## Additional adapted component
+
+- `TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java` — conversation message-cell geometry, grouping, media presentation, and contextual interaction patterns.
+- `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java` — conversation-screen structure and message timeline behavior.
+
+The browser adaptation was modified on 2026-12-03. It is not a verbatim copy of the Android Java implementation.
