@@ -61,3 +61,10 @@ WinGram is licensed under GNU GPL version 2 or (at your option) any later versio
 ## Full interface port tracker
 
 The complete web-port scope, source inventory, phases, and parity checklist are tracked in [TELEGRAM_UI_PORT.md](./TELEGRAM_UI_PORT.md). The work is incremental; the current UI is not yet a full screen-for-screen port.
+
+
+## Conversation UI port
+
+The current web adaptation includes Telegram Android-style grouped incoming/outgoing message bubbles, date separators, timestamps, context actions, reactions, and image/video/audio/document attachment presentation. Images open in a lightbox. These are browser adaptations of selected `ChatMessageCell` and `ChatActivity` patterns, not a complete port of every Telegram message type.
+
+The remaining screen-by-screen port scope is tracked in [TELEGRAM_UI_PORT.md](./TELEGRAM_UI_PORT.md).
