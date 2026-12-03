@@ -35,6 +35,7 @@
   function renderAccountSwitcher(){
     if(!remote)return;
     const accounts=backend.listAccounts();
+    const menuCount=$("menuAccountCount");if(menuCount)menuCount.textContent=String(accounts.length);
     [$("accountSwitcherList"),$("authAccountList")].filter(Boolean).forEach(root=>{
       root.replaceChildren();
       root.classList.toggle("hidden",root.id==="authAccountList"&&!accounts.length);
