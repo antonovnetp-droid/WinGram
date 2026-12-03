@@ -3,3 +3,53 @@
 .side-footer{gap:7px}.account-btn{margin-left:auto;border:1px solid #ffffff20;background:#202b36;color:var(--text);border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer}.account-btn:hover{background:#2b5278}
 .auth-screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:#08111bdc;backdrop-filter:blur(8px)}
 .auth-screen.hidden{display:none!important}.auth-card{width:min(100%,390px);background:#17212b;border:1px solid #344655;border-radius:20px;padding:28px;box-shadow:0 20px 70px #0008;text-align:center}.auth-logo{margin:0 auto 14px}.auth-card h1{margin:0;font-size:25px}.auth-subtitle{margin:5px 0 22px;color:var(--muted);font-size:13px}.auth-card form{display:flex;flex-direction:column;gap:13px;text-align:left}.auth-card label{display:flex;flex-direction:column;gap:6px;color:#c5d0d8;font-size:12px}.auth-card input{width:100%;border:1px solid #354858;border-radius:9px;background:#0e1822;color:var(--text);padding:12px;outline:none}.auth-card input:focus{border-color:var(--accent)}.auth-submit{border:0;border-radius:9px;background:#368ac8;color:white;font-weight:700;padding:12px;cursor:pointer}.auth-submit:disabled{opacity:.6;cursor:wait}.auth-notice{min-height:18px;margin:12px 0 4px;color:#8ec9a8;font-size:12px}.auth-notice.error{color:#ff9b9b}.auth-switch{border:0;background:transparent;color:#82bdeb;cursor:pointer;font-size:13px;padding:7px}.app.auth-locked{filter:blur(2px);pointer-events:none;user-select:none}
+
+/* Telegram-inspired WinGram refresh: familiar messenger layout, original branding. */
+:root{color-scheme:light;--bg:#e7ebef;--panel:#fff;--panel2:#f1f3f5;--line:#e4e9ed;--text:#222f3a;--muted:#8796a3;--accent:#3390ec;--bubble:#fff;--out:#e1ffc7}
+body{background:#e7ebef;color:#222f3a}
+.app{max-width:1440px;background:#fff;box-shadow:0 0 24px #17212b12}
+.sidebar{background:#fff;border-right:1px solid #e6eaed}
+.side-header{height:60px;padding:0 16px}
+.brand{font-size:18px;color:#253746}
+.brand-mark,.empty-logo{background:linear-gradient(145deg,#52a8ee,#2685d5)}
+.icon-btn{color:#71808d}
+.search-wrap{height:40px;border-radius:22px;background:#f1f3f5;margin:2px 12px 10px}
+.filter-tabs{border-bottom:1px solid #edf0f2}
+.filter-tab{color:#72808d;border-radius:7px}
+.filter-tab.active{background:#e8f3fc;color:#2585cf}
+.chat-item{min-height:72px;padding:9px 12px}
+.chat-item:hover{background:#f4f7f9}
+.chat-item.active{background:#e8f3fc;color:#263746}
+.chat-item.active .chat-preview,.chat-item.active .chat-time{color:#68849b}
+.chat-copy{border-bottom-color:#edf0f2}
+.avatar{background:#60a5d7}
+.side-footer{border-top:1px solid #edf0f2;color:#82909b}
+.account-btn{background:#f2f5f7;border-color:#e1e7eb;color:#53616c}
+.conversation{background-color:#dce5eb;background-image:radial-gradient(#9fb0bc44 .8px,transparent .8px);background-size:18px 18px}
+.empty-state{background:#dce5ebee}
+.empty-state h1{color:#263746}
+.empty-state p{color:#667987}
+.empty-state span{color:#8796a3}
+.chat-header{height:60px;background:#fff;border-bottom:1px solid #e8ecef;color:#253746}
+.header-person small{color:#7b8b98}
+.messages{padding-top:22px}
+.message{background:#fff;color:#263746;border-radius:12px;box-shadow:0 1px 1px #42515b18}
+.message.outgoing{background:#e1ffc7;color:#263746}
+.message-time{color:#82919a}
+.day-label{background:#b8cbd7dd;color:#fff}
+.composer{background:#fff;border-radius:26px;box-shadow:0 2px 8px #24374620;margin-bottom:14px;min-height:52px}
+.composer input{color:#263746}
+.composer input::placeholder{color:#9aa7b0}
+.send-btn{background:#3390ec}
+.send-btn:hover{background:#2381df}
+.auth-screen{background:#dce5ebed}
+.auth-card{background:#fff;border:1px solid #e6ecef;color:#263746;border-radius:16px;box-shadow:0 10px 40px #2030401c}
+.auth-subtitle{color:#84939e}
+.auth-card label{color:#52616d}
+.auth-card input{background:#f7f9fa;border:1px solid #dfe6eb;color:#263746}
+.auth-submit{background:#3390ec}
+.auth-switch{color:#2585cf}
+.auth-methods{display:flex;gap:6px;padding:4px;background:#f1f4f6;border-radius:10px;margin-bottom:16px}
+.auth-method{flex:1;border:0;border-radius:8px;padding:9px;background:transparent;color:#73818c;cursor:pointer}
+.auth-method.active{background:#fff;color:#2585cf;box-shadow:0 1px 4px #20304014}
+@media(max-width:720px){.app{box-shadow:none}.conversation{background-color:#dce5eb}.chat-header{height:56px}}
