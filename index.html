@@ -163,16 +163,17 @@
         <p class="profile-footnote">Коллекционные улучшения, редкость и закрепление — демонстрационные функции без платежей.</p>
       </section>
       <section class="profile-panel hidden" id="profileStars">
-        <div class="profile-balance-card stars-balance-card"><span class="profile-balance-symbol">⭐</span><div><small>Мой баланс</small><strong>0 Stars</strong><span>Демонстрационный баланс</span></div></div>
+        <div class="profile-balance-card stars-balance-card"><span class="profile-balance-symbol">⭐</span><div><small>Мой баланс</small><strong id="profileStarsBalance">0 Stars</strong><span>Демонстрационный баланс</span></div></div>
         <div class="profile-section-title">Мои Stars</div>
         <p class="profile-footnote">Здесь будет отображаться история звёзд и подарков за Stars. В WinGram пока нет покупок, пополнений или переводов.</p>
         <div class="profile-demo-row"><span>⭐</span><div><strong>Баланс Stars</strong><small>Тестовые единицы без стоимости</small></div><b>0</b></div>
       </section>
       <section class="profile-panel hidden" id="profileTon">
-        <div class="profile-balance-card ton-balance-card"><span class="profile-balance-symbol">💎</span><div><small>Мой баланс</small><strong>0.00 TON</strong><span>Демонстрационный экран</span></div></div>
+        <div class="profile-balance-card ton-balance-card"><span class="profile-balance-symbol">💎</span><div><small>Мой баланс</small><strong id="profileTonBalance">0.000 TON DEMO</strong><span>Демонстрационный экран</span></div></div>
         <div class="profile-section-title">TON Wallet</div>
         <p class="profile-footnote">Это не блокчейн-кошелёк. Подключения TON, адресов, приватных ключей и переводов нет. Не вводи seed-фразы или ключи.</p>
-        <div class="profile-demo-row"><span>💎</span><div><strong>TON</strong><small>Реальные активы не подключены</small></div><b>0.00</b></div>
+        <div class="profile-demo-row"><span>💎</span><div><strong>TON</strong><small>Реальные активы не подключены</small></div><b id="profileTonInline">0</b></div>
+        <div class="profile-balance-history" id="profileTonHistory"></div>
       </section>
       <section class="profile-panel hidden" id="profilePremium">
         <div class="premium-hero"><div>✦</div><strong>WinGram Premium</strong><span>Больше возможностей для общения</span></div>
@@ -299,7 +300,11 @@
         <input id="creatorUserSearch" type="search" maxlength="40" placeholder="@username или +88812345678" autocomplete="off">
         <div id="creatorUserResults" class="creator-user-results"><p class="creator-note">Загружаем аккаунты…</p></div>
       </section>
-      <p class="creator-note">Изменения статуса подтверждения проверяются сервером. Платные операции не подключены.</p>
+      <section class="creator-tools creator-balance-tools">
+        <h3>Демо-балансы Stars и TON</h3>
+        <p>Выдача и списание внутренних единиц WinGram. Это не настоящие Stars, TON или деньги.</p>
+      </section>
+      <p class="creator-note">Все изменения баланса выполняются сервером и попадают в журнал. Настоящие платежи и криптооперации не подключены.</p>
     </div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
