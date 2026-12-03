@@ -56,9 +56,10 @@
       <div class="empty-logo auth-logo">W</div>
       <h1>WinGram</h1>
       <p class="auth-subtitle" id="authSubtitle">Войди или создай аккаунт</p>
-      <div class="auth-methods"><button class="auth-method active" id="phoneMethodButton" type="button">По номеру</button><button class="auth-method" id="emailMethodButton" type="button">По email</button></div>
+      <div class="auth-methods"><button class="auth-method active" id="phoneMethodButton" type="button">Телефон</button><button class="auth-method" id="emailMethodButton" type="button">Email</button><button class="auth-method" id="anonymousMethodButton" type="button">Анонимный +888</button></div>
       <form id="authForm">
         <label id="phoneLabel">Номер телефона<input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="+31 6 12345678" required></label>
+        <label id="virtualNumberLabel" class="hidden">Твой номер WinGram (+888)<input id="virtualNumberInput" type="text" inputmode="numeric" autocomplete="off" placeholder="Например, 12345678" maxlength="14"></label>
         <label id="displayNameLabel" class="hidden">Имя в WinGram<input id="displayNameInput" type="text" maxlength="60" autocomplete="nickname" placeholder="Как тебя называть"></label>
         <label id="usernameLabel" class="hidden">Username<input id="usernameInput" type="text" maxlength="24" autocomplete="username" placeholder="например wingram_user"></label>
         <label id="otpLabel" class="hidden">Код из SMS<input id="otpInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 цифр"></label>
