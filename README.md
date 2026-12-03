@@ -11,6 +11,8 @@ WinGram is an independent, responsive web messenger prototype.
 - Profiles, conversation membership and message history stored in Supabase.
 - Realtime message inserts through Supabase Realtime.
 - Friend-only gift sending, a personal received-gift collection, and a free original gift catalog (no payments).
+- Multiple anonymous account sessions on one browser profile, with a local account switcher.
+- Creator Console with server-checked account statistics and verified-badge management.
 - Row Level Security policies for profile, conversation, membership and message access.
 - Local demo mode remains available when Supabase configuration is absent.
 
@@ -28,4 +30,4 @@ The browser config file `backend-config.js` contains only the Supabase project U
 
 ## Limitations
 
-Anonymous +888 accounts are tied to the current browser session and cannot be recovered after sign-out, cleared site data, or switching devices unless an identity-recovery method is added. +888 is an internal WinGram account identifier, not a real phone prefix. Enable CAPTCHA/rate limiting before public launch. This is an early functional foundation, not a production-ready messenger. Direct chats and text messages are connected. Group management, calls, file uploads, push notifications, paid gifts/payments, moderation, account recovery hardening, and a production admin console are not implemented. WinGram gifts are currently free catalog items and are not Telegram assets. Email confirmation and redirect URLs must be configured in Supabase Auth. Review RLS and operational security before inviting users.
+Anonymous +888 accounts are tied to the current browser session and cannot be recovered after sign-out, cleared site data, or switching devices unless an identity-recovery method is added. +888 is an internal WinGram account identifier, not a real phone prefix. Enable CAPTCHA/rate limiting before public launch. This is an early functional foundation, not a production-ready messenger. Direct chats and text messages are connected. Group management, calls, file uploads, push notifications, paid gifts/payments, moderation, account recovery hardening, and advanced production administration are not implemented. Multi-account sessions are browser-local and subject to Supabase Auth rate limits. WinGram gifts are currently free catalog items and are not Telegram assets. Email confirmation and redirect URLs must be configured in Supabase Auth. Review RLS and operational security before inviting users.
