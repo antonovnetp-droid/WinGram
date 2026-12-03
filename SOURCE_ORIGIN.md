@@ -1,3 +1,4 @@
+<!-- Modified 2026-12-03: clarified upstream GPL-2.0-or-later terms. -->
 # Telegram Android UI port — source map
 
 ## Upstream
