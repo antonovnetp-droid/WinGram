@@ -16,7 +16,9 @@ create table if not exists public.profiles (
     username is null or username ~ '^[A-Za-z0-9_]{3,24}$'
   ),
   constraint profiles_virtual_number_format check (
-    virtual_number is null or virtual_number ~ '^\\+888[0-9]{6,10}
+    virtual_number is null or virtual_number ~ '^\+888[0-9]{6,10}$'
+  ),
+  constraint profiles_display_name_length check (
     char_length(display_name) between 1 and 60
   )
 );
@@ -79,19 +81,44 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $
+declare
+  generated_number text;
+  attempt integer;
 begin
-  insert into public.profiles (id, display_name, username, virtual_number)
-  values (
-    new.id,
-    coalesce(nullif(left(new.raw_user_meta_data ->> 'display_name', 60), ''), 'WinGram user'),
-    nullif(new.raw_user_meta_data ->> 'username', ''),
-    nullif(new.raw_user_meta_data ->> 'virtual_number', '')
-  )
-  on conflict (id) do nothing;
+  if new.is_anonymous then
+    -- +888 is an internal WinGram account ID, never a telephone number.
+    for attempt in 1..100 loop
+      generated_number := '+888' || lpad((floor(random() * 100000000)::bigint)::text, 8, '0');
+      begin
+        insert into public.profiles (id, display_name, username, virtual_number)
+        values (
+          new.id,
+          coalesce(nullif(left(new.raw_user_meta_data ->> 'display_name', 60), ''), 'WinGram user'),
+          null,
+          generated_number
+        )
+        on conflict (id) do nothing;
+        return new;
+      exception when unique_violation then
+        if attempt = 100 then
+          raise exception 'Unable to allocate a unique WinGram anonymous number';
+        end if;
+      end;
+    end loop;
+  else
+    insert into public.profiles (id, display_name, username, virtual_number)
+    values (
+      new.id,
+      coalesce(nullif(left(new.raw_user_meta_data ->> 'display_name', 60), ''), 'WinGram user'),
+      nullif(new.raw_user_meta_data ->> 'username', ''),
+      null
+    )
+    on conflict (id) do nothing;
+  end if;
   return new;
 end;
-$$;
+$;
 
 drop trigger if exists on_auth_user_created_wingram on auth.users;
 create trigger on_auth_user_created_wingram
