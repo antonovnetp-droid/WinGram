@@ -231,7 +231,33 @@
     }catch(error){toast("Не удалось создать чат: "+error.message)}
   });
   $("backButton").addEventListener("click",()=>$("app").classList.remove("chat-open"));
-  $("menuButton").addEventListener("click",async()=>{if(!remote||!user){toast("Профиль WinGram");return}if(profile?.virtual_number){toast("Твой номер: "+profile.virtual_number+" · @"+(profile.username||""));return}if(profile?.username){toast("Твой username: @"+profile.username);return}const value=window.prompt("Придумай username (3–24 символа: латинские буквы, цифры или _):");if(!value)return;try{profile=await backend.updateProfile({username:value});toast("Username сохранён: @"+profile.username)}catch(error){toast("Не удалось сохранить username: "+error.message)}});
+  const mainMenu=$("mainMenu"),giftModal=$("giftModal");
+  function closeMainMenu(){mainMenu.classList.add("hidden");$("menuButton").setAttribute("aria-expanded","false")}
+  $("menuButton").setAttribute("aria-expanded","false");
+  $("menuButton").addEventListener("click",()=>{
+    const opening=mainMenu.classList.contains("hidden");
+    mainMenu.classList.toggle("hidden",!opening);
+    $("menuButton").setAttribute("aria-expanded",String(opening));
+    $("menuProfileName").textContent=profile?.display_name||"WinGram";
+    $("menuProfileNumber").textContent=profile?.virtual_number|| (profile?.username?"@"+profile.username:"Мессенджер");
+  });
+  document.addEventListener("click",event=>{if(!mainMenu.contains(event.target)&&!$("menuButton").contains(event.target))closeMainMenu()});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMainMenu();giftModal.classList.add("hidden")}});
+  document.querySelectorAll("[data-menu-action]").forEach(button=>button.addEventListener("click",()=>{
+    const action=button.dataset.menuAction;closeMainMenu();
+    if(action==="profile"){
+      if(!remote||!user){toast("Профиль доступен после входа");return}
+      toast((profile?.display_name||"Профиль")+" · "+(profile?.virtual_number||"без номера")+" · "+(profile?.username?"@"+profile.username:"username не задан"));
+    }else if(action==="contacts"){$("newChatButton").click()}
+    else if(action==="calls")toast("Звонки появятся после подключения аудио- и видеосвязи");
+    else if(action==="saved")toast("Избранное пока не синхронизируется между устройствами");
+    else if(action==="gifts"){giftModal.classList.remove("hidden");}
+    else if(action==="settings")toast("Настройки уведомлений и приватности ещё разрабатываются");
+    else if(action==="about")toast("WinGram — независимый мессенджер");
+  }));
+  $("giftClose").addEventListener("click",()=>giftModal.classList.add("hidden"));
+  giftModal.addEventListener("click",event=>{if(event.target===giftModal)giftModal.classList.add("hidden")});
+  document.querySelectorAll("[data-gift]").forEach(button=>button.addEventListener("click",()=>toast("«"+button.dataset.gift+"» выбран. Отправка подарков скоро появится.")));
   $("callButton").addEventListener("click",()=>toast("Звонки пока не реализованы"));
   $("chatMenuButton").addEventListener("click",()=>{const chat=chats.find(c=>c.id===activeId);if(chat)toast(chat.group?"Групповой чат":"Личный чат")});
   $("attachButton").addEventListener("click",()=>toast("Отправка файлов пока не реализована"));
