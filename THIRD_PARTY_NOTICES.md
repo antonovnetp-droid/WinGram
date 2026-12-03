@@ -7,6 +7,7 @@ This project adapts selected interface structures and interaction patterns from 
 
 - Upstream source: https://github.com/DrKLO/Telegram
 - Upstream project: Telegram for Android
+- Copyright notice present in the referenced UI classes: Nikolai Kudashov, 2013–2018; other source files retain their respective contributor notices.
 - Relevant source components consulted for this web adaptation:
   - `TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java`
   - `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java`
