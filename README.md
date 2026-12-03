@@ -4,7 +4,7 @@ WinGram is an independent, responsive web messenger prototype.
 
 ## Current implementation
 
-- Responsive Telegram-inspired messenger layout with original WinGram branding for desktop and mobile.
+- Full responsive Telegram-inspired interface refresh for desktop and mobile, with original WinGram branding, chat list, navigation, conversation header, message bubbles, composer, menus and modal styling.
 - Anonymous WinGram account registration with a server-generated unique +888 account number (no phone or SMS; requires Anonymous Sign-Ins enabled in Supabase).
 - Phone-number sign-up/sign-in with searchable country picker (flags and calling codes, including North Korea +850) and SMS OTP verification (requires an SMS provider configured in Supabase).
 - Email/password fallback for existing accounts.
