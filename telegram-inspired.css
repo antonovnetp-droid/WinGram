@@ -293,3 +293,22 @@ button{transition:background-color .16s ease,color .16s ease,border-color .16s e
 .gift-item-actions button{min-height:28px;padding:4px 8px;border:1px solid #dce5eb;border-radius:8px;background:#fff;color:#526b7a;font-size:9px;font-weight:650;cursor:pointer}
 .gift-item-actions button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:430px){.wallet-card{padding:16px}.gift-profile-summary{align-items:flex-start;flex-direction:column}.gift-profile-summary small{text-align:left}.gift-item-actions{padding-left:0}}
+
+.creator-balance-tools{margin-top:16px}
+.creator-balance-open{grid-column:1/-1;justify-self:start;min-height:32px;padding:5px 10px;border:1px solid #3b5870;border-radius:8px;background:#22384b;color:#c7e4f8;font-size:11px;font-weight:650;cursor:pointer}
+.creator-user-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px;border:1px solid #2a3947;margin:7px 0}
+.creator-balance-panel{grid-column:1/-1;display:grid;gap:9px;padding:10px;border-top:1px solid #344454}
+.creator-balance-current{display:flex;flex-wrap:wrap;gap:8px}
+.creator-balance-current strong{padding:7px 9px;border-radius:8px;background:#202f3e;color:#e5f3fc;font-size:12px}
+.creator-balance-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.creator-balance-form input,.creator-balance-form select{min-width:0;width:100%;min-height:38px;padding:7px 9px;border:1px solid #344454;border-radius:8px;background:#202b36;color:#edf4f8;font-size:12px}
+.creator-balance-form button{grid-column:1/-1;min-height:38px;border:0;border-radius:8px;background:#2b5278;color:#fff;font-weight:700}
+.creator-balance-form button:disabled{opacity:.55}
+.creator-balance-history,.profile-balance-history{display:grid;gap:5px;margin-top:8px}
+.creator-balance-history-title{font-size:11px;color:#c8d6e0}
+.demo-history-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:7px 9px;border-radius:8px;background:#202b36;font-size:10px}
+.demo-history-row strong{font-size:10px}
+.demo-history-row small{grid-column:1/-1;color:#8da2b3;font-size:9px}
+.profile-balance-history{margin-top:12px}
+.profile-balance-history .demo-history-row{background:#f1f5f8;color:#425969}
+@media(max-width:430px){.creator-balance-form{grid-template-columns:1fr}.creator-balance-form button{grid-column:auto}.creator-user-row{grid-template-columns:minmax(0,1fr)}}
