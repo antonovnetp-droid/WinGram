@@ -38,13 +38,28 @@
   }
   function closeCountryPicker(){$("countryPickerPanel").classList.add("hidden");$("countryPickerButton").setAttribute("aria-expanded","false")}
   function getInternationalPhone(){
-    const raw=$("phoneInput").value.trim();
-    if(raw.startsWith("+"))return raw.replace(/[\s().-]/g,"");
-    let digits=raw.replace(/\D/g,"");
+    // Accept national formats, E.164, and the 00 international prefix.
+    let raw=$("phoneInput").value.trim();
+    if(!raw)throw new Error("Введи номер телефона.");
+    raw=raw.replace(/\\(\\s*0\\s*\\)/g,"").replace(/[\\s().-]/g,"");
+    if(raw.startsWith("00"))raw="+"+raw.slice(2);
+    if(raw.startsWith("+")){
+      const international="+"+raw.slice(1).replace(/\\D/g,"");
+      if(!/^\\+[1-9]\\d{7,14}$/.test(international))
+        throw new Error("Проверь номер: нужен международный формат с кодом страны, например +31612345678.");
+      return international;
+    }
+    let digits=raw.replace(/\\D/g,"");
     const dialDigits=selectedCountry[3].slice(1);
-    if(digits.startsWith(dialDigits)&&digits.length>dialDigits.length+6)return "+"+digits;
+    if(digits.startsWith(dialDigits)&&digits.length>dialDigits.length+6){
+      const international="+"+digits;
+      if(/^\\+[1-9]\\d{7,14}$/.test(international))return international;
+    }
     if(digits.startsWith("0"))digits=digits.slice(1);
-    return selectedCountry[3]+digits;
+    const international=selectedCountry[3]+digits;
+    if(!/^\\+[1-9]\\d{7,14}$/.test(international))
+      throw new Error("Проверь номер и выбранную страну. Номер должен содержать 8–15 цифр с кодом страны.");
+    return international;
   }
   $("countryPickerButton").addEventListener("click",()=>{const opening=$("countryPickerPanel").classList.contains("hidden");$("countryPickerPanel").classList.toggle("hidden",!opening);$("countryPickerButton").setAttribute("aria-expanded",String(opening));if(opening){$("countrySearch").value="";renderCountries();$("countrySearch").focus()}});
   $("countrySearch").addEventListener("input",()=>renderCountries($("countrySearch").value));
@@ -238,8 +253,11 @@
     const opening=mainMenu.classList.contains("hidden");
     mainMenu.classList.toggle("hidden",!opening);
     $("menuButton").setAttribute("aria-expanded",String(opening));
-    $("menuProfileName").textContent=profile?.display_name||"WinGram";
-    $("menuProfileNumber").textContent=profile?.virtual_number|| (profile?.username?"@"+profile.username:"Мессенджер");
+    const menuName=profile?.display_name||"WinGram";
+    $("menuProfileName").textContent=menuName;
+    $("menuAvatar").textContent=menuName.trim().slice(0,1).toUpperCase()||"W";
+    $("menuProfileNumber").textContent=profile?.virtual_number||user?.phone||"Мессенджер";
+    $("menuProfileUsername").textContent=profile?.username?"@"+profile.username:"";
   });
   document.addEventListener("click",event=>{if(!mainMenu.contains(event.target)&&!$("menuButton").contains(event.target))closeMainMenu()});
   document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMainMenu();giftModal.classList.add("hidden")}});
