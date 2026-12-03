@@ -16,9 +16,9 @@
   <main class="app" id="app">
     <aside class="sidebar" id="sidebar">
       <header class="side-header">
-        <button class="icon-btn menu-btn" id="menuButton" aria-label="Меню">☰</button>
+        <button class="icon-btn menu-btn" id="menuButton" aria-label="Меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
         <a class="brand" href="#" aria-label="WinGram — главная"><span class="brand-mark">W</span><span>WinGram</span></a>
-        <button class="icon-btn" id="newChatButton" aria-label="Найти друзей" title="Найти друзей">＋</button>
+        <button class="icon-btn" id="newChatButton" aria-label="Найти друзей" title="Найти друзей"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       </header>
       <section class="main-menu hidden" id="mainMenu" aria-label="Главное меню">
         <div class="menu-view menu-view-primary" id="menuPrimary">
@@ -96,20 +96,20 @@
       <div class="empty-state" id="emptyState"><div class="empty-logo">W</div><h1>WinGram</h1><p>Выбери чат, чтобы начать общение</p><span>Независимый веб-мессенджер</span></div>
       <div class="chat-view hidden" id="chatView">
         <header class="chat-header">
-          <button class="icon-btn back-btn" id="backButton" aria-label="Назад к чатам">‹</button>
+          <button class="icon-btn back-btn" id="backButton" aria-label="Назад к чатам"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
           <div class="avatar header-avatar" id="headerAvatar"></div>
           <div class="header-person"><strong id="headerName"></strong><small id="headerStatus"></small></div>
           <div class="header-actions">
-            <button class="icon-btn" id="callButton" aria-label="Звонок" title="Звонки пока не подключены">♧</button>
-            <button class="icon-btn" id="chatMenuButton" aria-label="Информация о чате" title="Информация">⋮</button>
+            <button class="icon-btn" id="callButton" aria-label="Звонок" title="Звонки пока не подключены"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.8 10 3l2 4.7-2 1.8a14 14 0 0 0 4.5 4.5l1.8-2 4.7 2-.8 3c-.3 1.1-1.4 1.8-2.5 1.6A16.5 16.5 0 0 1 5.4 6.3C5.2 5.2 5.9 4.1 7 3.8Z"/></svg></button>
+            <button class="icon-btn" id="chatMenuButton" aria-label="Информация о чате" title="Информация"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/></svg></button>
           </div>
         </header>
         <div class="messages" id="messages" aria-live="polite"></div>
         <form class="composer" id="messageForm">
-          <button class="icon-btn attach-btn" type="button" id="attachButton" aria-label="Вложения" title="Фото или файл">＋</button>
+          <button class="icon-btn attach-btn" type="button" id="attachButton" aria-label="Вложения" title="Фото или файл"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 12.5 6.7-6.7a3 3 0 0 1 4.2 4.2l-8.5 8.5a5 5 0 0 1-7.1-7.1l8.2-8.2"/></svg></button>
           <input class="hidden" id="attachmentInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,application/pdf,text/plain,application/zip,audio/mpeg,audio/mp4,audio/ogg,video/mp4,video/webm,.docx,.xlsx,.pptx" />
           <input id="messageInput" type="text" placeholder="Сообщение" autocomplete="off" maxlength="4000" aria-label="Текст сообщения">
-          <button class="send-btn" type="submit" aria-label="Отправить">➤</button>
+          <button class="send-btn" type="submit" aria-label="Отправить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-7 18-3-7-8-3Zm8 3 10-11"/></svg></button>
         </form>
       </div>
     </section>
