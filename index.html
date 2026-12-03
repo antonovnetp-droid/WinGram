@@ -17,33 +17,27 @@
         <a class="brand" href="#" aria-label="WinGram — главная"><span class="brand-mark">W</span><span>WinGram</span></a>
         <button class="icon-btn" id="newChatButton" aria-label="Новый чат" title="Новый чат">＋</button>
       </header>
-      <div class="search-wrap">
-        <span aria-hidden="true">⌕</span>
-        <input id="searchInput" type="search" placeholder="Поиск" autocomplete="off" aria-label="Поиск чатов">
-      </div>
+      <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Поиск чатов" autocomplete="off" aria-label="Поиск чатов"></div>
       <nav class="filter-tabs" aria-label="Фильтр чатов">
         <button class="filter-tab active" data-filter="all">Все</button>
         <button class="filter-tab" data-filter="unread">Непрочитанные</button>
         <button class="filter-tab" data-filter="groups">Группы</button>
       </nav>
       <section class="chat-list" id="chatList" aria-label="Список чатов"></section>
-      <footer class="side-footer"><span class="online-dot"></span> WinGram preview <span class="version">DEMO</span></footer>
+      <footer class="side-footer">
+        <span class="online-dot"></span><span id="connectionLabel">Подключение...</span>
+        <button class="account-btn" id="accountButton" type="button">Аккаунт</button>
+      </footer>
     </aside>
-
     <section class="conversation" id="conversation" aria-label="Переписка">
-      <div class="empty-state" id="emptyState">
-        <div class="empty-logo">W</div>
-        <h1>WinGram</h1>
-        <p>Выбери чат, чтобы начать общение</p>
-        <span>Независимый веб-мессенджер</span>
-      </div>
+      <div class="empty-state" id="emptyState"><div class="empty-logo">W</div><h1>WinGram</h1><p>Выбери чат, чтобы начать общение</p><span>Независимый веб-мессенджер</span></div>
       <div class="chat-view hidden" id="chatView">
         <header class="chat-header">
           <button class="icon-btn back-btn" id="backButton" aria-label="Назад к чатам">‹</button>
           <div class="avatar header-avatar" id="headerAvatar"></div>
           <div class="header-person"><strong id="headerName"></strong><small id="headerStatus"></small></div>
           <div class="header-actions">
-            <button class="icon-btn" id="callButton" aria-label="Звонок" title="Звонок недоступен в демо">♧</button>
+            <button class="icon-btn" id="callButton" aria-label="Звонок" title="Звонки пока не подключены">♧</button>
             <button class="icon-btn" id="chatMenuButton" aria-label="Информация о чате" title="Информация">⋮</button>
           </div>
         </header>
@@ -56,7 +50,26 @@
       </div>
     </section>
   </main>
+
+  <section class="auth-screen hidden" id="authScreen" aria-label="Вход в WinGram">
+    <div class="auth-card">
+      <div class="empty-logo auth-logo">W</div>
+      <h1>WinGram</h1>
+      <p class="auth-subtitle" id="authSubtitle">Войди или создай аккаунт</p>
+      <form id="authForm">
+        <label id="displayNameLabel" class="hidden">Имя в WinGram<input id="displayNameInput" type="text" maxlength="60" autocomplete="nickname" placeholder="Как тебя называть"></label>
+        <label>Email<input id="emailInput" type="email" required autocomplete="email" placeholder="name@example.com"></label>
+        <label>Пароль<input id="passwordInput" type="password" required minlength="10" autocomplete="current-password" placeholder="Не менее 10 символов"></label>
+        <button class="auth-submit" id="authSubmit" type="submit">Войти</button>
+      </form>
+      <p class="auth-notice" id="authNotice" role="status" aria-live="polite"></p>
+      <button class="auth-switch" id="authSwitch" type="button">Создать аккаунт</button>
+    </div>
+  </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>\n  <script src="./backend-config.example.js"></script>\n  <script src="./backend.js" defer></script>\n  <script src="./app.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./backend-config.js"></script>
+  <script src="./backend.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
