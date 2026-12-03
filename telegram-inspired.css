@@ -250,3 +250,15 @@ button{transition:background-color .16s ease,color .16s ease,border-color .16s e
 .profile-demo-row small{color:#91a4b3;font-size:10px}
 .profile-demo-row>b{font-size:13px}
 @media(max-width:520px){.profile-tabs.profile-bottom-nav{margin-left:-17px;margin-right:-17px}.profile-bottom-nav .profile-tab{min-height:52px}}
+
+/* Local demo collectible shop */
+.nft-store-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;margin:12px 0;border-radius:11px;background:#1a2936}
+.nft-store-tab{min-height:39px;border:0;border-radius:8px;background:transparent;color:#9eb0bd;font-weight:650;cursor:pointer}
+.nft-store-tab.active{background:#2b5278;color:#fff}
+.nft-market-balance{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin-bottom:10px;border:1px solid #35495b;border-radius:12px;background:#1c2d3b;color:#b9c9d5;font-size:13px}
+.nft-market-balance strong{color:#ffd36b;font-size:17px}
+.nft-market-note{margin:8px 0 14px;color:#91a4b3;font-size:12px;line-height:1.45}
+.nft-market-card{gap:5px}
+.nft-market-price{color:#ffd36b;font-weight:750}
+.nft-buy-button{width:100%;min-height:36px;margin-top:6px;border:0;border-radius:8px;background:#2b5278;color:#fff;font-weight:700;cursor:pointer}
+.nft-buy-button:disabled{background:#34424e;color:#a0adb7;cursor:not-allowed}
