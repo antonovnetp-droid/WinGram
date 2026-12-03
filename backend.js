@@ -36,7 +36,7 @@
       });
       if (error) {
         const message = String(error.message || "");
-        if (/duplicate|unique|profiles_virtual_number/i.test(message)) throw new Error("Этот номер уже занят. Выбери другой номер +888.");
+        if (/duplicate|unique|profiles_virtual_number/i.test(message)) throw new Error("Аккаунт уже зарегистрирован — этот номер +888 занят. Выбери другой.");
         if (/anonymous|disabled|not enabled/i.test(message)) throw new Error("Анонимная регистрация пока выключена в настройках Supabase Auth.");
         throw error;
       }
