@@ -15,7 +15,9 @@
   function initials(chat){return chat.avatar || chat.name?.slice(0,1).toUpperCase() || "W"}
   function timeOf(value){return value ? new Date(value).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}) : ""}
   function authNotice(message,error=false){$("authNotice").textContent=message;$("authNotice").classList.toggle("error",error)}
-  function setAuthMode(mode){authMode=mode;const signup=mode==="signup";$("displayNameLabel").classList.toggle("hidden",!signup);$("usernameLabel").classList.toggle("hidden",!signup);$("displayNameInput").required=signup;$("usernameInput").required=signup;$("authSubmit").textContent=signup?"Создать аккаунт":"Войти";$("authSwitch").textContent=signup?"Уже есть аккаунт? Войти":"Создать аккаунт";$("authSubtitle").textContent=signup?"Регистрация в WinGram":"Войди в свой аккаунт WinGram";$("passwordInput").autocomplete=signup?"new-password":"current-password";authNotice("")}
+  let authMethod="phone", otpPending=false, pendingPhone="";
+  function setAuthMode(mode){authMode=mode;const signup=mode==="signup";$("displayNameLabel").classList.toggle("hidden",!signup||authMethod!=="phone");$("usernameLabel").classList.toggle("hidden",!signup||authMethod!=="phone");$("displayNameInput").required=signup&&authMethod==="phone";$("usernameInput").required=signup&&authMethod==="phone";$("authSubmit").textContent=otpPending?"Подтвердить код":(authMethod==="phone"?"Получить код":(signup?"Создать аккаунт":"Войти"));$("authSwitch").textContent=signup?"Уже есть аккаунт? Войти":"Создать аккаунт";$("authSubtitle").textContent=otpPending?"Введи код подтверждения из SMS":(signup?"Регистрация в WinGram":"Войди в свой аккаунт WinGram");$("passwordInput").autocomplete=signup?"new-password":"current-password";authNotice("")}
+  function setAuthMethod(method){authMethod=method;otpPending=false;pendingPhone="";$("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");$("phoneLabel").classList.toggle("hidden",method!=="phone");$("emailLabel").classList.toggle("hidden",method!=="email");$("passwordLabel").classList.toggle("hidden",method!=="email");$("phoneInput").required=method==="phone";$("emailInput").required=method==="email";$("passwordInput").required=method==="email";$("displayNameLabel").classList.toggle("hidden",authMode!=="signup"||method!=="phone");$("usernameLabel").classList.toggle("hidden",authMode!=="signup"||method!=="phone");$("displayNameInput").required=authMode==="signup"&&method==="phone";$("usernameInput").required=authMode==="signup"&&method==="phone";$("phoneMethodButton").classList.toggle("active",method==="phone");$("emailMethodButton").classList.toggle("active",method==="email");setAuthMode(authMode)}
   function showAuth(){ $("authScreen").classList.remove("hidden"); $("app").classList.add("auth-locked"); }
   function hideAuth(){ $("authScreen").classList.add("hidden"); $("app").classList.remove("auth-locked"); }
   function renderList(){
@@ -95,20 +97,35 @@
     hideAuth();await refreshRemote();
   }
   $("authForm").addEventListener("submit",async event=>{
-    event.preventDefault();$("authSubmit").disabled=true;authNotice("Подключаемся...");
+    event.preventDefault();$("authSubmit").disabled=true;authNotice(otpPending?"Проверяем код...":"Отправляем запрос...");
     try{
-      const email=$("emailInput").value.trim(),password=$("passwordInput").value;
-      if(authMode==="signup"){
-        const data=await backend.signUp(email,password,$("displayNameInput").value,$("usernameInput").value);
-        if(data.session){await applySession(data.session);toast("Аккаунт создан")}
-        else authNotice("Аккаунт создан. Проверь почту и подтверди адрес, затем войди.");
+      if(authMethod==="phone"){
+        if(otpPending){
+          const data=await backend.verifyPhoneOtp(pendingPhone,$("otpInput").value);
+          otpPending=false;$("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");
+          await applySession(data.session);toast("Номер подтверждён, вход выполнен");
+        }else{
+          const phone=$("phoneInput").value.trim();
+          const result=await backend.sendPhoneOtp(phone,authMode==="signup",$("displayNameInput").value,$("usernameInput").value);
+          pendingPhone=result.phone;otpPending=true;$("otpLabel").classList.remove("hidden");$("changePhoneButton").classList.remove("hidden");$("phoneInput").readOnly=true;$("otpInput").required=true;$("authSubmit").textContent="Подтвердить код";$("authSubtitle").textContent="Код отправлен на "+pendingPhone;authNotice("Введи настоящий код из SMS. Не сообщай его другим.");
+        }
       }else{
-        const data=await backend.signIn(email,password);await applySession(data.session);toast("Вход выполнен");
+        const email=$("emailInput").value.trim(),password=$("passwordInput").value;
+        if(authMode==="signup"){
+          const data=await backend.signUp(email,password,$("displayNameInput").value,$("usernameInput").value);
+          if(data.session){await applySession(data.session);toast("Аккаунт создан")}
+          else authNotice("Аккаунт создан. Проверь почту и подтверди адрес, затем войди.");
+        }else{
+          const data=await backend.signIn(email,password);await applySession(data.session);toast("Вход выполнен");
+        }
       }
     }catch(error){authNotice(error.message||"Не удалось выполнить запрос",true)}
     finally{$("authSubmit").disabled=false}
   });
-  $("authSwitch").addEventListener("click",()=>setAuthMode(authMode==="login"?"signup":"login"));
+  $("authSwitch").addEventListener("click",()=>{otpPending=false;$("phoneInput").readOnly=false;$("otpInput").required=false;$("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");setAuthMode(authMode==="login"?"signup":"login")});
+  $("phoneMethodButton").addEventListener("click",()=>setAuthMethod("phone"));
+  $("emailMethodButton").addEventListener("click",()=>setAuthMethod("email"));
+  $("changePhoneButton").addEventListener("click",()=>{otpPending=false;pendingPhone="";$("phoneInput").readOnly=false;$("otpInput").required=false;$("otpInput").value="";$("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");setAuthMode(authMode)});
   $("accountButton").addEventListener("click",async()=>{
     if(!remote){toast("Сейчас работает локальный демонстрационный режим");return}
     if(!user){showAuth();return}
@@ -147,7 +164,7 @@
   renderList();
   if(remote){
     $("connectionLabel").textContent="Supabase";
-    setAuthMode("login");
+    setAuthMethod("phone");setAuthMode("login");
     backend.onAuthStateChange((_event,session)=>{void applySession(session)});
     backend.getSession().then(applySession).catch(error=>{showAuth();authNotice(error.message,true)});
   }else{
