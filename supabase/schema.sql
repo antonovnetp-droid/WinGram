@@ -229,3 +229,87 @@ using (sender_id = (select auth.uid()));
 
 -- Never put a Supabase service-role key in browser code.
 -- Only the project's publishable/anon key may be used in a public client.
+
+-- Replace membership subqueries with SECURITY DEFINER helpers. This avoids
+-- recursive RLS evaluation on conversation_members.
+create or replace function public.wingram_is_member(p_conversation_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id = p_conversation_id
+      and cm.user_id = (select auth.uid())
+  );
+$$;
+
+create or replace function public.wingram_has_admin_role(p_conversation_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id = p_conversation_id
+      and cm.user_id = (select auth.uid())
+      and cm.role in ('owner','admin')
+  );
+$$;
+
+create or replace function public.wingram_is_creator(p_conversation_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select exists (
+    select 1 from public.conversations c
+    where c.id = p_conversation_id
+      and c.created_by = (select auth.uid())
+  );
+$$;
+
+drop policy if exists "Members read their conversations" on public.conversations;
+create policy "Members read their conversations"
+on public.conversations for select to authenticated
+using (public.wingram_is_member(conversations.id));
+
+drop policy if exists "Owners and admins update conversations" on public.conversations;
+create policy "Owners and admins update conversations"
+on public.conversations for update to authenticated
+using (public.wingram_has_admin_role(conversations.id))
+with check (public.wingram_has_admin_role(conversations.id));
+
+drop policy if exists "Members read membership list" on public.conversation_members;
+create policy "Members read membership list"
+on public.conversation_members for select to authenticated
+using (public.wingram_is_member(conversation_members.conversation_id));
+
+drop policy if exists "Creator adds initial members" on public.conversation_members;
+create policy "Creator adds initial members"
+on public.conversation_members for insert to authenticated
+with check (public.wingram_is_creator(conversation_members.conversation_id));
+
+drop policy if exists "Owners manage members" on public.conversation_members;
+create policy "Owners manage members"
+on public.conversation_members for delete to authenticated
+using (
+  user_id = (select auth.uid())
+  or public.wingram_has_admin_role(conversation_members.conversation_id)
+);
+
+drop policy if exists "Members read messages" on public.messages;
+create policy "Members read messages"
+on public.messages for select to authenticated
+using (public.wingram_is_member(messages.conversation_id));
+
+drop policy if exists "Members send as themselves" on public.messages;
+create policy "Members send as themselves"
+on public.messages for insert to authenticated
+with check (
+  sender_id = (select auth.uid())
+  and public.wingram_is_member(messages.conversation_id)
+);
+
+drop policy if exists "Authors edit their messages" on public.messages;
+create policy "Authors edit their messages"
+on public.messages for update to authenticated
+using (sender_id = (select auth.uid()))
+with check (
+  sender_id = (select auth.uid())
+  and public.wingram_is_member(messages.conversation_id)
+);
