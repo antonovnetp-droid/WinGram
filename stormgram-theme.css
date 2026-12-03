@@ -448,3 +448,7 @@ button { -webkit-tap-highlight-color:transparent; }
   .gift-item-actions { width:100%; padding-left:58px; }
   .friend-actions { margin-left:auto; }
 }
+
+.gift-friend-action { width:34px; min-width:34px; padding:4px; text-align:center; }
+.nft-market-card { min-height:180px; }
+.nft-market-card .nft-item-art { min-height:82px; }
