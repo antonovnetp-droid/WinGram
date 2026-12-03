@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Modified 2026-12-03: WinGram web adaptation of selected Telegram Android 11.4.2 interface structures. See SOURCE_ORIGIN.md and LICENSE. -->
 <html lang="ru">
 <head>
   <meta charset="utf-8">
@@ -339,6 +340,27 @@
     <div class="storm-chat-info-card"><header><div><p class="settings-eyebrow">CHAT DETAILS</p><h2 id="stormChatInfoTitle">Информация о чате</h2></div><button class="gift-close" id="stormChatInfoClose" type="button" aria-label="Закрыть">×</button></header><div class="storm-chat-info-summary" id="stormChatInfoSummary"></div><h3>Участники</h3><div id="stormChatMembers" class="storm-chat-members"></div><p class="settings-save-note">Групповые инструменты администратора и звонки пока не подключены.</p></div>
   </section>
 
+  <section class="about-modal hidden" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="about-card">
+      <header class="about-header">
+        <div class="about-brand-mark">W</div>
+        <div><p class="about-eyebrow">INDEPENDENT MESSENGER</p><h2 id="aboutTitle">О WinGram</h2><small>Веб-перенос интерфейса Telegram Android 11.4.2</small></div>
+        <button class="gift-close" id="aboutClose" type="button" aria-label="Закрыть">×</button>
+      </header>
+      <section class="about-section">
+        <h3>Оригинальный проект</h3>
+        <p>Часть структуры интерфейса и поведения адаптируется из Telegram for Android, release 11.4.2 (build 5469). WinGram — самостоятельный неофициальный проект и не связан с Telegram Messenger LLP.</p>
+        <a href="https://github.com/DrKLO/Telegram" target="_blank" rel="noopener noreferrer">Исходный проект Telegram Android ↗</a>
+      </section>
+      <section class="about-section">
+        <h3>Лицензия</h3>
+        <p>Этот проект распространяется на условиях GNU General Public License v2. Изменённые компоненты WinGram сопровождаются уведомлениями об изменениях. Программа предоставляется без гарантий в пределах, допускаемых законом.</p>
+        <a href="./LICENSE" target="_blank" rel="noopener noreferrer">Прочитать полный текст GPL v2 ↗</a>
+        <a href="./SOURCE_ORIGIN.md" target="_blank" rel="noopener noreferrer">Происхождение и список адаптированных компонентов ↗</a>
+      </section>
+      <p class="about-disclaimer">WinGram не использует название Telegram как название продукта и не использует стандартный логотип Telegram.</p>
+    </div>
+  </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./backend-config.js"></script>
