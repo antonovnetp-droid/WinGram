@@ -12,13 +12,13 @@ WinGram is an independent, responsive web messenger prototype.
 - Realtime message inserts through Supabase Realtime.
 - Friend-only gift sending, a personal received-gift collection, and a free original gift catalog (no payments).
 - Demo Wallet screen with overview, demo assets and empty activity tab; it does not connect to a blockchain or hold funds.
-- NFT-style collectible gallery for gifts actually received in WinGram; these are in-app collectibles, not on-chain NFTs and have no monetary value.
+- Demo collectible shop with local demo-Star balance and purchase buttons; items are browser-local collectibles, not on-chain NFTs and have no monetary value.
 - Multiple anonymous account sessions on one browser profile, with a local account switcher.
 - Creator Console with server-checked account statistics and verified-badge management.
 - Row Level Security policies for profile, conversation, membership and message access.
 - Local demo mode remains available when Supabase configuration is absent.
 
-## Deploy
+## Android APK\n\nThe repository includes a Capacitor Android wrapper. Run the `Build Android APK` GitHub Actions workflow to generate an installable debug APK artifact. The APK opens the hosted WinGram site and therefore requires an internet connection. It is a debug build, not a Play Store-signed release.\n\n## Deploy
 
 The repository is configured for GitHub Pages from the `main` branch and repository root:
 
