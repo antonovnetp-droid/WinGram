@@ -98,6 +98,11 @@
       if (error) throw error;
       return data.session;
     },
+    async isCreator() {
+      const { data, error } = await requireClient().rpc("wingram_is_creator");
+      if (error) throw error;
+      return data === true;
+    },
     async getProfile(userId) {
       const { data, error } = await requireClient().from("profiles")
         .select("id, username, display_name, avatar_url, virtual_number").eq("id", userId).maybeSingle();
