@@ -56,3 +56,8 @@ The interface port is based on the user-supplied Telegram Android 11.4.2-5469 so
 ## License
 
 WinGram is licensed under GNU GPL version 2 or (at your option) any later version. The full license text is in [LICENSE](./LICENSE). Third-party components retain their own licenses as listed in the notices file.
+
+
+## Full interface port tracker
+
+The complete web-port scope, source inventory, phases, and parity checklist are tracked in [TELEGRAM_UI_PORT.md](./TELEGRAM_UI_PORT.md). The work is incremental; the current UI is not yet a full screen-for-screen port.
