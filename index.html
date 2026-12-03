@@ -150,14 +150,28 @@
       <button class="gift-close" id="giftClose" type="button" aria-label="Закрыть">×</button>
       <div class="profile-cover"><div class="profile-big-avatar">W</div><span class="profile-premium-tag">✦ WinGram</span></div>
       <h2 id="giftTitle">Мой профиль</h2><p id="profileIdentity">Профиль WinGram</p>
-      <div class="profile-tabs" role="tablist" aria-label="Разделы профиля">
-        <button class="profile-tab active" type="button" data-profile-tab="gifts">🎁 Подарки</button>
-        <button class="profile-tab" type="button" data-profile-tab="premium">✦ Premium</button>
+      <div class="profile-tabs profile-bottom-nav" role="tablist" aria-label="Разделы профиля">
+        <button class="profile-tab" type="button" data-profile-tab="stars"><span>⭐</span><small>Stars</small></button>
+        <button class="profile-tab" type="button" data-profile-tab="ton"><span>💎</span><small>TON</small></button>
+        <button class="profile-tab active" type="button" data-profile-tab="gifts"><span>🎁</span><small>Подарки</small></button>
+        <button class="profile-tab" type="button" data-profile-tab="premium"><span>✦</span><small>Premium</small></button>
       </div>
       <section class="profile-panel" id="profileGifts">
         <div class="profile-section-title profile-gifts-heading"><span>Полученные подарки</span><span id="myGiftCount">0</span></div>
         <div class="my-gift-collection" id="myGiftCollection"><p class="profile-footnote">Пока подарков нет. Попроси друга отправить тебе подарок.</p></div>
         <p class="profile-footnote">Подарки WinGram пока бесплатные. Покупки и платные функции не подключены.</p>
+      </section>
+      <section class="profile-panel hidden" id="profileStars">
+        <div class="profile-balance-card stars-balance-card"><span class="profile-balance-symbol">⭐</span><div><small>Мой баланс</small><strong>0 Stars</strong><span>Демонстрационный баланс</span></div></div>
+        <div class="profile-section-title">Мои Stars</div>
+        <p class="profile-footnote">Здесь будет отображаться история звёзд и подарков за Stars. В WinGram пока нет покупок, пополнений или переводов.</p>
+        <div class="profile-demo-row"><span>⭐</span><div><strong>Баланс Stars</strong><small>Тестовые единицы без стоимости</small></div><b>0</b></div>
+      </section>
+      <section class="profile-panel hidden" id="profileTon">
+        <div class="profile-balance-card ton-balance-card"><span class="profile-balance-symbol">💎</span><div><small>Мой баланс</small><strong>0.00 TON</strong><span>Демонстрационный экран</span></div></div>
+        <div class="profile-section-title">TON Wallet</div>
+        <p class="profile-footnote">Это не блокчейн-кошелёк. Подключения TON, адресов, приватных ключей и переводов нет. Не вводи seed-фразы или ключи.</p>
+        <div class="profile-demo-row"><span>💎</span><div><strong>TON</strong><small>Реальные активы не подключены</small></div><b>0.00</b></div>
       </section>
       <section class="profile-panel hidden" id="profilePremium">
         <div class="premium-hero"><div>✦</div><strong>WinGram Premium</strong><span>Больше возможностей для общения</span></div>
