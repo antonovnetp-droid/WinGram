@@ -16,8 +16,8 @@
   function timeOf(value){return value ? new Date(value).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}) : ""}
   function authNotice(message,error=false){$("authNotice").textContent=message;$("authNotice").classList.toggle("error",error)}
   let authMethod="phone", otpPending=false, pendingPhone="";
-  function setAuthMode(mode){authMode=mode;const signup=mode==="signup";$("displayNameLabel").classList.toggle("hidden",!signup);$("usernameLabel").classList.toggle("hidden",!signup);$("displayNameInput").required=signup;$("usernameInput").required=signup;$("authSubmit").textContent=otpPending?"Подтвердить код":(authMethod==="phone"?"Получить код":(signup?"Создать аккаунт":"Войти"));$("authSwitch").textContent=signup?"Уже есть аккаунт? Войти":"Создать аккаунт";$("authSubtitle").textContent=otpPending?"Введи код подтверждения из SMS":(signup?"Регистрация в WinGram":"Войди в свой аккаунт WinGram");$("passwordInput").autocomplete=signup?"new-password":"current-password";authNotice("")}
-  function setAuthMethod(method){authMethod=method;otpPending=false;pendingPhone="";$("phoneInput").readOnly=false;$("otpInput").required=false;$("otpInput").value="";$("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");$("phoneLabel").classList.toggle("hidden",method!=="phone");$("emailLabel").classList.toggle("hidden",method!=="email");$("passwordLabel").classList.toggle("hidden",method!=="email");$("phoneInput").required=method==="phone";$("emailInput").required=method==="email";$("passwordInput").required=method==="email";$("displayNameLabel").classList.toggle("hidden",authMode!=="signup");$("usernameLabel").classList.toggle("hidden",authMode!=="signup");$("displayNameInput").required=authMode==="signup";$("usernameInput").required=authMode==="signup";$("phoneMethodButton").classList.toggle("active",method==="phone");$("emailMethodButton").classList.toggle("active",method==="email");setAuthMode(authMode)}
+  function setAuthMode(mode){authMode=authMethod==="anonymous"?"signup":mode;const signup=authMode==="signup";$("displayNameLabel").classList.toggle("hidden",!signup);$("usernameLabel").classList.toggle("hidden",!signup);$("displayNameInput").required=signup;$("usernameInput").required=signup;$("authSubmit").textContent=otpPending?"Подтвердить код":(authMethod==="phone"?"Получить код":(authMethod==="anonymous"?"Создать анонимный аккаунт":(signup?"Создать аккаунт":"Войти")));$("authSwitch").classList.toggle("hidden",authMethod==="anonymous");$("authSwitch").textContent=signup?"Уже есть аккаунт? Войти":"Создать аккаунт";$("authSubtitle").textContent=otpPending?"Введи код подтверждения из SMS":(authMethod==="anonymous"?"Выбери свободный номер WinGram +888":(signup?"Регистрация в WinGram":"Войди в свой аккаунт WinGram"));$("passwordInput").autocomplete=signup?"new-password":"current-password";authNotice("")}
+  function setAuthMethod(method){authMethod=method;otpPending=false;pendingPhone="";$("phoneInput").readOnly=false;$("otpInput").required=false;$("otpInput").value="";$("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");$("phoneLabel").classList.toggle("hidden",method!=="phone");$("emailLabel").classList.toggle("hidden",method!=="email");$("passwordLabel").classList.toggle("hidden",method!=="email");$("virtualNumberLabel").classList.toggle("hidden",method!=="anonymous");$("phoneInput").required=method==="phone";$("emailInput").required=method==="email";$("passwordInput").required=method==="email";$("virtualNumberInput").required=method==="anonymous";if(method==="anonymous")authMode="signup";$("displayNameLabel").classList.toggle("hidden",authMode!=="signup");$("usernameLabel").classList.toggle("hidden",authMode!=="signup");$("displayNameInput").required=authMode==="signup";$("usernameInput").required=authMode==="signup";$("phoneMethodButton").classList.toggle("active",method==="phone");$("emailMethodButton").classList.toggle("active",method==="email");$("anonymousMethodButton").classList.toggle("active",method==="anonymous");setAuthMode(authMode)}
   function showAuth(){ $("authScreen").classList.remove("hidden"); $("app").classList.add("auth-locked"); }
   function hideAuth(){ $("authScreen").classList.add("hidden"); $("app").classList.remove("auth-locked"); }
   function renderList(){
@@ -77,7 +77,7 @@
     try{
       profile=await backend.getProfile(user.id);
       if(!profile)throw new Error("Профиль ещё создаётся. Обнови страницу через несколько секунд.");
-      $("connectionLabel").textContent=profile.display_name||user.email;
+      $("connectionLabel").textContent=(profile.display_name||user.email||"WinGram")+" · "+(profile.virtual_number||"");
       $("accountButton").textContent="Выйти";
       const rows=await backend.listConversations();
       chats=rows.map(row=>{
@@ -99,7 +99,10 @@
   $("authForm").addEventListener("submit",async event=>{
     event.preventDefault();$("authSubmit").disabled=true;authNotice(otpPending?"Проверяем код...":"Отправляем запрос...");
     try{
-      if(authMethod==="phone"){
+      if(authMethod==="anonymous"){
+        const result=await backend.createAnonymousAccount($("displayNameInput").value,$("usernameInput").value,$("virtualNumberInput").value);
+        await applySession(result.session);toast("Аккаунт создан: "+result.virtualNumber);
+      }else if(authMethod==="phone"){
         if(otpPending){
           const data=await backend.verifyPhoneOtp(pendingPhone,$("otpInput").value);
           otpPending=false;$("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");
@@ -125,6 +128,7 @@
   $("authSwitch").addEventListener("click",()=>{otpPending=false;$("phoneInput").readOnly=false;$("otpInput").required=false;$("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");setAuthMode(authMode==="login"?"signup":"login")});
   $("phoneMethodButton").addEventListener("click",()=>setAuthMethod("phone"));
   $("emailMethodButton").addEventListener("click",()=>setAuthMethod("email"));
+  $("anonymousMethodButton").addEventListener("click",()=>setAuthMethod("anonymous"));
   $("changePhoneButton").addEventListener("click",()=>{otpPending=false;pendingPhone="";$("phoneInput").readOnly=false;$("otpInput").required=false;$("otpInput").value="";$("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");setAuthMode(authMode)});
   $("accountButton").addEventListener("click",async()=>{
     if(!remote){toast("Сейчас работает локальный демонстрационный режим");return}
@@ -157,7 +161,7 @@
     }catch(error){toast("Не удалось создать чат: "+error.message)}
   });
   $("backButton").addEventListener("click",()=>$("app").classList.remove("chat-open"));
-  $("menuButton").addEventListener("click",async()=>{if(!remote||!user){toast("Профиль WinGram");return}if(profile?.username){toast("Твой username: @"+profile.username);return}const value=window.prompt("Придумай username (3–24 символа: латинские буквы, цифры или _):");if(!value)return;try{profile=await backend.updateProfile({username:value});toast("Username сохранён: @"+profile.username)}catch(error){toast("Не удалось сохранить username: "+error.message)}});
+  $("menuButton").addEventListener("click",async()=>{if(!remote||!user){toast("Профиль WinGram");return}if(profile?.virtual_number){toast("Твой номер: "+profile.virtual_number+" · @"+(profile.username||""));return}if(profile?.username){toast("Твой username: @"+profile.username);return}const value=window.prompt("Придумай username (3–24 символа: латинские буквы, цифры или _):");if(!value)return;try{profile=await backend.updateProfile({username:value});toast("Username сохранён: @"+profile.username)}catch(error){toast("Не удалось сохранить username: "+error.message)}});
   $("callButton").addEventListener("click",()=>toast("Звонки пока не реализованы"));
   $("chatMenuButton").addEventListener("click",()=>{const chat=chats.find(c=>c.id===activeId);if(chat)toast(chat.group?"Групповой чат":"Личный чат")});
   $("attachButton").addEventListener("click",()=>toast("Отправка файлов пока не реализована"));
