@@ -337,7 +337,7 @@
     }
   });
   $("searchInput").addEventListener("input",renderList);
-  document.querySelectorAll(".filter-tab").forEach(button=>button.addEventListener("click",()=>{filter=button.dataset.filter;document.querySelectorAll(".filter-tab").forEach(b=>b.classList.toggle("active",b===button));renderList()}));
+  document.querySelectorAll(".filter-tab:not(#friendsButton)").forEach(button=>button.addEventListener("click",()=>{filter=button.dataset.filter;document.querySelectorAll(".filter-tab:not(#friendsButton)").forEach(b=>b.classList.toggle("active",b===button));renderList()}));
   $("newChatButton").addEventListener("click",openFriendsModal);
   $("friendsButton").addEventListener("click",openFriendsModal);
   /* FRIENDS_MODAL_HANDLER */
