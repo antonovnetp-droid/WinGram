@@ -437,7 +437,7 @@
     else if(action==="archive")toast("Архив чатов пока не реализован");
     else if(action==="stories")toast("Истории пока не реализованы");
     else if(action==="gifts"){openProfileTab("gifts");}
-    else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Creator Console");return;}try{creatorAccess=await backend.isCreator();if(!creatorAccess){toast("У этого аккаунта нет прав Creator");return;}$("creatorModal").classList.remove("hidden");}catch(error){toast("Не удалось проверить права Creator: "+error.message);}}
+    else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Creator Console");return;}try{creatorAccess=await backend.isCreator();if(!creatorAccess){toast("У этого аккаунта нет прав Creator");return;}$("creatorModal").classList.remove("hidden");void refreshCreatorConsole();}catch(error){toast("Не удалось проверить права Creator: "+error.message);}}
     else if(action==="settings")toast("Настройки уведомлений и приватности ещё разрабатываются");
     else if(action==="about")toast("WinGram — независимый мессенджер");
   }));
@@ -495,6 +495,49 @@
   });
   $("sendGiftClose").addEventListener("click",()=>$("sendGiftModal").classList.add("hidden"));
   $("sendGiftModal").addEventListener("click",event=>{if(event.target===$("sendGiftModal"))$("sendGiftModal").classList.add("hidden")});
+  let creatorSearchSequence = 0;
+  async function loadCreatorUsers(term = ""){
+    const sequence=++creatorSearchSequence,root=$("creatorUserResults");
+    root.replaceChildren();
+    const loading=document.createElement("p");loading.className="creator-note";loading.textContent="Ищем аккаунты…";root.append(loading);
+    try{
+      const users=await backend.creatorSearchUsers(term);
+      if(sequence!==creatorSearchSequence)return;
+      root.replaceChildren();
+      if(!users.length){const empty=document.createElement("p");empty.className="creator-note";empty.textContent="Аккаунты не найдены.";root.append(empty);return}
+      users.forEach(person=>{
+        const row=document.createElement("article");row.className="creator-user-row";
+        const info=document.createElement("div");info.className="creator-user-info";
+        const name=document.createElement("strong");name.textContent=person.display_name||"Пользователь WinGram";
+        const handle=document.createElement("small");
+        if(person.username)renderHandle(handle,person.username,person.verified);
+        else handle.textContent=person.virtual_number||"Без username";
+        info.append(name,handle);
+        const toggle=document.createElement("button");toggle.type="button";
+        toggle.className="creator-verify-toggle"+(person.verified?" active":"");
+        toggle.textContent=person.verified?"✓ Галочка есть":"Выдать галочку";
+        toggle.addEventListener("click",async()=>{
+          toggle.disabled=true;
+          try{
+            await backend.setUserVerified(person.id,!person.verified);
+            toast(person.verified?"Галочка снята":"Галочка выдана");
+            await refreshCreatorConsole();
+          }catch(error){toggle.disabled=false;toast("Не удалось изменить статус: "+error.message)}
+        });
+        row.append(info,toggle);root.append(row);
+      });
+    }catch(error){root.replaceChildren();const message=document.createElement("p");message.className="creator-note";message.textContent="Ошибка загрузки: "+error.message;root.append(message)}
+  }
+  async function refreshCreatorConsole(){
+    try{
+      const stats=await backend.creatorStats();
+      $("creatorStatUsers").textContent=String(stats.users??"—");
+      $("creatorStatVerified").textContent=String(stats.verified??"—");
+      $("creatorStatAnonymous").textContent=String(stats.anonymous??"—");
+      await loadCreatorUsers($("creatorUserSearch").value.trim());
+    }catch(error){toast("Не удалось загрузить Creator Console: "+error.message)}
+  }
+  $("creatorUserSearch").addEventListener("input",()=>void loadCreatorUsers($("creatorUserSearch").value));
   function openProfileTab(tab){
     giftModal.classList.remove("hidden");
     if(tab==="gifts")void refreshGiftCollection();
