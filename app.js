@@ -119,7 +119,7 @@
       });
       renderList();
       if(activeId&&!chats.some(c=>c.id===activeId)){activeId=null;$("chatView").classList.add("hidden");$("emptyState").classList.remove("hidden")}
-    }catch(error){toast("Ошибка загрузки: "+error.message)}
+    }catch(error){$("connectionLabel").textContent="Ошибка подключения";toast("Ошибка загрузки: "+error.message)}
   }
   async function applySession(session){
     if(!remote)return;
@@ -190,8 +190,18 @@
   if(remote){
     $("connectionLabel").textContent="Supabase";
     setAuthMethod("phone");setAuthMode("login");
-    backend.onAuthStateChange((_event,session)=>{void applySession(session)});
-    backend.getSession().then(applySession).catch(error=>{showAuth();authNotice(error.message,true)});
+    // Не вызываем Supabase-запросы прямо внутри onAuthStateChange:
+    // callback Auth держит внутреннюю блокировку, из-за чего запросы могут зависнуть.
+    // INITIAL_SESSION приходит от подписки и заменяет отдельный параллельный getSession().
+    backend.onAuthStateChange((_event,session)=>{
+      window.setTimeout(()=>{
+        void applySession(session).catch(error=>{
+          $("connectionLabel").textContent="Ошибка подключения";
+          showAuth();
+          authNotice(error.message||"Не удалось подключиться к серверу.",true);
+        });
+      },0);
+    });
   }else{
     $("connectionLabel").textContent="ДЕМО";
     $("accountButton").textContent="Демо";
