@@ -265,3 +265,5 @@ body{background:#e7ebef;color:#222f3a}
 .creator-verify-toggle.active{border-color:#b9e3ca;background:#effaf3;color:#25864d}
 .creator-verify-toggle:disabled{opacity:.55;cursor:wait}
 @media(max-width:420px){.creator-stats{gap:5px}.creator-stats>div{padding:10px 4px}.creator-stats strong{font-size:18px}}
+
+.auth-account-list{display:flex;flex-direction:column;gap:6px;margin:12px 0;padding-top:12px;border-top:1px solid #e8edf1}.auth-account-list.hidden{display:none!important}.auth-account-list:before{content:"Сохранённые аккаунты";color:#81909b;font-size:11px;text-align:left}.auth-account-list .account-switcher-item{background:#f7fafc;border:1px solid #e7edf1}.auth-account-list .account-switcher-item:hover{background:#edf5fb}
