@@ -26,7 +26,8 @@
         <button class="menu-item" type="button" data-menu-action="contacts"><span>♧</span> Контакты</button>
         <button class="menu-item" type="button" data-menu-action="calls"><span>☎</span> Звонки</button>
         <button class="menu-item" type="button" data-menu-action="saved"><span>☆</span> Избранное</button>
-        <button class="menu-item" type="button" data-menu-action="gifts"><span>🎁</span> Подарки <small>NEW</small></button>
+        <button class="menu-item" type="button" data-menu-action="gifts"><span>🎁</span> Подарки</button>
+        <button class="menu-item" type="button" data-menu-action="creator"><span>✦</span> Creator <small>ADMIN</small></button>
         <div class="menu-divider"></div>
         <button class="menu-item" type="button" data-menu-action="settings"><span>⚙</span> Настройки</button>
         <button class="menu-item" type="button" data-menu-action="about"><span>ⓘ</span> О WinGram</button>
@@ -97,18 +98,31 @@
       <button class="auth-switch" id="authSwitch" type="button">Создать аккаунт</button>
     </div>
   </section>
-  <section class="gift-modal hidden" id="giftModal" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
-    <div class="gift-card">
+  <section class="gift-modal profile-modal hidden" id="giftModal" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+    <div class="gift-card profile-card">
       <button class="gift-close" id="giftClose" type="button" aria-label="Закрыть">×</button>
-      <div class="gift-heading-icon">🎁</div>
-      <h2 id="giftTitle">Подарки WinGram</h2>
-      <p>Выбери подарок для друга. Отправка подарков пока в разработке.</p>
-      <div class="gift-grid">
-        <button class="gift-option" type="button" data-gift="Звезда">⭐<span>Звезда</span></button>
-        <button class="gift-option" type="button" data-gift="Сердце">💝<span>Сердце</span></button>
-        <button class="gift-option" type="button" data-gift="Торт">🎂<span>Торт</span></button>
-        <button class="gift-option" type="button" data-gift="Ракета">🚀<span>Ракета</span></button>
+      <div class="profile-cover"><div class="profile-big-avatar">W</div><span class="profile-premium-tag">✦ WinGram</span></div>
+      <h2 id="giftTitle">Мой профиль</h2><p id="profileIdentity">Профиль WinGram</p>
+      <div class="profile-tabs" role="tablist" aria-label="Разделы профиля">
+        <button class="profile-tab active" type="button" data-profile-tab="gifts">🎁 Подарки</button>
+        <button class="profile-tab" type="button" data-profile-tab="premium">✦ Premium</button>
       </div>
+      <section class="profile-panel" id="profileGifts">
+        <div class="profile-section-title">Коллекция подарков</div>
+        <div class="gift-grid">
+          <button class="gift-option" type="button" data-gift="Звезда">⭐<span>Звезда</span></button>
+          <button class="gift-option" type="button" data-gift="Сердце">💝<span>Сердце</span></button>
+          <button class="gift-option" type="button" data-gift="Торт">🎂<span>Торт</span></button>
+          <button class="gift-option" type="button" data-gift="Ракета">🚀<span>Ракета</span></button>
+        </div>
+        <p class="profile-footnote">Пока подарки показаны как макет. Отправка и получение появятся позже.</p>
+      </section>
+      <section class="profile-panel hidden" id="profilePremium">
+        <div class="premium-hero"><div>✦</div><strong>WinGram Premium</strong><span>Больше возможностей для общения</span></div>
+        <ul class="premium-list"><li>✦ Эксклюзивные значки профиля</li><li>✦ Дополнительные темы оформления</li><li>✦ Расширенные стикеры и реакции</li><li>✦ Особое оформление подарков</li></ul>
+        <button class="premium-action" type="button" id="premiumInfoButton">Узнать о Premium</button>
+        <p class="profile-footnote">Premium пока демонстрационный: подписка и оплата не подключены.</p>
+      </section>
     </div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
