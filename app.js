@@ -362,7 +362,7 @@
   $("menuMoreBack").addEventListener("click",()=>{
     $("menuMore").classList.add("hidden");$("menuPrimary").classList.remove("hidden");mainMenu.classList.remove("more-open");
   });
-  document.querySelectorAll("[data-menu-action]").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll("[data-menu-action]").forEach(button=>button.addEventListener("click",async()=>{
     const action=button.dataset.menuAction;
     if(action==="more"){
       $("menuPrimary").classList.add("hidden");$("menuMore").classList.remove("hidden");mainMenu.classList.add("more-open");return;
