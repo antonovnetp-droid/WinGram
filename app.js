@@ -247,12 +247,13 @@
   });
   $("backButton").addEventListener("click",()=>$("app").classList.remove("chat-open"));
   const mainMenu=$("mainMenu"),giftModal=$("giftModal");
-  function closeMainMenu(){mainMenu.classList.add("hidden");$("menuButton").setAttribute("aria-expanded","false")}
+  function closeMainMenu(){mainMenu.classList.add("hidden");mainMenu.classList.remove("more-open");$("menuPrimary").classList.remove("hidden");$("menuMore").classList.add("hidden");$("menuButton").setAttribute("aria-expanded","false")}
   $("menuButton").setAttribute("aria-expanded","false");
   $("menuButton").addEventListener("click",()=>{
     const opening=mainMenu.classList.contains("hidden");
     mainMenu.classList.toggle("hidden",!opening);
     $("menuButton").setAttribute("aria-expanded",String(opening));
+    mainMenu.classList.remove("more-open");$("menuPrimary").classList.remove("hidden");$("menuMore").classList.add("hidden");
     const menuName=profile?.display_name||"WinGram";
     $("menuProfileName").textContent=menuName;
     $("menuAvatar").textContent=menuName.trim().slice(0,1).toUpperCase()||"W";
@@ -261,14 +262,25 @@
   });
   document.addEventListener("click",event=>{if(!mainMenu.contains(event.target)&&!$("menuButton").contains(event.target))closeMainMenu()});
   document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMainMenu();giftModal.classList.add("hidden")}});
+  $("menuMoreBack").addEventListener("click",()=>{
+    $("menuMore").classList.add("hidden");$("menuPrimary").classList.remove("hidden");mainMenu.classList.remove("more-open");
+  });
   document.querySelectorAll("[data-menu-action]").forEach(button=>button.addEventListener("click",()=>{
-    const action=button.dataset.menuAction;closeMainMenu();
+    const action=button.dataset.menuAction;
+    if(action==="more"){
+      $("menuPrimary").classList.add("hidden");$("menuMore").classList.remove("hidden");mainMenu.classList.add("more-open");return;
+    }
+    closeMainMenu();
     if(action==="profile"){
       if(!remote||!user){toast("Профиль доступен после входа");return}
       openProfileTab("gifts");
     }else if(action==="contacts"){$("newChatButton").click()}
+    else if(action==="newchat"){$("newChatButton").click()}
+    else if(action==="add-account")toast("Переключение нескольких аккаунтов пока не подключено");
     else if(action==="calls")toast("Звонки появятся после подключения аудио- и видеосвязи");
     else if(action==="saved")toast("Избранное пока не синхронизируется между устройствами");
+    else if(action==="archive")toast("Архив чатов пока не реализован");
+    else if(action==="stories")toast("Истории пока не реализованы");
     else if(action==="gifts"){openProfileTab("gifts");}
     else if(action==="creator"){toast("Creator пока закрыт: пароль должен проверяться на сервере, а не в коде сайта.");}
     else if(action==="settings")toast("Настройки уведомлений и приватности ещё разрабатываются");
