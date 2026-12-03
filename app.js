@@ -7,14 +7,14 @@
     {id:"notes",name:"Избранное",avatar:"☆",color:"#4e9a83",messages:[{text:"Личные заметки и сохранённые сообщения.",from:"in",time:"09:00"}]}
   ];
   const giftCatalog = [
-    {code:"star",emoji:"⭐",name:"Звезда",rarity:"Обычный"},
-    {code:"heart",emoji:"💝",name:"Сердце",rarity:"Обычный"},
-    {code:"cake",emoji:"🎂",name:"Торт",rarity:"Обычный"},
-    {code:"rocket",emoji:"🚀",name:"Ракета",rarity:"Редкий"},
-    {code:"trophy",emoji:"🏆",name:"Трофей",rarity:"Редкий"},
-    {code:"flower",emoji:"🌷",name:"Цветок",rarity:"Обычный"},
-    {code:"planet",emoji:"🪐",name:"Планета",rarity:"Эпический"},
-    {code:"diamond",emoji:"💎",name:"Алмаз",rarity:"Эпический"}
+    {code:"star",emoji:"⭐",name:"Золотая звезда",rarity:"Обычный",description:"Маленький знак внимания",tone:"gold"},
+    {code:"heart",emoji:"💝",name:"Сердце",rarity:"Обычный",description:"Тёплый подарок близкому человеку",tone:"rose"},
+    {code:"cake",emoji:"🎂",name:"Праздничный торт",rarity:"Обычный",description:"Для особенного дня",tone:"pink"},
+    {code:"flower",emoji:"🌷",name:"Тюльпан",rarity:"Обычный",description:"Цветочное настроение",tone:"mint"},
+    {code:"rocket",emoji:"🚀",name:"Ракета",rarity:"Редкий",description:"Подарок с космическим настроением",tone:"blue"},
+    {code:"trophy",emoji:"🏆",name:"Кубок победителя",rarity:"Редкий",description:"Для больших достижений",tone:"amber"},
+    {code:"planet",emoji:"🪐",name:"Неизведанная планета",rarity:"Эпический",description:"Редкий предмет коллекции",tone:"violet"},
+    {code:"diamond",emoji:"💎",name:"Сияющий алмаз",rarity:"Эпический",description:"Самый яркий подарок коллекции",tone:"cyan"}
   ];
   const backend = window.WinGramBackend;
   const remote = Boolean(backend?.isConfigured());
@@ -467,22 +467,38 @@
     else if(action==="settings")toast("Настройки уведомлений и приватности ещё разрабатываются");
     else if(action==="about")toast("WinGram — независимый мессенджер");
   }));
+  let giftCategoryFilter="all";
   function renderGiftCatalog(){
     const root=$("sendGiftGrid");root.replaceChildren();
-    giftCatalog.forEach(gift=>{
+    document.querySelectorAll("[data-gift-category]").forEach(button=>button.classList.toggle("active",button.dataset.giftCategory===giftCategoryFilter));
+    const visible=giftCatalog.filter(gift=>giftCategoryFilter==="all"||gift.rarity===giftCategoryFilter);
+    visible.forEach(gift=>{
       const button=document.createElement("button");button.type="button";
-      button.className="send-gift-option"+(selectedGiftCode===gift.code?" selected":"");
-      button.dataset.sendGift=gift.code;
-      const emoji=document.createElement("span");emoji.className="send-gift-emoji";emoji.textContent=gift.emoji;
+      button.className="send-gift-option gift-tone-"+gift.tone+(selectedGiftCode===gift.code?" selected":"");
+      button.dataset.sendGift=gift.code;button.setAttribute("aria-pressed",String(selectedGiftCode===gift.code));
+      const art=document.createElement("span");art.className="send-gift-art";art.textContent=gift.emoji;
       const name=document.createElement("strong");name.textContent=gift.name;
-      const rarity=document.createElement("small");rarity.textContent=gift.rarity;
-      button.append(emoji,name,rarity);root.append(button);
+      const rarity=document.createElement("small");rarity.className="gift-rarity-"+gift.rarity.toLowerCase();rarity.textContent=gift.rarity;
+      const price=document.createElement("span");price.className="send-gift-free";price.textContent="Бесплатно";
+      button.append(art,name,rarity,price);root.append(button);
     });
+    const selected=giftCatalog.find(gift=>gift.code===selectedGiftCode);
+    const preview=$("sendGiftSelected");preview.classList.toggle("has-selection",Boolean(selected));preview.replaceChildren();
+    const art=document.createElement("span");art.className="send-gift-preview-art";art.textContent=selected?.emoji||"🎁";
+    const copy=document.createElement("div");copy.className="send-gift-preview-copy";
+    const title=document.createElement("strong");title.textContent=selected?.name||"Подарок не выбран";
+    const detail=document.createElement("small");detail.textContent=selected?selected.description:"Нажми на карточку, чтобы посмотреть подарок";
+    copy.append(title,detail);
+    const price=document.createElement("b");price.textContent="Бесплатно";
+    preview.append(art,copy,price);
     $("sendGiftSubmit").disabled=!selectedGiftCode;
   }
+  document.querySelectorAll("[data-gift-category]").forEach(button=>button.addEventListener("click",()=>{
+    giftCategoryFilter=button.dataset.giftCategory;renderGiftCatalog();
+  }));
   function openSendGift(person){
     if(!remote||!user){toast("Войди в аккаунт, чтобы отправлять подарки");return}
-    giftRecipient=person;selectedGiftCode="";$("sendGiftNote").value="";
+    giftRecipient=person;selectedGiftCode="";giftCategoryFilter="all";$("sendGiftNote").value="";
     $("sendGiftRecipient").textContent="Для: "+(person.display_name||person.username||"друга")+(person.username?" · @"+person.username:"");
     renderGiftCatalog();$("sendGiftModal").classList.remove("hidden");
   }
