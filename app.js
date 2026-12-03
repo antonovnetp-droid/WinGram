@@ -8,7 +8,7 @@
   ];
   const backend = window.WinGramBackend;
   const remote = Boolean(backend?.isConfigured());
-  let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, friendChannel = null, friendsData = { friends: [], incoming: [], outgoing: [] }, friendSearchSequence = 0, authMode = "login";
+  let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, friendChannel = null, friendsData = { friends: [], incoming: [], outgoing: [] }, friendSearchSequence = 0, authMode = "login", creatorAccess = false;
   function loadDemo(){try{return JSON.parse(localStorage.getItem("wingram-demo-chats")) || seed}catch{return seed}}
   function persistDemo(){try{localStorage.setItem("wingram-demo-chats",JSON.stringify(chats))}catch{}}
   function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)}
@@ -257,6 +257,7 @@
   async function refreshRemote(){
     try{
       profile=await backend.getProfile(user.id);
+      try{creatorAccess=await backend.isCreator()}catch{creatorAccess=false}
       if(!profile)throw new Error("Профиль ещё создаётся. Обнови страницу через несколько секунд.");
       $("connectionLabel").textContent=(profile.display_name||user.phone||"WinGram")+" · "+(profile.virtual_number||"");
       $("accountButton").textContent="Выйти";
@@ -274,7 +275,7 @@
   async function applySession(session){
     if(!remote)return;
     user=session?.user||null;
-    if(!user){profile=null;chats=[];activeId=null;friendsData={friends:[],incoming:[],outgoing:[]};if(friendChannel){void backend.unsubscribe(friendChannel);friendChannel=null}showAuth();$("connectionLabel").textContent="Не выполнен вход";$("accountButton").textContent="Войти";renderList();return}
+    if(!user){profile=null;creatorAccess=false;chats=[];activeId=null;friendsData={friends:[],incoming:[],outgoing:[]};if(friendChannel){void backend.unsubscribe(friendChannel);friendChannel=null}showAuth();$("connectionLabel").textContent="Не выполнен вход";$("accountButton").textContent="Войти";renderList();return}
     hideAuth();await refreshRemote();
     if(friendChannel)await backend.unsubscribe(friendChannel);
     friendChannel=backend.subscribeToFriendRequests(()=>{if(!friendsModal.classList.contains("hidden"))void refreshFriendPanel();});
@@ -378,7 +379,7 @@
     else if(action==="archive")toast("Архив чатов пока не реализован");
     else if(action==="stories")toast("Истории пока не реализованы");
     else if(action==="gifts"){openProfileTab("gifts");}
-    else if(action==="creator"){toast("Creator пока закрыт: пароль должен проверяться на сервере, а не в коде сайта.");}
+    else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Creator Console");return;}try{creatorAccess=await backend.isCreator();if(!creatorAccess){toast("У этого аккаунта нет прав Creator");return;}$("creatorModal").classList.remove("hidden");}catch(error){toast("Не удалось проверить права Creator: "+error.message);}}
     else if(action==="settings")toast("Настройки уведомлений и приватности ещё разрабатываются");
     else if(action==="about")toast("WinGram — независимый мессенджер");
   }));
@@ -391,6 +392,8 @@
     $("giftTitle").textContent=tab==="premium"?"WinGram Premium":"Мой профиль";
   }
   $("giftClose").addEventListener("click",()=>giftModal.classList.add("hidden"));
+  $("creatorClose").addEventListener("click",()=> $("creatorModal").classList.add("hidden"));
+  $("creatorModal").addEventListener("click",event=>{if(event.target===$("creatorModal"))$("creatorModal").classList.add("hidden")});
   giftModal.addEventListener("click",event=>{if(event.target===giftModal)giftModal.classList.add("hidden")});
   document.querySelectorAll("[data-profile-tab]").forEach(button=>button.addEventListener("click",()=>openProfileTab(button.dataset.profileTab)));
   document.querySelectorAll("[data-gift]").forEach(button=>button.addEventListener("click",()=>toast("«"+button.dataset.gift+"» выбран. Отправка подарков пока не подключена.")));
