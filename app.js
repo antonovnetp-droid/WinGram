@@ -576,7 +576,74 @@
   });
   $("sendGiftClose").addEventListener("click",()=>$("sendGiftModal").classList.add("hidden"));
   $("sendGiftModal").addEventListener("click",event=>{if(event.target===$("sendGiftModal"))$("sendGiftModal").classList.add("hidden")});
+  function formatDemoTon(value){return (Number(value||0)).toFixed(3).replace(/\\.?0+$/,"")||"0"}
+  function renderDemoHistory(root,history){
+    root.replaceChildren();
+    if(!history?.length){const empty=document.createElement("p");empty.className="profile-footnote";empty.textContent="История пока пустая.";root.append(empty);return}
+    history.slice(0,12).forEach(item=>{
+      const row=document.createElement("div");row.className="demo-history-row";
+      const label=document.createElement("span");label.textContent=(item.operation==="grant"?"Начисление":"Списание")+" · "+(item.currency==="stars"?"Stars":"TON DEMO");
+      const amount=document.createElement("strong");amount.textContent=(item.operation==="grant"?"+":"−")+String(item.amount)+(item.currency==="stars"?" ⭐":" TON");
+      const date=document.createElement("small");date.textContent=new Date(item.created_at).toLocaleString("ru-RU");
+      row.append(label,amount,date);root.append(row);
+    });
+  }
+  async function refreshMyDemoBalance(){
+    if(!remote||!user){toast("Войди в аккаунт, чтобы увидеть баланс.");return}
+    try{
+      const data=await backend.getMyDemoBalance();
+      $("profileStarsBalance").textContent=String(data.stars||0)+" Stars";
+      $("profileStarsInline").textContent=String(data.stars||0);
+      $("profileTonBalance").textContent=formatDemoTon(data.ton)+" TON DEMO";
+      $("profileTonInline").textContent=formatDemoTon(data.ton);
+      renderDemoHistory($("profileStarsHistory"),(data.history||[]).filter(item=>item.currency==="stars"));
+      renderDemoHistory($("profileTonHistory"),(data.history||[]).filter(item=>item.currency==="ton"));
+    }catch(error){toast("Не удалось загрузить демо-баланс: "+error.message)}
+  }
   let creatorSearchSequence = 0;
+  async function openCreatorBalancePanel(person,row){
+    const existing=row.querySelector(".creator-balance-panel");
+    if(existing){existing.remove();return}
+    const panel=document.createElement("section");panel.className="creator-balance-panel";
+    const status=document.createElement("p");status.className="creator-note";status.textContent="Загружаем баланс…";panel.append(status);row.append(panel);
+    try{
+      let data=await backend.creatorGetDemoBalance(person.id);
+      const render=()=>{
+        panel.replaceChildren();
+        const current=document.createElement("div");current.className="creator-balance-current";
+        const stars=document.createElement("strong");stars.textContent=String(data.stars||0)+" ⭐ Stars";
+        const ton=document.createElement("strong");ton.textContent=formatDemoTon(data.ton)+" TON DEMO";
+        current.append(stars,ton);panel.append(current);
+        const form=document.createElement("form");form.className="creator-balance-form";
+        const currency=document.createElement("select");currency.setAttribute("aria-label","Тип баланса");
+        [["stars","Stars"],["ton","TON DEMO"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;currency.append(o)});
+        const operation=document.createElement("select");operation.setAttribute("aria-label","Операция");
+        [["grant","Выдать"],["deduct","Списать"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;operation.append(o)});
+        const amount=document.createElement("input");amount.type="number";amount.min="0.001";amount.max="1000000";amount.step="any";amount.required=true;amount.placeholder="Количество";
+        const note=document.createElement("input");note.type="text";note.maxLength=160;note.placeholder="Причина (необязательно)";
+        const submit=document.createElement("button");submit.type="submit";submit.textContent="Применить";
+        form.append(currency,operation,amount,note,submit);
+        const help=document.createElement("small");help.className="creator-note";help.textContent="Stars — целое число. TON DEMO — до 9 знаков после запятой. Максимум за операцию: 1 000 000.";
+        panel.append(form,help);
+        const historyTitle=document.createElement("strong");historyTitle.className="creator-balance-history-title";historyTitle.textContent="Последние операции";panel.append(historyTitle);
+        const history=document.createElement("div");history.className="creator-balance-history";panel.append(history);
+        renderDemoHistory(history,data.history||[]);
+        form.addEventListener("submit",async event=>{
+          event.preventDefault();submit.disabled=true;
+          try{
+            const value=Number(amount.value);
+            if(!Number.isFinite(value)||value<=0||value>1000000)throw new Error("Укажи сумму от 0 до 1 000 000.");
+            if(currency.value==="stars"&&!Number.isInteger(value))throw new Error("Stars должны быть целым числом.");
+            await backend.creatorAdjustDemoBalance(person.id,currency.value,value,operation.value,note.value);
+            data=await backend.creatorGetDemoBalance(person.id);
+            toast(operation.value==="grant"?"Демо-баланс начислен":"Демо-баланс списан");
+            render();
+          }catch(error){toast("Не удалось изменить баланс: "+error.message);submit.disabled=false}
+        });
+      };
+      render();
+    }catch(error){status.textContent="Ошибка: "+error.message}
+  }
   async function loadCreatorUsers(term = ""){
     const sequence=++creatorSearchSequence,root=$("creatorUserResults");
     root.replaceChildren();
@@ -606,7 +673,9 @@
             await refreshCreatorConsole();
           }catch(error){toggle.disabled=false;toast("Не удалось изменить статус: "+error.message)}
         });
-        row.append(info,toggle);root.append(row);
+        const balanceButton=document.createElement("button");balanceButton.type="button";balanceButton.className="creator-balance-open";balanceButton.textContent="Баланс Stars / TON";
+        balanceButton.addEventListener("click",()=>void openCreatorBalancePanel(person,row));
+        row.append(info,toggle,balanceButton);root.append(row);
       });
     }catch(error){root.replaceChildren();const message=document.createElement("p");message.className="creator-note";message.textContent="Ошибка загрузки: "+error.message;root.append(message)}
   }
@@ -623,6 +692,7 @@
   function openProfileTab(tab){
     giftModal.classList.remove("hidden");
     if(tab==="gifts")void refreshGiftCollection();
+    if(tab==="stars"||tab==="ton")void refreshMyDemoBalance();
     $("profileIdentity").replaceChildren(document.createTextNode((profile?.display_name||"Гость")+" · "+(profile?.virtual_number||"аккаунт WinGram")));
     if(profile?.username){const handle=document.createElement("span");handle.className="profile-handle";renderHandle(handle,profile.username,profile.verified);$("profileIdentity").append(handle)}
     document.querySelectorAll("[data-profile-tab]").forEach(button=>button.classList.toggle("active",button.dataset.profileTab===tab));
