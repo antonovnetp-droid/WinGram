@@ -8,7 +8,7 @@
   ];
   const backend = window.WinGramBackend;
   const remote = Boolean(backend?.isConfigured());
-  let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, authMode = "login";
+  let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, friendChannel = null, friendsData = { friends: [], incoming: [], outgoing: [] }, friendSearchSequence = 0, authMode = "login";
   function loadDemo(){try{return JSON.parse(localStorage.getItem("wingram-demo-chats")) || seed}catch{return seed}}
   function persistDemo(){try{localStorage.setItem("wingram-demo-chats",JSON.stringify(chats))}catch{}}
   function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)}
@@ -102,7 +102,7 @@
     const query=$("searchInput").value.trim().toLocaleLowerCase("ru");
     const visible=chats.filter(c=>(filter==="all"||(filter==="unread"&&c.unread>0)||(filter==="groups"&&c.group))&&c.name.toLocaleLowerCase("ru").includes(query));
     $("chatList").innerHTML="";
-    if(!visible.length){$("chatList").innerHTML='<div class="empty-list">'+(remote?"Пока нет чатов. Нажми ＋, чтобы найти пользователя по username.":"Нет подходящих демо-чатов")+'</div>';return}
+    if(!visible.length){$("chatList").innerHTML='<div class="empty-list">'+(remote?"Пока нет чатов. Открой «Друзья», чтобы найти пользователя и отправить заявку.":"Нет подходящих демо-чатов")+'</div>';return}
     visible.forEach(chat=>{
       const last=chat.messages?.[chat.messages.length-1];
       const item=document.createElement("article");item.className="chat-item"+(chat.id===activeId?" active":"");item.tabIndex=0;item.setAttribute("role","button");
@@ -151,6 +151,109 @@
     });
     root.scrollTop=root.scrollHeight;
   }
+
+  const friendsModal = $("friendsModal");
+  function appendFriendEmpty(container, message) {
+    const p = document.createElement("p"); p.className = "friends-hint"; p.textContent = message; container.replaceChildren(p);
+  }
+  function friendPersonRow(person, subtitle) {
+    const row = document.createElement("div"); row.className = "friend-row";
+    const avatar = document.createElement("div"); avatar.className = "friend-avatar";
+    avatar.textContent = (person.display_name || person.username || "?").slice(0,1).toUpperCase();
+    const copy = document.createElement("div"); copy.className = "friend-copy";
+    const name = document.createElement("strong"); name.textContent = person.display_name || person.username || "Пользователь";
+    const detail = document.createElement("small"); detail.textContent = subtitle || (person.username ? "@" + person.username : "Пользователь WinGram");
+    copy.append(name, detail); row.append(avatar, copy); return { row, copy };
+  }
+  async function refreshFriendPanel() {
+    if (!remote || !user) return;
+    try {
+      friendsData = await backend.listFriendData();
+      $("incomingCount").textContent = String(friendsData.incoming.length);
+      $("friendsCount").textContent = String(friendsData.friends.length);
+      const incomingRoot = $("incomingFriendRequests");
+      incomingRoot.replaceChildren();
+      if (!friendsData.incoming.length) appendFriendEmpty(incomingRoot, "Нет новых заявок");
+      friendsData.incoming.forEach(request => {
+        const person = request.profile || { display_name: "Пользователь" };
+        const item = friendPersonRow(person, person.username ? "@" + person.username : "Заявка в друзья");
+        const actions = document.createElement("div"); actions.className = "friend-actions";
+        const accept = document.createElement("button"); accept.className = "friend-action primary"; accept.textContent = "Принять";
+        accept.addEventListener("click", async () => {
+          accept.disabled = true;
+          try { await backend.respondFriendRequest(request.id, "accepted"); await refreshFriendPanel(); toast("Теперь вы друзья"); }
+          catch (error) { accept.disabled = false; toast("Не удалось принять заявку: " + error.message); }
+        });
+        const decline = document.createElement("button"); decline.className = "friend-action"; decline.textContent = "Отклонить";
+        decline.addEventListener("click", async () => {
+          decline.disabled = true;
+          try { await backend.respondFriendRequest(request.id, "declined"); await refreshFriendPanel(); }
+          catch (error) { decline.disabled = false; toast("Не удалось обработать заявку: " + error.message); }
+        });
+        actions.append(accept, decline); item.row.append(actions); incomingRoot.append(item.row);
+      });
+      const friendRoot = $("friendList"); friendRoot.replaceChildren();
+      if (!friendsData.friends.length) appendFriendEmpty(friendRoot, "Пока никого нет в друзьях");
+      friendsData.friends.forEach(friend => {
+        const person = friend.profile || { display_name: "Пользователь" };
+        const item = friendPersonRow(person, person.username ? "@" + person.username : "Друг WinGram");
+        const open = document.createElement("button"); open.className = "friend-action primary"; open.textContent = "Написать";
+        open.addEventListener("click", () => openFriendChat(person));
+        item.row.append(open); friendRoot.append(item.row);
+      });
+    } catch (error) { toast("Не удалось загрузить друзей: " + error.message); }
+  }
+  async function searchFriends(query) {
+    const sequence = ++friendSearchSequence;
+    const root = $("friendSearchResults");
+    const term = query.trim().replace(/^@/, "");
+    if (term.length < 3) { appendFriendEmpty(root, "Введи минимум 3 символа username"); return; }
+    appendFriendEmpty(root, "Ищем пользователей...");
+    try {
+      const found = await backend.findUsers(term);
+      if (sequence !== friendSearchSequence) return;
+      const results = found.filter(person => person.id !== user?.id);
+      root.replaceChildren();
+      if (!results.length) { appendFriendEmpty(root, "Никого не нашли. Проверь username."); return; }
+      results.forEach(person => {
+        const item = friendPersonRow(person, person.username ? "@" + person.username : "Пользователь WinGram");
+        const isFriend = friendsData.friends.some(row => row.profile?.id === person.id);
+        const outgoing = friendsData.outgoing.some(row => row.receiver_id === person.id);
+        const incoming = friendsData.incoming.some(row => row.sender_id === person.id);
+        const action = document.createElement("button"); action.className = "friend-action" + (isFriend ? "" : " primary");
+        action.textContent = isFriend ? "В друзьях" : outgoing ? "Заявка отправлена" : incoming ? "Есть заявка" : "Добавить";
+        action.disabled = isFriend || outgoing || incoming;
+        if (!action.disabled) action.addEventListener("click", async () => {
+          action.disabled = true; action.textContent = "Отправляем...";
+          try { await backend.sendFriendRequest(person.id); await refreshFriendPanel(); await searchFriends(term); toast("Заявка отправлена"); }
+          catch (error) { action.disabled = false; action.textContent = "Добавить"; toast("Не удалось отправить заявку: " + error.message); }
+        });
+        item.row.append(action); root.append(item.row);
+      });
+    } catch (error) { if (sequence === friendSearchSequence) appendFriendEmpty(root, "Ошибка поиска: " + error.message); }
+  }
+  async function openFriendChat(person) {
+    try {
+      const conversationId = await backend.createDirectConversation(person.id);
+      await refreshRemote();
+      const chat = chats.find(item => item.id === conversationId);
+      if (chat) await openChat(conversationId);
+      else toast("Чат создан, обнови список чатов");
+      friendsModal.classList.add("hidden");
+    } catch (error) { toast("Не удалось открыть чат: " + error.message); }
+  }
+  async function openFriendsModal() {
+    if (!remote || !user) { toast("Войди в аккаунт, чтобы добавлять друзей"); if (remote) showAuth(); return; }
+    friendsModal.classList.remove("hidden");
+    $("friendSearchInput").value = "";
+    appendFriendEmpty($("friendSearchResults"), "Введи минимум 3 символа username");
+    await refreshFriendPanel();
+    $("friendSearchInput").focus();
+  }
+  $("friendsClose").addEventListener("click", () => friendsModal.classList.add("hidden"));
+  friendsModal.addEventListener("click", event => { if (event.target === friendsModal) friendsModal.classList.add("hidden"); });
+  $("friendSearchInput").addEventListener("input", event => { void searchFriends(event.target.value); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape") friendsModal.classList.add("hidden"); });
   async function refreshRemote(){
     try{
       profile=await backend.getProfile(user.id);
@@ -171,8 +274,10 @@
   async function applySession(session){
     if(!remote)return;
     user=session?.user||null;
-    if(!user){profile=null;chats=[];activeId=null;showAuth();$("connectionLabel").textContent="Не выполнен вход";$("accountButton").textContent="Войти";renderList();return}
+    if(!user){profile=null;chats=[];activeId=null;friendsData={friends:[],incoming:[],outgoing:[]};if(friendChannel){void backend.unsubscribe(friendChannel);friendChannel=null}showAuth();$("connectionLabel").textContent="Не выполнен вход";$("accountButton").textContent="Войти";renderList();return}
     hideAuth();await refreshRemote();
+    if(friendChannel)await backend.unsubscribe(friendChannel);
+    friendChannel=backend.subscribeToFriendRequests(()=>{if(!friendsModal.classList.contains("hidden"))void refreshFriendPanel();});
   }
   $("authForm").addEventListener("submit",async event=>{
     event.preventDefault();$("authSubmit").disabled=true;authNotice(otpPending?"Проверяем код...":"Отправляем запрос...");
@@ -233,18 +338,9 @@
   });
   $("searchInput").addEventListener("input",renderList);
   document.querySelectorAll(".filter-tab").forEach(button=>button.addEventListener("click",()=>{filter=button.dataset.filter;document.querySelectorAll(".filter-tab").forEach(b=>b.classList.toggle("active",b===button));renderList()}));
-  $("newChatButton").addEventListener("click",async()=>{
-    if(!remote){const name=window.prompt("Название нового демо-чата:");if(!name?.trim())return;const clean=name.trim().slice(0,60);const id="demo-"+Date.now();chats.unshift({id,name:clean,avatar:clean.slice(0,1).toUpperCase(),color:"#527f9f",messages:[]});persistDemo();renderList();openChat(id);return}
-    const username=window.prompt("Введи username пользователя WinGram (без пароля и кодов):");if(!username?.trim())return;
-    try{
-      const found=await backend.findUsers(username);
-      const target=found.find(item=>item.username?.toLowerCase()===username.trim().replace(/^@/,"").toLowerCase());
-      if(!target){toast("Пользователь не найден. Поиск идёт по username.");return}
-      if(target.id===user.id){toast("Это твой собственный аккаунт");return}
-      const conversation=await backend.createConversation({kind:"direct",memberIds:[target.id]});
-      await refreshRemote();await openChat(conversation.id);
-    }catch(error){toast("Не удалось создать чат: "+error.message)}
-  });
+  $("newChatButton").addEventListener("click",openFriendsModal);
+  $("friendsButton").addEventListener("click",openFriendsModal);
+  /* FRIENDS_MODAL_HANDLER */
   $("backButton").addEventListener("click",()=>$("app").classList.remove("chat-open"));
   const mainMenu=$("mainMenu"),giftModal=$("giftModal");
   function closeMainMenu(){mainMenu.classList.add("hidden");mainMenu.classList.remove("more-open");$("menuPrimary").classList.remove("hidden");$("menuMore").classList.add("hidden");$("menuButton").setAttribute("aria-expanded","false")}
