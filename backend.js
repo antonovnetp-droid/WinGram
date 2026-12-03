@@ -21,6 +21,27 @@
     onAuthStateChange(callback) {
       return requireClient().auth.onAuthStateChange(callback);
     },
+    async createAnonymousAccount(displayName, username, requestedNumber) {
+      const suffix = String(requestedNumber || "").trim().replace(/[\\s().-]/g, "").replace(/^\\+888/, "");
+      if (!/^\\d{6,10}$/.test(suffix)) throw new Error("Номер WinGram должен содержать от 6 до 10 цифр после +888.");
+      const cleanUsername = String(username || "").trim();
+      if (!/^[A-Za-z0-9_]{3,24}$/.test(cleanUsername)) throw new Error("Username: 3–24 символа, только латинские буквы, цифры и _.");
+      const virtualNumber = "+888" + suffix;
+      const { data, error } = await requireClient().auth.signInAnonymously({
+        options: { data: {
+          display_name: String(displayName || "WinGram user").trim().slice(0, 60),
+          username: cleanUsername,
+          virtual_number: virtualNumber
+        }}
+      });
+      if (error) {
+        const message = String(error.message || "");
+        if (/duplicate|unique|profiles_virtual_number/i.test(message)) throw new Error("Этот номер уже занят. Выбери другой номер +888.");
+        if (/anonymous|disabled|not enabled/i.test(message)) throw new Error("Анонимная регистрация пока выключена в настройках Supabase Auth.");
+        throw error;
+      }
+      return { ...data, virtualNumber };
+    },
     async sendPhoneOtp(phone, shouldCreateUser, displayName, username) {
       const normalized = String(phone || "").replace(/[\s().-]/g, "");
       if (!/^\+[1-9]\d{7,14}$/.test(normalized)) throw new Error("Введи номер в международном формате, например +31612345678.");
@@ -74,7 +95,7 @@
     },
     async getProfile(userId) {
       const { data, error } = await requireClient().from("profiles")
-        .select("id, username, display_name, avatar_url").eq("id", userId).maybeSingle();
+        .select("id, username, display_name, avatar_url, virtual_number").eq("id", userId).maybeSingle();
       if (error) throw error;
       return data;
     },
