@@ -8,15 +8,20 @@ The base schema is in [supabase/schema.sql](./supabase/schema.sql). The connecte
 
 ## Authentication
 
-WinGram currently supports email/password registration and login. New accounts choose a unique username (3–24 Latin letters, digits or underscores); this is used to find people for direct chats. Passwords must be at least 10 characters. With email confirmation enabled, a new user must confirm their email before signing in. In Supabase Authentication URL Configuration, set the Site URL to:
+WinGram now offers phone-number authentication by SMS OTP. Users enter a number in international E.164 format, receive a real SMS code, and verify it before a session is created. New phone accounts choose a display name and unique username. Email/password remains available as a fallback for existing email accounts. Phone numbers are verified by Supabase Auth; the app never accepts a number as owned merely because it was typed. In Supabase Authentication URL Configuration, set the Site URL to:
 
 `https://antonovnetp-droid.github.io/WinGram/`
 
 Add that exact URL to the allowed redirect URLs. Keep email confirmation enabled.
 
+## Enable SMS phone authentication
+
+In Supabase Dashboard open Authentication → Sign In / Providers → Phone and enable Phone provider. Configure a supported SMS provider and its credentials in Supabase Auth settings. These provider credentials are secrets: enter them only in the Supabase Dashboard, never in GitHub or browser code. Check the provider's sender/region requirements and SMS costs before enabling it. The app can call Supabase phone OTP APIs, but SMS delivery will not work until this provider setup is complete.
+
 ## Current frontend functionality
 
-- Sign-up and sign-in screens.
+- Phone-number sign-up/sign-in with SMS OTP verification (requires configured SMS provider).
+- Email/password fallback for existing accounts.
 - Profile display after login.
 - Load conversations, members and message history for the signed-in user.
 - Create a direct chat by entering another user's exact username.
@@ -26,6 +31,6 @@ To create a username, users can later be given a profile editor; until then the 
 
 ## Important limitations
 
-This is an early connected prototype, not a production-ready service. No group-management UI, voice/video calls, file uploads, push notifications, gifts/payments, moderation tools, account recovery UX, or admin console are implemented. The app does not verify phone-number ownership and does not reserve phone numbers. Do not treat unverified phone numbers as account identities.
+This is an early connected prototype, not a production-ready service. No group-management UI, voice/video calls, file uploads, push notifications, gifts/payments, moderation tools, account recovery UX, or admin console are implemented. Phone ownership is verified by Supabase SMS OTP before login. Do not share verification codes with anyone. The UI does not impersonate Telegram and uses original WinGram branding.
 
 Never add a service-role or secret key to frontend code. Do not share passwords or verification codes. Review security and abuse controls before inviting other people.
