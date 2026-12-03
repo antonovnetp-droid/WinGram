@@ -141,7 +141,7 @@
       if(!(await this.isCreator()))throw new Error("Недостаточно прав Creator.");
       const db=requireClient(),value=String(term||"").trim().replace(/^@/,"");
       let query=db.from("profiles").select("id, username, display_name, virtual_number, verified").order("created_at",{ascending:false}).limit(30);
-      if(value){if(/^\\+888[0-9]{3,10}$/.test(value))query=query.ilike("virtual_number",value+"%");else query=query.ilike("username",value.replace(/[%_\\\\]/g,ch=>"\\"+ch)+"%")}
+      if(value){if(/^\+888[0-9]{3,10}$/.test(value))query=query.ilike("virtual_number",value+"%");else query=query.ilike("username",value.replace(/[%_\\\\]/g,ch=>"\\"+ch)+"%")}
       const {data,error}=await query;if(error)throw error;return data||[];
     },
     async setUserVerified(userId,verified){
