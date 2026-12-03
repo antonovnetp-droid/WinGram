@@ -157,9 +157,10 @@
         <button class="profile-tab" type="button" data-profile-tab="premium"><span>✦</span><small>Premium</small></button>
       </div>
       <section class="profile-panel" id="profileGifts">
-        <div class="profile-section-title profile-gifts-heading"><span>Полученные подарки</span><span id="myGiftCount">0</span></div>
+        <div class="profile-section-title profile-gifts-heading"><span>Мои подарки</span><span id="myGiftCount">0</span></div>
+        <div class="gift-profile-summary"><span>🎁 Коллекция WinGram</span><small>Закрепляй до 6 подарков в профиле</small></div>
         <div class="my-gift-collection" id="myGiftCollection"><p class="profile-footnote">Пока подарков нет. Попроси друга отправить тебе подарок.</p></div>
-        <p class="profile-footnote">Подарки WinGram пока бесплатные. Покупки и платные функции не подключены.</p>
+        <p class="profile-footnote">Коллекционные улучшения, редкость и закрепление — демонстрационные функции без платежей.</p>
       </section>
       <section class="profile-panel hidden" id="profileStars">
         <div class="profile-balance-card stars-balance-card"><span class="profile-balance-symbol">⭐</span><div><small>Мой баланс</small><strong>0 Stars</strong><span>Демонстрационный баланс</span></div></div>
@@ -226,12 +227,18 @@
   <section class="wallet-modal hidden" id="walletModal" role="dialog" aria-modal="true" aria-labelledby="walletTitle">
     <div class="wallet-card">
       <header class="wallet-header">
-        <div><p class="wallet-eyebrow">WINGRAM · DEMO</p><h2 id="walletTitle">Wallet</h2></div>
+        <div class="wallet-brand"><span class="wallet-brand-mark">W</span><div><p class="wallet-eyebrow">WINGRAM · WALLET</p><h2 id="walletTitle">Wallet</h2></div></div>
         <button class="gift-close" id="walletClose" type="button" aria-label="Закрыть">×</button>
       </header>
-      <div class="wallet-warning"><strong>Демонстрационный интерфейс</strong><span>Это не настоящий криптокошелёк. Здесь нет блокчейн-подключения, приватных ключей, реальных токенов или денежных операций.</span></div>
+      <div class="wallet-account-strip"><span class="wallet-account-avatar" id="walletAccountAvatar">W</span><div><strong id="walletAccountName">WinGram account</strong><small id="walletAccountAddress">Локальный демо-профиль</small></div><span class="wallet-network-pill">DEMO</span></div>
+      <div class="wallet-warning"><strong>Только демонстрация</strong><span>Интерфейс имитирует криптокошелёк, но не подключается к блокчейну. Здесь нет настоящих TON, переводов, пополнений или ключей.</span></div>
       <div class="wallet-balance-panel">
-        <span>Демо-баланс</span><strong>0.00 <small>WGR</small></strong><small>Тестовые единицы · не имеют стоимости</small>
+        <span>Общий баланс</span><strong>0.00 <small>USD</small></strong><small>Демо-стоимость · не является деньгами</small>
+        <div class="wallet-quick-actions">
+          <button type="button" data-wallet-info="Пополнение недоступно: это демонстрационный кошелёк.">＋<span>Пополнить</span></button>
+          <button type="button" data-wallet-info="Отправка недоступна: реальные активы не подключены.">↗<span>Отправить</span></button>
+          <button type="button" data-wallet-info="Обмен недоступен: балансы демонстрационные.">⇄<span>Обменять</span></button>
+        </div>
       </div>
       <nav class="wallet-tabs" aria-label="Разделы кошелька">
         <button type="button" class="wallet-tab active" data-wallet-tab="overview">Обзор</button>
