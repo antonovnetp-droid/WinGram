@@ -4,6 +4,10 @@ WinGram is an independent, responsive web messenger prototype.
 
 ## Current implementation
 
+- Authenticated chat media: private Supabase Storage uploads for images, documents, audio and video (up to 25 MB), with member-only signed links and uploader-scoped deletion.
+- Message interactions: per-user emoji reactions, edit and delete controls for your own messages, and edited timestamps. Requires the matching Supabase migration.
+
+
 - Full responsive Telegram-inspired interface refresh for desktop and mobile, with original WinGram branding, chat list, navigation, conversation header, message bubbles, composer, menus and modal styling.
 - StormGram-inspired dark UI skin based on the `night.attheme` palette from the user-supplied APK, applied across the chat list, conversation, composer, account menu, authentication, friends, gifts, profile, wallet, NFT-style collectibles and Creator Console. This is an independent CSS recreation; no APK executable code or binary assets are bundled.
 - Anonymous WinGram account registration with a server-generated unique +888 account number (no phone or SMS; requires Anonymous Sign-Ins enabled in Supabase).
