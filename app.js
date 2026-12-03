@@ -176,7 +176,7 @@
     if(remote){
       try{
         const rows=await backend.listMessages(id);if(activeId!==id)return;
-        chat.messages=rows.map(mapMessage);renderMessages();
+        chat.messages=await backend.enrichMessagesWithMedia(rows.map(mapMessage));renderMessages();
         if(channel)await backend.unsubscribe(channel);
         channel=backend.subscribeToMessages(id,message=>{
           if(!chats.find(c=>c.id===id)?.messages.some(m=>m.id===message.id)){
@@ -192,12 +192,53 @@
     const chat=chats.find(c=>c.id===activeId),root=$("messages");root.innerHTML="";
     const day=document.createElement("div");day.className="day-label";day.textContent="Сообщения";root.append(day);
     (chat?.messages||[]).forEach(message=>{
-      const bubble=document.createElement("div");bubble.className="message "+(message.from==="out"?"outgoing":"incoming");
-      const text=document.createElement("span");text.textContent=message.body||message.text;
-      const time=document.createElement("small");time.className="message-time";time.textContent=(message.created_at?timeOf(message.created_at):message.time||"")+(message.from==="out"?"  ✓":"");
-      bubble.append(text,time);root.append(bubble);
+      const bubble=document.createElement("article");bubble.className="message "+(message.from==="out"?"outgoing":"incoming");
+      if(message.attachment){
+        const media=message.attachment;
+        if(media.content_type?.startsWith("image/")){
+          const image=document.createElement("img");image.className="message-attachment-image";image.src=media.signed_url;image.alt=media.file_name||"Изображение";image.loading="lazy";bubble.append(image);
+        }
+        const fileLink=document.createElement("a");fileLink.className="message-file-link";fileLink.href=media.signed_url;fileLink.target="_blank";fileLink.rel="noopener noreferrer";fileLink.textContent="📎 "+(media.file_name||"Файл")+" · "+formatFileSize(media.file_size);bubble.append(fileLink);
+      }
+      const text=document.createElement("span");text.className="message-body";text.textContent=message.body||message.text||"";bubble.append(text);
+      const meta=document.createElement("div");meta.className="message-meta";
+      const time=document.createElement("small");time.className="message-time";time.textContent=(message.created_at?timeOf(message.created_at):message.time||"")+(message.from==="out"?"  ✓":"")+(message.edited_at?" · изменено":"");meta.append(time);
+      if(message.from==="out"&&message.id&&remote){
+        const edit=document.createElement("button");edit.type="button";edit.className="message-action";edit.textContent="Изменить";edit.addEventListener("click",()=>void editChatMessage(message));meta.append(edit);
+        const remove=document.createElement("button");remove.type="button";remove.className="message-action";remove.textContent="Удалить";remove.addEventListener("click",()=>void deleteChatMessage(message));meta.append(remove);
+      }
+      bubble.append(meta);
+      if(message.id&&remote){
+        const reactions=document.createElement("div");reactions.className="message-reactions";
+        const counts=new Map();(message.reactions||[]).forEach(item=>counts.set(item.emoji,(counts.get(item.emoji)||0)+1));
+        ["👍","❤️","😂","🔥","👏","😮","😢"].forEach(emoji=>{
+          const button=document.createElement("button");button.type="button";button.className="reaction-button"+((message.reactions||[]).some(item=>item.user_id===user?.id&&item.emoji===emoji)?" selected":"");
+          button.textContent=emoji+(counts.has(emoji)?" "+counts.get(emoji):"");button.title="Поставить или убрать реакцию";
+          button.addEventListener("click",async()=>{button.disabled=true;try{await backend.toggleMessageReaction(message.id,activeId,emoji);await reloadActiveMessages()}catch(error){button.disabled=false;toast("Не удалось поставить реакцию: "+error.message)}});
+          reactions.append(button);
+        });
+        bubble.append(reactions);
+      }
+      root.append(bubble);
     });
     root.scrollTop=root.scrollHeight;
+  }
+  function formatFileSize(size){const n=Number(size)||0;return n<1024?n+" Б":n<1048576?(n/1024).toFixed(1)+" КБ":(n/1048576).toFixed(1)+" МБ"}
+  async function reloadActiveMessages(){
+    if(!remote||!activeId)return;
+    const chat=chats.find(c=>c.id===activeId);if(!chat)return;
+    const rows=await backend.listMessages(activeId);chat.messages=await backend.enrichMessagesWithMedia(rows.map(mapMessage));renderMessages();renderList();
+  }
+  async function editChatMessage(message){
+    const value=window.prompt("Измени сообщение:",message.body||message.text||"");
+    if(value===null)return;
+    try{const saved=await backend.editMessage(message.id,value);const chat=chats.find(c=>c.id===activeId);if(chat){chat.messages=chat.messages.map(item=>item.id===saved.id?mapMessage({...item,...saved}):item);await reloadActiveMessages()}toast("Сообщение изменено")}
+    catch(error){toast("Не удалось изменить сообщение: "+error.message)}
+  }
+  async function deleteChatMessage(message){
+    if(!window.confirm("Удалить это сообщение?"))return;
+    try{await backend.deleteMessage(message.id);const chat=chats.find(c=>c.id===activeId);if(chat)chat.messages=chat.messages.filter(item=>item.id!==message.id);renderMessages();renderList()}
+    catch(error){toast("Не удалось удалить сообщение: "+error.message)}
   }
 
   const friendsModal = $("friendsModal");
@@ -791,7 +832,17 @@
   $("premiumInfoButton").addEventListener("click",()=>toast("Premium пока в разработке. Покупки не принимаются."));
   $("callButton").addEventListener("click",()=>toast("Звонки пока не реализованы"));
   $("chatMenuButton").addEventListener("click",()=>{const chat=chats.find(c=>c.id===activeId);if(chat)toast(chat.group?"Групповой чат":"Личный чат")});
-  $("attachButton").addEventListener("click",()=>toast("Отправка файлов пока не реализована"));
+  $("attachButton").addEventListener("click",()=>{if(!remote||!user){toast("Вложения доступны после входа в аккаунт");return}$("attachmentInput").click()});
+  $("attachmentInput").addEventListener("change",async()=>{
+    const file=$("attachmentInput").files?.[0];if(!file||!activeId)return;
+    const button=$("attachButton");button.disabled=true;
+    try{
+      const saved=await backend.uploadMessageAttachment(activeId,file);
+      const chat=chats.find(item=>item.id===activeId);if(chat)chat.messages.push(mapMessage(saved));
+      $("attachmentInput").value="";await reloadActiveMessages();toast("Файл отправлен");
+    }catch(error){toast("Не удалось отправить файл: "+error.message)}
+    finally{button.disabled=false;$("attachmentInput").value=""}
+  });
   renderList();
   if(remote){
     $("connectionLabel").textContent="Supabase";

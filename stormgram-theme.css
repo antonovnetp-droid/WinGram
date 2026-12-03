@@ -452,3 +452,18 @@ button { -webkit-tap-highlight-color:transparent; }
 .gift-friend-action { width:34px; min-width:34px; padding:4px; text-align:center; }
 .nft-market-card { min-height:180px; }
 .nft-market-card .nft-item-art { min-height:82px; }
+
+
+/* Media messages and reactions */
+.message{max-width:min(76%,620px);position:relative;overflow-wrap:anywhere}
+.message-body{white-space:pre-wrap;display:block}
+.message-attachment-image{display:block;max-width:min(100%,360px);max-height:360px;object-fit:contain;border-radius:10px;margin-bottom:8px}
+.message-file-link{display:block;color:inherit;text-decoration:underline;overflow-wrap:anywhere;margin:5px 0}
+.message-meta{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin-top:5px}
+.message-action{border:0;background:transparent;color:inherit;opacity:.72;font-size:11px;padding:2px 4px;cursor:pointer}
+.message-action:hover{opacity:1;text-decoration:underline}
+.message-reactions{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.reaction-button{border:1px solid #ffffff22;background:#ffffff0b;color:inherit;border-radius:12px;padding:3px 7px;font-size:12px;cursor:pointer}
+.reaction-button.selected{border-color:var(--accent);background:#64b5ef22}
+.reaction-button:disabled{opacity:.5;cursor:wait}
+.attach-btn:disabled{opacity:.5;cursor:wait}

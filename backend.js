@@ -265,6 +265,79 @@
       return data;
     },
 
+    async uploadMessageAttachment(conversationId, file) {
+      const db=requireClient();
+      const {data:auth,error:authError}=await db.auth.getUser();
+      if(authError)throw authError;
+      if(!auth.user)throw new Error("Сначала войди в аккаунт.");
+      if(!(file instanceof File))throw new Error("Файл не выбран.");
+      if(file.size<1||file.size>25*1024*1024)throw new Error("Размер файла должен быть до 25 МБ.");
+      const allowed=/^(image\/(jpeg|png|webp|gif|avif)|application\/pdf|text\/plain|application\/zip|application\/vnd\.openxmlformats-officedocument\.(wordprocessingml\.document|spreadsheetml\.sheet|presentationml\.presentation)|audio\/(mpeg|mp4|ogg)|video\/(mp4|webm))$/i;
+      if(!allowed.test(file.type||""))throw new Error("Этот формат файла не поддерживается.");
+      const safeName=String(file.name||"file").normalize("NFKC").replace(/[^A-Za-z0-9._-]+/g,"_").slice(-120)||"file";
+      const path=conversationId+"/"+auth.user.id+"/"+crypto.randomUUID()+"-"+safeName;
+      const {error:uploadError}=await db.storage.from("wingram-chat-files").upload(path,file,{contentType:file.type,upsert:false});
+      if(uploadError)throw uploadError;
+      let message;
+      try{
+        const {data:created,error:messageError}=await db.from("messages")
+          .insert({conversation_id:conversationId,sender_id:auth.user.id,body:"📎 "+String(file.name||"Файл").slice(0,240)})
+          .select().single();
+        if(messageError)throw messageError;
+        message=created;
+        const {error:metaError}=await db.from("message_attachments").insert({
+          message_id:created.id,conversation_id:conversationId,uploader_id:auth.user.id,
+          storage_path:path,file_name:String(file.name||"file").slice(0,255),content_type:file.type||"application/octet-stream",file_size:file.size
+        });
+        if(metaError)throw metaError;
+      }catch(error){
+        await db.storage.from("wingram-chat-files").remove([path]);
+        throw error;
+      }
+      const {data:signed,error:signedError}=await db.storage.from("wingram-chat-files").createSignedUrl(path,3600);
+      if(signedError)throw signedError;
+      return {...message,attachment:{id:null,storage_path:path,file_name:file.name,content_type:file.type,file_size:file.size,signed_url:signed.signedUrl}};
+    },
+    async enrichMessagesWithMedia(rows){
+      if(!rows?.length)return [];
+      const db=requireClient(),ids=rows.map(row=>row.id);
+      const [{data:attachments,error:attachmentError},{data:reactions,error:reactionError}]=await Promise.all([
+        db.from("message_attachments").select("id,message_id,storage_path,file_name,content_type,file_size").in("message_id",ids),
+        db.from("message_reactions").select("id,message_id,user_id,emoji").in("message_id",ids)
+      ]);
+      if(attachmentError)throw attachmentError;
+      if(reactionError)throw reactionError;
+      const mediaByMessage=new Map();
+      for(const item of attachments||[]){
+        const {data:signed,error}=await db.storage.from("wingram-chat-files").createSignedUrl(item.storage_path,3600);
+        if(error)throw error;
+        mediaByMessage.set(item.message_id,{...item,signed_url:signed.signedUrl});
+      }
+      const reactionsByMessage=new Map();
+      for(const item of reactions||[]){
+        if(!reactionsByMessage.has(item.message_id))reactionsByMessage.set(item.message_id,[]);
+        reactionsByMessage.get(item.message_id).push(item);
+      }
+      return rows.map(row=>({...row,attachment:mediaByMessage.get(row.id)||null,reactions:reactionsByMessage.get(row.id)||[]}));
+    },
+    async toggleMessageReaction(messageId,conversationId,emoji){
+      const db=requireClient(),{data:auth,error:authError}=await db.auth.getUser();
+      if(authError)throw authError;if(!auth.user)throw new Error("Сначала войди в аккаунт.");
+      const {data:existing,error}=await db.from("message_reactions").select("id").eq("message_id",messageId).eq("user_id",auth.user.id).eq("emoji",emoji).maybeSingle();
+      if(error)throw error;
+      if(existing){const {error:removeError}=await db.from("message_reactions").delete().eq("id",existing.id);if(removeError)throw removeError;return false}
+      const {error:addError}=await db.from("message_reactions").insert({message_id:messageId,conversation_id:conversationId,user_id:auth.user.id,emoji});
+      if(addError)throw addError;return true;
+    },
+    async editMessage(messageId,body){
+      const value=String(body||"").trim();if(!value||value.length>4000)throw new Error("Сообщение должно содержать от 1 до 4000 символов.");
+      const {data,error}=await requireClient().from("messages").update({body:value,edited_at:new Date().toISOString()}).eq("id",messageId).select().single();
+      if(error)throw error;return data;
+    },
+    async deleteMessage(messageId){
+      const {error}=await requireClient().from("messages").delete().eq("id",messageId);
+      if(error)throw error;return true;
+    },
     async sendGift(targetUserId, giftCode, note = "") {
       const { data, error } = await requireClient().rpc("wingram_send_gift", {
         target_user_id: targetUserId,
