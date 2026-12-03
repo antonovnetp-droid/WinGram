@@ -1,3 +1,4 @@
+/* Modified 2026-12-03: WinGram interaction layer adapted for the Telegram Android 11.4.2 UI port. See SOURCE_ORIGIN.md. Licensed under GPL-2.0-only. */
 (() => {
   const $ = id => document.getElementById(id);
   const seed = [
@@ -481,7 +482,7 @@
     renderAccountSwitcher();
   });
   document.addEventListener("click",event=>{if(!mainMenu.contains(event.target)&&!$("menuButton").contains(event.target))closeMainMenu()});
-  document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMainMenu();giftModal.classList.add("hidden");$("sendGiftModal").classList.add("hidden");$("walletModal").classList.add("hidden");$("nftModal").classList.add("hidden")}});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeMainMenu();giftModal.classList.add("hidden");$("sendGiftModal").classList.add("hidden");$("walletModal").classList.add("hidden");$("nftModal").classList.add("hidden");$("aboutModal").classList.add("hidden")}});
   $("menuMoreBack").addEventListener("click",()=>{
     $("menuMore").classList.add("hidden");$("menuPrimary").classList.remove("hidden");mainMenu.classList.remove("more-open");
   });
@@ -515,7 +516,7 @@
     else if(action==="nft"){void openNftCollection();}
     else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Creator Console");return;}try{creatorAccess=await backend.isCreator();if(!creatorAccess){toast("У этого аккаунта нет прав Creator");return;}$("creatorModal").classList.remove("hidden");void refreshCreatorConsole();}catch(error){toast("Не удалось проверить права Creator: "+error.message);}}
     else if(action==="settings")openStormSettings("appearance");
-    else if(action==="about")toast("WinGram — независимый мессенджер");
+    else if(action==="about")$("aboutModal").classList.remove("hidden");
   }));
   let giftCategoryFilter="all";
   function renderGiftCatalog(){
@@ -827,6 +828,8 @@
     renderNftMarket();renderOwnedNfts();toast("Предмет добавлен в коллекцию!");
   });
   document.querySelectorAll("[data-wallet-tab]").forEach(button=>button.addEventListener("click",()=>openWallet(button.dataset.walletTab)));
+  $("aboutClose").addEventListener("click",()=>$("aboutModal").classList.add("hidden"));
+  $("aboutModal").addEventListener("click",event=>{if(event.target===$("aboutModal"))$("aboutModal").classList.add("hidden")});
   $("walletClose").addEventListener("click",()=>$("walletModal").classList.add("hidden"));
   $("walletModal").addEventListener("click",event=>{if(event.target===$("walletModal"))$("walletModal").classList.add("hidden")});
   $("walletOpenNft").addEventListener("click",()=>{ $("walletModal").classList.add("hidden");void openNftCollection();});
