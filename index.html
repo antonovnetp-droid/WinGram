@@ -14,7 +14,7 @@
     <aside class="sidebar" id="sidebar">
       <header class="side-header">
         <button class="icon-btn menu-btn" id="menuButton" aria-label="Меню">☰</button>
-        <a class="brand" href="#" aria-label="WinGram — главная"><span class="brand-mark">W</span><span>WinGram</span><span class="verified-badge" title="Официальный аккаунт WinGram" aria-label="Официальный аккаунт">✓</span></a>
+        <a class="brand" href="#" aria-label="WinGram — главная"><span class="brand-mark">W</span><span>WinGram</span></a>
         <button class="icon-btn" id="newChatButton" aria-label="Найти друзей" title="Найти друзей">＋</button>
       </header>
       <section class="main-menu hidden" id="mainMenu" aria-label="Главное меню">
@@ -24,6 +24,7 @@
             <span class="menu-account-copy"><strong id="menuProfileName">WinGram</strong><small id="menuProfileNumber">Мессенджер</small><span id="menuProfileUsername"></span></span>
             <span class="menu-account-arrow" aria-hidden="true">›</span>
           </button>
+          <div class="account-switcher-list" id="accountSwitcherList" aria-label="Аккаунты на этом устройстве"></div>
           <div class="menu-divider"></div>
           <button class="menu-item" type="button" data-menu-action="add-account"><span class="menu-icon">＋</span> Добавить аккаунт</button>
           <button class="menu-item" type="button" data-menu-action="newchat"><span class="menu-icon">✎</span> Новый чат</button>
@@ -173,8 +174,20 @@
   <section class="creator-modal hidden" id="creatorModal" role="dialog" aria-modal="true" aria-labelledby="creatorTitle">
     <div class="creator-card">
       <header class="creator-header"><div><h2 id="creatorTitle">✦ Creator Console</h2><p>Панель создателя WinGram</p></div><button class="gift-close" id="creatorClose" type="button" aria-label="Закрыть">×</button></header>
-      <div class="creator-access"><span class="creator-access-dot"></span><div><strong>Доступ подтверждён</strong><small>Аккаунт @creator · роль Creator</small></div></div>
-      <p class="creator-note">Права аккаунта проверяются сервером. Управляющие инструменты будут добавляться сюда отдельно.</p>
+      <div class="creator-access"><span class="creator-access-dot"></span><div><strong>Доступ подтверждён</strong><small>Инструменты управления WinGram</small></div></div>
+      <div class="creator-stats" aria-live="polite">
+        <div><strong id="creatorStatUsers">—</strong><small>Аккаунтов</small></div>
+        <div><strong id="creatorStatVerified">—</strong><small>С галочкой</small></div>
+        <div><strong id="creatorStatAnonymous">—</strong><small>Анонимных</small></div>
+      </div>
+      <section class="creator-tools">
+        <h3>Подтверждение аккаунтов</h3>
+        <p>Найди пользователя и выдай или сними синюю галочку рядом с его @ником.</p>
+        <label for="creatorUserSearch">Поиск по @username или номеру +888</label>
+        <input id="creatorUserSearch" type="search" maxlength="40" placeholder="@username или +88812345678" autocomplete="off">
+        <div id="creatorUserResults" class="creator-user-results"><p class="creator-note">Загружаем аккаунты…</p></div>
+      </section>
+      <p class="creator-note">Изменения статуса подтверждения проверяются сервером. Платные операции не подключены.</p>
     </div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
