@@ -411,6 +411,13 @@
   const mainMenu=$("mainMenu"),giftModal=$("giftModal");
   function closeMainMenu(){mainMenu.classList.add("hidden");mainMenu.classList.remove("more-open");$("menuPrimary").classList.remove("hidden");$("menuMore").classList.add("hidden");$("menuButton").setAttribute("aria-expanded","false")}
   $("menuButton").setAttribute("aria-expanded","false");
+  $("accountSwitcherToggle").addEventListener("click",()=>{
+    const expanded=$("accountSwitcherToggle").getAttribute("aria-expanded")==="true";
+    $("accountSwitcherToggle").setAttribute("aria-expanded",String(!expanded));
+    $("accountSwitcherList").classList.toggle("expanded",!expanded);
+    $("menuAddAccountButton").classList.toggle("visible",!expanded);
+  });
+
   $("menuButton").addEventListener("click",()=>{
     const opening=mainMenu.classList.contains("hidden");
     mainMenu.classList.toggle("hidden",!opening);
@@ -447,6 +454,8 @@
       try{await clearAccountChannels();const data=await backend.addAdditionalAnonymousAccount(displayName);await applySession(data.session);closeMainMenu();toast("Дополнительный аккаунт создан")}
       catch(error){toast("Не удалось создать аккаунт: "+error.message)}
     }
+    else if(action==="newgroup")toast("Создание групп пока не подключено");
+    else if(action==="invite")toast("Приглашения друзей пока в разработке");
     else if(action==="calls")toast("Звонки появятся после подключения аудио- и видеосвязи");
     else if(action==="saved")toast("Избранное пока не синхронизируется между устройствами");
     else if(action==="archive")toast("Архив чатов пока не реализован");
