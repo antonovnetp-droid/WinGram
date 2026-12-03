@@ -105,11 +105,16 @@
       return data;
     },
     async findUsers(query) {
-      const term = String(query || "").trim().replace(/^@/, "").replace(/[%,_().]/g, "");
+      const term = String(query || "").trim().replace(/^@/, "");
+      if (!/^[A-Za-z0-9_]{3,24}$/.test(term) || term.length < 3) return [];
+      const pattern = term.replace(/[_%\\]/g, "\\\\const term = String(query || "").trim().replace(/^@/, "").replace(/[%,_().]/g, "");
       if (term.length < 3) return [];
       const { data, error } = await requireClient().from("profiles")
         .select("id, username, display_name, avatar_url")
-        .ilike("username", term + "%").limit(15);
+        .ilike("username", term + "%").limit(15);") + "%";
+      const { data, error } = await requireClient().from("profiles")
+        .select("id, username, display_name, avatar_url")
+        .ilike("username", pattern).limit(15);
       if (error) throw error;
       return data || [];
     },
