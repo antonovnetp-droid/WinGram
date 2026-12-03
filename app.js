@@ -576,7 +576,7 @@
   });
   $("sendGiftClose").addEventListener("click",()=>$("sendGiftModal").classList.add("hidden"));
   $("sendGiftModal").addEventListener("click",event=>{if(event.target===$("sendGiftModal"))$("sendGiftModal").classList.add("hidden")});
-  function formatDemoTon(value){return (Number(value||0)).toFixed(3).replace(/\\.?0+$/,"")||"0"}
+  function formatDemoTon(value){return String(Number(Number(value||0).toFixed(3)))}
   function renderDemoHistory(root,history){
     root.replaceChildren();
     if(!history?.length){const empty=document.createElement("p");empty.className="profile-footnote";empty.textContent="История пока пустая.";root.append(empty);return}
