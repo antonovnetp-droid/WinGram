@@ -10,8 +10,9 @@ WinGram is an independent, responsive web messenger prototype.
 - Email/password fallback for existing accounts.
 - Profiles, conversation membership and message history stored in Supabase.
 - Realtime message inserts through Supabase Realtime.
-- Friend-only gift sending, a personal received-gift collection, and a free original gift catalog (no payments).
-- Demo Wallet screen with overview, demo assets and empty activity tab; it does not connect to a blockchain or hold funds.
+- Friend-only gift sending, a Telegram-inspired gift picker, rarity categories, and a received-gift collection.
+- Received gifts can be locally upgraded with randomized collectible-style attributes, pinned (up to six), or hidden from the profile display; these presentation settings are browser-local.
+- Wallet-style dashboard with demo account identity, asset overview and activity tab. Add/send/swap controls explain that real transactions are unavailable; it never connects to a blockchain or holds funds.
 - Demo collectible shop with local demo-Star balance and purchase buttons; items are browser-local collectibles, not on-chain NFTs and have no monetary value.
 - Multiple anonymous account sessions on one browser profile, with a local account switcher.
 - Creator Console with server-checked account statistics and verified-badge management.
