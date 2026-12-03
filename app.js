@@ -72,7 +72,7 @@
     $("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");
     $("phoneLabel").classList.toggle("hidden",method!=="phone");
     $("countryPicker").classList.toggle("hidden",method!=="phone");
-    $("phoneInput").classList.remove("hidden");
+    $("phoneInput").classList.toggle("hidden",method==="anonymous");
     $("phoneInput").required=method==="phone";
     $("phoneMethodButton").classList.toggle("active",method==="phone");
     $("anonymousMethodButton").classList.toggle("active",method==="anonymous");
