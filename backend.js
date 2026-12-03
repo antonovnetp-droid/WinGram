@@ -449,9 +449,17 @@
     subscribeToMessages(conversationId, onMessage) {
       return requireClient().channel("wingram-messages-" + conversationId)
         .on("postgres_changes", {
-          event: "INSERT", schema: "public", table: "messages",
+          event: "*", schema: "public", table: "messages",
           filter: "conversation_id=eq." + conversationId
-        }, payload => onMessage(payload.new))
+        }, payload => onMessage(payload.new || payload.old, payload.eventType))
+        .subscribe();
+    },
+    subscribeToReactions(conversationId, onChange) {
+      return requireClient().channel("wingram-reactions-" + conversationId)
+        .on("postgres_changes", {
+          event: "*", schema: "public", table: "message_reactions",
+          filter: "conversation_id=eq." + conversationId
+        }, payload => onChange(payload))
         .subscribe();
     },
     async unsubscribe(channel) {

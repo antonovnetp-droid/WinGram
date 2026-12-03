@@ -18,7 +18,7 @@
   ];
   const backend = window.WinGramBackend;
   const remote = Boolean(backend?.isConfigured());
-  let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, friendChannel = null, friendsData = { friends: [], incoming: [], outgoing: [] }, friendSearchSequence = 0, authMode = "login", creatorAccess = false, giftRecipient = null, selectedGiftCode = "";
+  let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, reactionChannel = null, friendChannel = null, friendsData = { friends: [], incoming: [], outgoing: [] }, friendSearchSequence = 0, authMode = "login", creatorAccess = false, giftRecipient = null, selectedGiftCode = "";
   function loadDemo(){try{return JSON.parse(localStorage.getItem("wingram-demo-chats")) || seed}catch{return seed}}
   function persistDemo(){try{localStorage.setItem("wingram-demo-chats",JSON.stringify(chats))}catch{}}
   function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)}
@@ -30,6 +30,7 @@
   }
   async function clearAccountChannels(){
     if(channel){await backend.unsubscribe(channel);channel=null}
+    if(reactionChannel){await backend.unsubscribe(reactionChannel);reactionChannel=null}
     if(friendChannel){await backend.unsubscribe(friendChannel);friendChannel=null}
   }
   function renderAccountSwitcher(){
@@ -178,12 +179,19 @@
         const rows=await backend.listMessages(id);if(activeId!==id)return;
         chat.messages=await backend.enrichMessagesWithMedia(rows.map(mapMessage));renderMessages();
         if(channel)await backend.unsubscribe(channel);
-        channel=backend.subscribeToMessages(id,message=>{
-          if(!chats.find(c=>c.id===id)?.messages.some(m=>m.id===message.id)){
-            const target=chats.find(c=>c.id===id);if(target)target.messages.push(mapMessage(message));
-            if(activeId===id)renderMessages();renderList();
+        if(reactionChannel)await backend.unsubscribe(reactionChannel);
+        channel=backend.subscribeToMessages(id,(message,eventType)=>{
+          const target=chats.find(c=>c.id===id);if(!target)return;
+          if(eventType==="DELETE")target.messages=target.messages.filter(item=>item.id!==message.id);
+          else if(eventType==="UPDATE")target.messages=target.messages.map(item=>item.id===message.id?mapMessage(message):item);
+          else if(!target.messages.some(item=>item.id===message.id))target.messages.push(mapMessage(message));
+          if(activeId===id){
+            if(eventType==="DELETE")renderMessages();
+            else void reloadActiveMessages().catch(error=>toast("Не удалось обновить сообщения: "+error.message));
           }
+          renderList();
         });
+        reactionChannel=backend.subscribeToReactions(id,()=>{if(activeId===id)void reloadActiveMessages().catch(error=>toast("Не удалось обновить реакции: "+error.message))});
       }catch(error){toast("Не удалось загрузить чат: "+error.message)}
     }else{renderMessages()}
     renderList();
@@ -379,6 +387,7 @@
     if(!user){
       profile=null;creatorAccess=false;chats=[];activeId=null;friendsData={friends:[],incoming:[],outgoing:[]};
       if(channel){void backend.unsubscribe(channel);channel=null}
+      if(reactionChannel){void backend.unsubscribe(reactionChannel);reactionChannel=null}
       if(friendChannel){void backend.unsubscribe(friendChannel);friendChannel=null}
       renderAccountSwitcher();showAuth();$("connectionLabel").textContent="Не выполнен вход";$("accountButton").textContent="Войти";renderList();return
     }
