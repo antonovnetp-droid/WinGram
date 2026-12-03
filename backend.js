@@ -106,11 +106,17 @@
     },
     async findUsers(query) {
       const term = String(query || "").trim().replace(/^@/, "");
-      if (!/^[A-Za-z0-9_]{3,24}$/.test(term) || term.length < 3) return [];
-      const pattern = term.replace(/[_%\\]/g, character => "\\" + character) + "%";
-      const { data, error } = await requireClient().from("profiles")
-        .select("id, username, display_name, avatar_url")
-        .ilike("username", pattern).limit(15);
+      const db = requireClient();
+      let request = db.from("profiles")
+        .select("id, username, display_name, avatar_url, virtual_number");
+      if (/^\+888\d{3,10}$/.test(term)) {
+        request = request.ilike("virtual_number", term + "%");
+      } else {
+        if (!/^[A-Za-z0-9_]{3,24}$/.test(term) || term.length < 3) return [];
+        const pattern = term.replace(/[_%\\]/g, character => "\\" + character) + "%";
+        request = request.ilike("username", pattern);
+      }
+      const { data, error } = await request.limit(15);
       if (error) throw error;
       return data || [];
     },
@@ -208,7 +214,7 @@
       let profiles = [];
       if (relatedIds.length) {
         const result = await db.from("profiles")
-          .select("id, username, display_name, avatar_url")
+          .select("id, username, display_name, avatar_url, virtual_number")
           .in("id", relatedIds);
         if (result.error) throw result.error;
         profiles = result.data || [];
