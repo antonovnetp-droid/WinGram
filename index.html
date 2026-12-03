@@ -14,9 +14,23 @@
     <aside class="sidebar" id="sidebar">
       <header class="side-header">
         <button class="icon-btn menu-btn" id="menuButton" aria-label="Меню">☰</button>
-        <a class="brand" href="#" aria-label="WinGram — главная"><span class="brand-mark">W</span><span>WinGram</span></a>
+        <a class="brand" href="#" aria-label="WinGram — главная"><span class="brand-mark">W</span><span>WinGram</span><span class="verified-badge" title="Официальный аккаунт WinGram" aria-label="Официальный аккаунт">✓</span></a>
         <button class="icon-btn" id="newChatButton" aria-label="Новый чат" title="Новый чат">＋</button>
       </header>
+      <section class="main-menu hidden" id="mainMenu" aria-label="Главное меню">
+        <div class="menu-profile">
+          <div class="menu-avatar">W</div>
+          <div><strong id="menuProfileName">WinGram</strong><small id="menuProfileNumber">Мессенджер</small></div>
+        </div>
+        <button class="menu-item" type="button" data-menu-action="profile"><span>♙</span> Мой профиль</button>
+        <button class="menu-item" type="button" data-menu-action="contacts"><span>♧</span> Контакты</button>
+        <button class="menu-item" type="button" data-menu-action="calls"><span>☎</span> Звонки</button>
+        <button class="menu-item" type="button" data-menu-action="saved"><span>☆</span> Избранное</button>
+        <button class="menu-item" type="button" data-menu-action="gifts"><span>🎁</span> Подарки <small>NEW</small></button>
+        <div class="menu-divider"></div>
+        <button class="menu-item" type="button" data-menu-action="settings"><span>⚙</span> Настройки</button>
+        <button class="menu-item" type="button" data-menu-action="about"><span>ⓘ</span> О WinGram</button>
+      </section>
       <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Поиск чатов" autocomplete="off" aria-label="Поиск чатов"></div>
       <nav class="filter-tabs" aria-label="Фильтр чатов">
         <button class="filter-tab active" data-filter="all">Все</button>
@@ -81,6 +95,20 @@
       <button class="auth-switch hidden" id="changePhoneButton" type="button">Изменить номер</button>
       <p class="auth-notice" id="authNotice" role="status" aria-live="polite"></p>
       <button class="auth-switch" id="authSwitch" type="button">Создать аккаунт</button>
+    </div>
+  </section>
+  <section class="gift-modal hidden" id="giftModal" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+    <div class="gift-card">
+      <button class="gift-close" id="giftClose" type="button" aria-label="Закрыть">×</button>
+      <div class="gift-heading-icon">🎁</div>
+      <h2 id="giftTitle">Подарки WinGram</h2>
+      <p>Выбери подарок для друга. Отправка подарков пока в разработке.</p>
+      <div class="gift-grid">
+        <button class="gift-option" type="button" data-gift="Звезда">⭐<span>Звезда</span></button>
+        <button class="gift-option" type="button" data-gift="Сердце">💝<span>Сердце</span></button>
+        <button class="gift-option" type="button" data-gift="Торт">🎂<span>Торт</span></button>
+        <button class="gift-option" type="button" data-gift="Ракета">🚀<span>Ракета</span></button>
+      </div>
     </div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
