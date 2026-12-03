@@ -21,6 +21,18 @@
     onAuthStateChange(callback) {
       return requireClient().auth.onAuthStateChange(callback);
     },
+    async createAnonymousAccount(displayName) {
+      const cleanName = String(displayName || "").trim().slice(0, 60);
+      if (!cleanName) throw new Error("Укажи имя для профиля WinGram.");
+      const { data, error } = await requireClient().auth.signInAnonymously({
+        options: { data: { display_name: cleanName } }
+      });
+      if (error) throw error;
+      if (!data.user?.is_anonymous || !data.session) {
+        throw new Error("Supabase не создал анонимную сессию.");
+      }
+      return data;
+    },
     async sendPhoneOtp(phone, shouldCreateUser, displayName, username) {
       const normalized = String(phone || "").replace(/[\s().-]/g, "");
       if (!/^\+[1-9]\d{7,14}$/.test(normalized)) throw new Error("Введи номер в международном формате, например +31612345678.");
