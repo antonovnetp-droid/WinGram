@@ -39,6 +39,19 @@
               <span class="menu-add-account-icon">＋</span> Добавить аккаунт
             </button>
           </div>
+          <section class="menu-discover" aria-label="Цифровые возможности">
+            <div class="menu-discover-heading"><span>ТВОЁ ПРОСТРАНСТВО</span><span class="menu-demo-pill">DEMO</span></div>
+            <button class="menu-collectible-card" type="button" data-menu-action="nft" aria-label="Открыть демо-коллекцию WinGram">
+              <span class="menu-collectible-art" aria-hidden="true">✦</span>
+              <span class="menu-collectible-copy"><strong>Цифровая коллекция</strong><small>Собирай предметы и подарки</small><em>Открыть коллекцию <b>→</b></em></span>
+              <span class="menu-collectible-spark" aria-hidden="true">✧</span>
+            </button>
+            <div class="menu-quick-actions">
+              <button type="button" data-menu-action="gifts"><span aria-hidden="true">🎁</span><strong>Подарки</strong></button>
+              <button type="button" data-menu-action="premium"><span aria-hidden="true">✦</span><strong>Premium</strong></button>
+              <button type="button" data-menu-action="wallet"><span aria-hidden="true">◈</span><strong>Кошелёк</strong><small>DEMO</small></button>
+            </div>
+          </section>
           <div class="menu-section">
             <button class="menu-item" type="button" data-menu-action="newgroup">
               <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.5 2.5-5.3 6-5.3s5.5 1.8 6 5.3M17 8v6m-3-3h6"/></svg></span><span>Новая группа</span>
@@ -68,22 +81,20 @@
         </div>
         <div class="menu-view menu-view-more hidden" id="menuMore">
           <button class="menu-back" type="button" id="menuMoreBack"><span>‹</span> Главное меню</button>
-          <div class="menu-more-heading">Дополнительные разделы</div>
+          <div class="menu-more-heading">Инструменты и информация</div>
           <div class="menu-section">
-            <button class="menu-item" type="button" data-menu-action="gifts"><span class="menu-icon">🎁</span><span>Подарки и Premium</span></button>
-          <button class="menu-item" type="button" data-menu-action="nft"><span class="menu-icon">◇</span><span>NFT-коллекция</span></button>
-          <button class="menu-item" type="button" data-menu-action="wallet"><span class="menu-icon">▣</span><span>Wallet</span><small class="menu-admin-tag">DEMO</small></button>
             <button class="menu-item" type="button" data-menu-action="creator"><span class="menu-icon">✦</span><span>Creator Console</span><small class="menu-admin-tag">ADMIN</small></button>
             <button class="menu-item" type="button" data-menu-action="about"><span class="menu-icon">ⓘ</span><span>О WinGram</span></button>
           </div>
           <div class="menu-footer"><strong>WinGram</strong><span>Дополнительные возможности</span></div>
         </div>
       </section>
-      <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Поиск чатов" autocomplete="off" aria-label="Поиск чатов"></div>
+      <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Поиск чатов и сообщений" autocomplete="off" aria-label="Поиск чатов, пользователей и сообщений"></div>
       <nav class="filter-tabs" aria-label="Фильтр чатов">
-        <button class="filter-tab active" data-filter="all">Все</button>
-        <button class="filter-tab" data-filter="unread">Непрочитанные</button>
-        <button class="filter-tab" data-filter="groups">Группы</button>
+        <button class="filter-tab active" data-filter="all" aria-pressed="true">Все</button>
+        <button class="filter-tab" data-filter="unread" aria-pressed="false">Непрочитанные</button>
+        <button class="filter-tab" data-filter="groups" aria-pressed="false">Группы</button>
+        <button class="filter-tab" data-filter="private" aria-pressed="false">Личные</button>
         <button class="filter-tab" type="button" id="friendsButton">Друзья</button>
       </nav>
       <section class="chat-list" id="chatList" aria-label="Список чатов"></section>

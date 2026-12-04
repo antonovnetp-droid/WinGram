@@ -6,6 +6,11 @@ on:
     paths:
       - "package.json"
       - "capacitor.config.ts"
+      - "index.html"
+      - "app.js"
+      - "styles.css"
+      - "telegram-inspired.css"
+      - "stormgram-theme.css"
       - ".github/workflows/android-apk.yml"
 
 permissions:

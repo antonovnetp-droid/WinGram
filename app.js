@@ -1,4 +1,4 @@
-/* Modified 2026-12-03: WinGram interaction layer adapted for the Telegram Android 11.4.2 UI port. See SOURCE_ORIGIN.md. Licensed under GPL-2.0-or-later. */
+/* Modified 2026-12-04: expanded chat filters and search; WinGram interaction layer adapted for the Telegram Android 11.4.2 UI port. See SOURCE_ORIGIN.md. Licensed under GPL-2.0-or-later. */
 (() => {
   const $ = id => document.getElementById(id);
   const seed = [
@@ -148,7 +148,12 @@
   function hideAuth(){ $("authScreen").classList.add("hidden"); $("app").classList.remove("auth-locked"); }
   function renderList(){
     const query=$("searchInput").value.trim().toLocaleLowerCase("ru");
-    const visible=chats.filter(c=>(filter==="all"||(filter==="unread"&&c.unread>0)||(filter==="groups"&&c.group))&&c.name.toLocaleLowerCase("ru").includes(query));
+    const visible=chats.filter(chat=>{
+      const last=chat.messages?.[chat.messages.length-1];
+      const matchesFilter=filter==="all"||(filter==="unread"&&chat.unread>0)||(filter==="groups"&&chat.group)||(filter==="private"&&!chat.group);
+      const searchable=[chat.name,chat.username,last?.body,last?.text].filter(Boolean).join(" ").toLocaleLowerCase("ru");
+      return matchesFilter&&searchable.includes(query);
+    });
     $("chatList").innerHTML="";
     if(!visible.length){$("chatList").innerHTML='<div class="empty-list">'+(remote?"Пока нет чатов. Открой «Друзья», чтобы найти пользователя и отправить заявку.":"Нет подходящих демо-чатов")+'</div>';return}
     visible.forEach(chat=>{
@@ -520,7 +525,15 @@
     }
   });
   $("searchInput").addEventListener("input",renderList);
-  document.querySelectorAll(".filter-tab:not(#friendsButton)").forEach(button=>button.addEventListener("click",()=>{filter=button.dataset.filter;document.querySelectorAll(".filter-tab:not(#friendsButton)").forEach(b=>b.classList.toggle("active",b===button));renderList()}));
+  document.querySelectorAll(".filter-tab:not(#friendsButton)").forEach(button=>button.addEventListener("click",()=>{
+    filter=button.dataset.filter;
+    document.querySelectorAll(".filter-tab:not(#friendsButton)").forEach(item=>{
+      const active=item===button;
+      item.classList.toggle("active",active);
+      item.setAttribute("aria-pressed",String(active));
+    });
+    renderList();
+  }));
   $("newChatButton").addEventListener("click",openFriendsModal);
   $("friendsButton").addEventListener("click",openFriendsModal);
   /* FRIENDS_MODAL_HANDLER */
@@ -578,6 +591,7 @@
     else if(action==="archive")toast("Архив чатов пока не реализован");
     else if(action==="stories")toast("Истории пока не реализованы");
     else if(action==="gifts"){openProfileTab("gifts");}
+    else if(action==="premium"){openProfileTab("premium");}
     else if(action==="wallet"){openWallet("overview");}
     else if(action==="nft"){void openNftCollection();}
     else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Creator Console");return;}try{creatorAccess=await backend.isCreator();if(!creatorAccess){toast("У этого аккаунта нет прав Creator");return;}$("creatorModal").classList.remove("hidden");void refreshCreatorConsole();}catch(error){toast("Не удалось проверить права Creator: "+error.message);}}
