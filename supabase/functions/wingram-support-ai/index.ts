@@ -153,7 +153,7 @@ Deno.serve(async (req: Request) => {
         .eq("sender_role", "user")
         .gte("created_at", dayAgo);
       if (dailyError) throw dailyError;
-      if ((dailyCount || 0) > 100) {
+      if ((dailyCount || 0) > 30) {
         replyText = "На сегодня достигнут лимит обращений в поддержку. Попробуй снова завтра.";
       } else {
         const openAiKey = Deno.env.get("OPENAI_API_KEY") || "";
@@ -182,7 +182,7 @@ Deno.serve(async (req: Request) => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            model: Deno.env.get("OPENAI_MODEL") || "gpt-4.1-mini",
+            model: Deno.env.get("OPENAI_MODEL") || "gpt-6-luna",
             instructions: [
               "Ты — официальный ИИ-помощник мессенджера WinGram.",
               "Отвечай пользователям по-русски, кратко, вежливо и по делу; если пользователь пишет на другом языке, отвечай на его языке.",
