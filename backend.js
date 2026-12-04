@@ -330,9 +330,7 @@
       }).select().single();
       if(insertError)throw insertError;
       const {data,error}=await db.functions.invoke("wingram-support-ai",{body:{thread_id:threadId,message_id:message.id}});
-      if(error)throw new Error(data?.error||error.message||"ИИ не ответил.");
-      if(data?.error)throw new Error(data.error);
-      return {message,reply:data?.reply||null,spamBlocked:Boolean(data?.spam_blocked)};
+      return {message,reply:data?.reply||null,spamBlocked:Boolean(data?.spam_blocked),aiError:error?(data?.error||error.message):(data?.error||"")};
     },
     async creatorListSupportThreads() {
       if(!(await this.isCreator()))throw new Error("Недостаточно прав Creator.");
