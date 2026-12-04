@@ -4,7 +4,7 @@ The frontend is connected to the Supabase project in the repository's `backend-c
 
 ## Database
 
-The base schema is in [supabase/schema.sql](./supabase/schema.sql). The connected project has the four application tables and RLS enabled. A follow-up migration moves authorization helper functions into the non-exposed `private` schema, restricts their execution, hardens the trigger functions, and adds `public.messages` to `supabase_realtime`.
+The base schema is in [supabase/schema.sql](./supabase/schema.sql). The connected Supabase project has a longer migration history than the SQL files currently tracked in this repository. The group metadata/invite migrations added for this release branch are versioned under `supabase/migrations/`, but the earlier group/admin/support migrations still need to be exported and committed as a reproducible baseline. **Do not use this repository alone to provision a fresh production database yet.** The live project remains the current schema reference until that baseline is completed.
 
 ## Authentication
 
@@ -28,20 +28,29 @@ In Supabase Dashboard open Authentication → Sign In / Providers → Phone and 
 
 - Phone-number sign-up/sign-in with SMS OTP verification (requires configured SMS provider).
 - Anonymous registration with server-generated unique +888 account numbers (requires Anonymous Sign-Ins enabled in Supabase).
-- Email/password fallback for existing accounts.
+- Phone-number sign-in with SMS OTP or phone + password after a verified phone account has set a password.
 - Profile display after login.
 - Load conversations, members and message history for the signed-in user.
 - Create a direct chat by entering another user's exact username.
 - Send and receive text messages using Supabase Realtime.
 
-To create a username, users can later be given a profile editor; until then the initial profile display name is set during registration. The current user-search flow searches the username field, so direct-chat discovery needs a username to be set in the profile. A profile editor is the next required feature for a usable public launch.
+Users can edit their display name, username and profile avatar from the profile screen. User discovery requires a username to be set.
 
 ## Group chats
 
-Apply the group migrations in `supabase/migrations/` in timestamp order, including the group RPC hardening, table-write hardening, and group-role migrations. They add server-authorized group creation, membership changes, role management, ownership transfer, and owner-only group deletion. The frontend calls these RPCs; do not grant direct table writes to browser clients.
+The connected database includes the historical group migrations `20261204132742` through `20261204133152` (core, RPC hardening, table-write hardening and roles), followed by the versioned migrations in this repository:
+
+- `20261204134321_wingram_group_owner_delete.sql`
+- `20261204134355_wingram_group_details_and_invites.sql`
+- `20261204134856_wingram_group_invite_serialization.sql`
+- `20261204135144_wingram_group_membership_locking.sql`
+
+These provide owner-only deletion, group descriptions and avatars, hashed expiring invitation tokens, atomic invite rotation and authenticated joining. Group avatar objects are public; only group owners/admins may upload or remove them. Do not grant browser clients direct writes to group tables.
+
+**Migration-source gap:** the four historical group SQL files are not currently present in this repository even though their versions are recorded in the connected database. Export and commit those exact historical migrations before using this repository to create another database. Do not guess or recreate a production schema from the frontend.
 
 ## Important limitations
 
-This is an early connected prototype, not a production-ready service. Voice/video calls, push notifications, paid gifts/payments, and production-grade account recovery are not implemented. Phone ownership is verified by Supabase SMS OTP before login. Do not share verification codes with anyone. The UI does not impersonate Telegram and uses original WinGram branding.
+The app is not yet a production-ready 1.0 service: end-to-end encryption, voice/video calls, push notifications, paid gifts/payments and production-grade anonymous-account recovery are not implemented. Before public launch, enable leaked-password protection in Supabase Auth, configure CAPTCHA/Turnstile and rate limits, verify the SMS provider, review RLS and Storage policies, and test database backups and restore procedures. Phone ownership is verified by Supabase SMS OTP. Never share verification codes. WinGram uses original branding and is not affiliated with Telegram.
 
 Never add a service-role or secret key to frontend code. Do not share passwords or verification codes. Review security and abuse controls before inviting other people.

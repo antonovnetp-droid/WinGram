@@ -290,7 +290,17 @@
       <label class="group-name-field" id="groupNameField" for="groupNameInput">Название группы
         <input id="groupNameInput" type="text" maxlength="80" placeholder="Например, Команда" required>
       </label>
-      <div class="group-picker-heading">Друзья</div>
+      <label class="group-name-field hidden" id="groupDescriptionField" for="groupDescriptionInput">Описание
+        <textarea id="groupDescriptionInput" maxlength="500" rows="3" placeholder="О чём эта группа?"></textarea>
+      </label>
+      <label class="group-name-field hidden" id="groupAvatarField" for="groupAvatarInput">Аватар группы
+        <input id="groupAvatarInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
+        <small>JPG, PNG, WebP, GIF или AVIF, до 5 МБ</small>
+      </label>
+      <label class="group-name-field hidden" id="groupAvatarRemoveField" for="groupAvatarRemove">
+        <input id="groupAvatarRemove" type="checkbox"> Удалить текущий аватар
+      </label>
+      <div class="group-picker-heading" id="groupPickerHeading">Друзья</div>
       <div class="group-friend-picker" id="groupFriendPicker"><p class="friends-hint">Загружаем друзей…</p></div>
       <footer class="group-footer">
         <button class="friend-action" id="groupCancelButton" type="button">Отмена</button>
@@ -495,7 +505,7 @@
     </div>
   </section>
   <section class="storm-chat-info-modal hidden" id="stormChatInfoModal" role="dialog" aria-modal="true" aria-labelledby="stormChatInfoTitle">
-    <div class="storm-chat-info-card"><header><div><p class="settings-eyebrow">CHAT DETAILS</p><h2 id="stormChatInfoTitle">Информация о чате</h2></div><button class="gift-close" id="stormChatInfoClose" type="button" aria-label="Закрыть">×</button></header><div class="storm-chat-info-summary" id="stormChatInfoSummary"></div><h3>Участники</h3><div id="stormChatMembers" class="storm-chat-members"></div><div class="storm-group-actions hidden" id="stormChatGroupActions"><button type="button" class="friend-action" id="groupRenameButton">Переименовать</button><button type="button" class="friend-action primary" id="groupAddMembersButton">Добавить участников</button><button type="button" class="friend-action" id="groupLeaveButton">Покинуть группу</button><button type="button" class="friend-action group-delete-action" id="groupDeleteButton">Удалить группу</button></div><p class="settings-save-note" id="stormChatInfoNote">В группах можно общаться и управлять участниками.</p></div>
+    <div class="storm-chat-info-card"><header><div><p class="settings-eyebrow">CHAT DETAILS</p><h2 id="stormChatInfoTitle">Информация о чате</h2></div><button class="gift-close" id="stormChatInfoClose" type="button" aria-label="Закрыть">×</button></header><div class="storm-chat-info-summary" id="stormChatInfoSummary"></div><h3>Участники</h3><div id="stormChatMembers" class="storm-chat-members"></div><div class="storm-group-actions hidden" id="stormChatGroupActions"><button type="button" class="friend-action" id="groupEditDetailsButton">Изменить информацию</button><button type="button" class="friend-action" id="groupInviteButton">Ссылка-приглашение</button><button type="button" class="friend-action primary" id="groupAddMembersButton">Добавить участников</button><button type="button" class="friend-action" id="groupLeaveButton">Покинуть группу</button><button type="button" class="friend-action group-delete-action" id="groupDeleteButton">Удалить группу</button></div><p class="settings-save-note" id="stormChatInfoNote">В группах можно общаться и управлять участниками.</p></div>
   </section>
 
   <section class="about-modal hidden" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">

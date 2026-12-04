@@ -449,3 +449,11 @@ body{background:#e7ebef;color:#222f3a}
 
 .group-delete-action{border-color:#b94a4a!important;color:#e56b6b!important}
 .group-delete-action:hover{background:#a8323220!important}
+
+
+/* Group details form controls */
+.group-name-field textarea,.group-name-field input[type="file"]{display:block;width:100%;margin-top:7px;padding:10px;border:1px solid var(--border,#344655);border-radius:10px;background:var(--surface,#202f3b);color:var(--text,#f3f6f8);font:inherit}
+.group-name-field textarea{resize:vertical;min-height:74px}
+.group-name-field small{display:block;margin-top:6px;color:var(--muted);font-size:11px}
+#groupAvatarRemoveField{display:flex;align-items:center;gap:8px}
+#groupAvatarRemoveField input{width:16px;height:16px;accent-color:#3390ec}

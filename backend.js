@@ -289,6 +289,59 @@
       if (membersError) throw membersError;
       return conversation;
     },
+    getGroupAvatarUrl(path) {
+      if (!path) return "";
+      const { data } = requireClient().storage.from("wingram-group-avatars").getPublicUrl(path);
+      return data?.publicUrl || "";
+    },
+    async uploadGroupAvatar(conversationId, file) {
+      const db = requireClient();
+      const { data: auth, error: authError } = await db.auth.getUser();
+      if (authError) throw authError;
+      if (!auth.user) throw new Error("Сначала войди в аккаунт.");
+      if (!(file instanceof File)) throw new Error("Выбери изображение.");
+      const allowed = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif" };
+      const extension = allowed[file.type];
+      if (!extension) throw new Error("Поддерживаются JPG, PNG, WebP, GIF и AVIF.");
+      if (file.size < 1 || file.size > 5 * 1024 * 1024) throw new Error("Аватар группы должен быть не больше 5 МБ.");
+      const path = conversationId + "/" + auth.user.id + "/" + crypto.randomUUID() + "." + extension;
+      const { error } = await db.storage.from("wingram-group-avatars").upload(path, file, { contentType: file.type, upsert: false, cacheControl: "3600" });
+      if (error) throw error;
+      return path;
+    },
+    async removeGroupAvatar(path) {
+      if (!path) return;
+      const { error } = await requireClient().storage.from("wingram-group-avatars").remove([path]);
+      if (error) throw error;
+    },
+    async updateGroupDetails(conversationId, title, description, avatarPath = null) {
+      const value = String(title || "").trim();
+      const about = String(description || "").trim();
+      if (!value || value.length > 80) throw new Error("Название группы должно содержать от 1 до 80 символов.");
+      if (about.length > 500) throw new Error("Описание группы должно быть не длиннее 500 символов.");
+      const { data, error } = await requireClient().rpc("update_group_details", {
+        p_conversation_id: conversationId, p_title: value, p_description: about, p_avatar_path: avatarPath
+      });
+      if (error) throw error;
+      return data === true;
+    },
+    async createGroupInvite(conversationId, expiresInHours = 168, maxUses = null) {
+      const { data, error } = await requireClient().rpc("create_group_invite", {
+        p_conversation_id: conversationId, p_expires_in_hours: expiresInHours, p_max_uses: maxUses
+      });
+      if (error) throw error;
+      return data;
+    },
+    async joinGroupByInvite(token) {
+      const { data, error } = await requireClient().rpc("join_group_by_invite", { p_token: token });
+      if (error) throw error;
+      return data;
+    },
+    async revokeGroupInvite(conversationId) {
+      const { data, error } = await requireClient().rpc("revoke_group_invite", { p_conversation_id: conversationId });
+      if (error) throw error;
+      return data === true;
+    },
     async createGroupConversation(title, memberIds = []) {
       const value = String(title || "").trim();
       if (!value || value.length > 80) throw new Error("Название группы должно содержать от 1 до 80 символов.");
@@ -352,7 +405,7 @@
     async listConversations() {
       const db = requireClient();
       const { data: memberships, error } = await db.from("conversation_members")
-        .select("conversation_id, role, joined_at, conversations(id, kind, title, created_by, created_at, updated_at)")
+        .select("conversation_id, role, joined_at, conversations(id, kind, title, description, avatar_path, created_by, created_at, updated_at)")
         .order("joined_at", { ascending: false });
       if (error) throw error;
       const rows = (memberships || []).filter(row => row.conversations);

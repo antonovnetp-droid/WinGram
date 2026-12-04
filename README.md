@@ -70,7 +70,7 @@ The browser config file `backend-config.js` contains only the Supabase project U
 
 ## Limitations
 
-Anonymous +888 accounts are tied to the current browser session and cannot be recovered after sign-out, cleared site data, or switching devices. They do not support phone/password sign-in because +888 is an internal WinGram account identifier, not a real phone prefix. For a recoverable account, register and verify a real phone number with SMS. Enable CAPTCHA/rate limiting before public launch. This is an early functional foundation, not a production-ready messenger. Direct chats, text messages, private file uploads, group management and basic admin commands are connected. Calls, push notifications, paid gifts/payments, blockchain wallet integration, on-chain NFTs, account suspension/ban workflows, appeals and production-grade account recovery are not implemented. Multi-account sessions are browser-local and subject to Supabase Auth rate limits. WinGram gifts are currently free catalog items and are not Telegram assets. Configure an SMS provider and phone authentication in Supabase Auth before enabling phone sign-in for users. Review RLS and operational security before inviting users.
+WinGram is still an early connected messenger, not a production-ready 1.0 release. Anonymous +888 accounts are tied to the current browser session and cannot be recovered after sign-out, cleared site data or switching devices; use verified phone sign-in for a recoverable account. The app does not currently provide end-to-end encryption, voice/video calls, push notifications, paid gifts/payments, blockchain wallet integration, on-chain NFTs, account suspension/appeals or production-grade account recovery. Drafts and dialog preferences are browser-local and do not sync across devices. Multi-account sessions are browser-local and subject to Supabase Auth rate limits. WinGram gifts and TON/Stars balances are demos with no monetary value and are not Telegram assets. Before public launch, configure an SMS provider, enable leaked-password protection, CAPTCHA and rate limits, test backups and recovery, and review all RLS/storage policies.
 
 
 ## Telegram Android source adaptation
@@ -101,7 +101,8 @@ The dialog list now supports personal/group/unread/archive filters, search by ti
 
 ## Group chats
 
-- Create groups from the main menu using **New group**; only accepted friends can be invited.
-- Group conversations and messages are stored in Supabase and are shared across signed-in devices.
-- Owners can rename and delete groups, add accepted friends, appoint admins, remove members, and transfer ownership. Group admins can add accepted friends and remove regular members. Non-owners can leave a group.
-- Group membership and message access are enforced by database-side authorization. Groups are limited to 100 members.
+- Create groups with a name, description, optional avatar and accepted friends.
+- Owners can edit group details, appoint admins, remove members, transfer ownership and delete groups. Admins can add accepted friends, remove regular members, edit group details and issue invitation links.
+- Invitation links contain high-entropy random tokens, are stored as hashes in a non-exposed schema, expire after seven days by default and are rotated when a new link is created. Joining requires a WinGram session; groups are limited to 100 members.
+- Group membership, role checks, invitation redemption and avatar uploads are authorized server-side. Group avatars are public images; do not upload private or sensitive images.
+- Group conversations and messages are stored in Supabase and shared across signed-in devices.
