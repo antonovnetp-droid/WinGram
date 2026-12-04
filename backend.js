@@ -322,6 +322,13 @@
       if (error) throw error;
       return data === true;
     },
+    async deleteGroupConversation(conversationId) {
+      const { data, error } = await requireClient().rpc("delete_group_conversation", {
+        p_conversation_id: conversationId
+      });
+      if (error) throw error;
+      return data === true;
+    },
     async renameGroup(conversationId, title) {
       const value = String(title || "").trim();
       if (!value || value.length > 80) throw new Error("Название группы должно содержать от 1 до 80 символов.");
