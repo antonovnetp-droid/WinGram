@@ -1,8 +1,8 @@
 {
   "name": "wingram-android",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
-  "description": "Android wrapper for WinGram",
+  "description": "WinGram Android wrapper (phone-only login and responsive UI)",
   "scripts": {
     "android:sync": "cap sync android",
     "android:open": "cap open android",
