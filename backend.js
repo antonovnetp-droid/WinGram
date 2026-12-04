@@ -141,6 +141,68 @@
       if (error) throw error;
       return data;
     },
+    async signInPassword(identifier, password) {
+      const value=String(identifier||"").trim();
+      if(!value||!password)throw new Error("Укажи email или телефон и пароль.");
+      const credentials=value.includes("@")
+        ? {email:value.toLowerCase(),password}
+        : {phone:value.replace(/[\\s().-]/g,""),password};
+      if(credentials.phone&&!/^\\+[1-9]\\d{7,14}$/.test(credentials.phone))throw new Error("Телефон вводи в международном формате, например +37060000000.");
+      const {data,error}=await requireClient().auth.signInWithPassword(credentials);
+      if(error)throw error;
+      return data;
+    },
+    async updatePassword(password, email="") {
+      const value=String(password||"");
+      if(value.length<10)throw new Error("Пароль должен содержать не менее 10 символов.");
+      const changes={password:value};
+      const cleanEmail=String(email||"").trim().toLowerCase();
+      if(cleanEmail) {
+        if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail))throw new Error("Проверь email.");
+        changes.email=cleanEmail;
+      }
+      const {data,error}=await requireClient().auth.updateUser(changes);
+      if(error)throw error;
+      return data;
+    },
+    async resetPassword(email) {
+      const clean=String(email||"").trim().toLowerCase();
+      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(clean))throw new Error("Для восстановления пароля нужен корректный email.");
+      const {data,error}=await requireClient().auth.resetPasswordForEmail(clean,{redirectTo:window.location.origin+window.location.pathname});
+      if(error)throw error;
+      return data;
+    },
+    async getPreferences() {
+      const {data,error}=await requireClient().rpc("wingram_get_preferences");
+      if(error)throw error;
+      return data||{};
+    },
+    async savePreferences(settings) {
+      const {data,error}=await requireClient().rpc("wingram_save_preferences",{p_settings:settings});
+      if(error)throw error;
+      return data||{};
+    },
+    async isAdmin() {
+      const {data,error}=await requireClient().rpc("wingram_is_admin");
+      if(error)throw error;
+      return data===true;
+    },
+    async getAdminRole() {
+      const {data,error}=await requireClient().rpc("wingram_admin_role");
+      if(error)throw error;
+      return data||null;
+    },
+    async adminCommand(command) {
+      if(!(await this.isAdmin()))throw new Error("Нет доступа к административной консоли.");
+      const {data,error}=await requireClient().rpc("wingram_admin_command",{p_command:String(command||"").slice(0,300)});
+      if(error)throw error;
+      return data||{ok:false,message:"Сервер не вернул результат."};
+    },
+    async adminSearchUsers(term="") {
+      const query=String(term||"").trim();
+      const result=await this.adminCommand("/users"+(query?" "+query:""));
+      return Array.isArray(result.data)?result.data:[];
+    },
     async signOut() {
       const { error } = await requireClient().auth.signOut();if(error)throw error;
       writeAccountIndex(readAccountIndex().filter(row=>row.storageKey!==activeStorageKey));
