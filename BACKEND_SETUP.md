@@ -36,8 +36,12 @@ In Supabase Dashboard open Authentication → Sign In / Providers → Phone and 
 
 To create a username, users can later be given a profile editor; until then the initial profile display name is set during registration. The current user-search flow searches the username field, so direct-chat discovery needs a username to be set in the profile. A profile editor is the next required feature for a usable public launch.
 
+## Group chats
+
+Apply the group migrations in `supabase/migrations/` in timestamp order, including the group RPC hardening, table-write hardening, and group-role migrations. They add server-authorized group creation, membership changes, role management, ownership transfer, and owner-only group deletion. The frontend calls these RPCs; do not grant direct table writes to browser clients.
+
 ## Important limitations
 
-This is an early connected prototype, not a production-ready service. No group-management UI, voice/video calls, file uploads, push notifications, gifts/payments, moderation tools, account recovery UX, or admin console are implemented. Phone ownership is verified by Supabase SMS OTP before login. Do not share verification codes with anyone. The UI does not impersonate Telegram and uses original WinGram branding.
+This is an early connected prototype, not a production-ready service. Voice/video calls, push notifications, paid gifts/payments, and production-grade account recovery are not implemented. Phone ownership is verified by Supabase SMS OTP before login. Do not share verification codes with anyone. The UI does not impersonate Telegram and uses original WinGram branding.
 
 Never add a service-role or secret key to frontend code. Do not share passwords or verification codes. Review security and abuse controls before inviting other people.
