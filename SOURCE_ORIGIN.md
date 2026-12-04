@@ -48,3 +48,17 @@ Implemented in the browser:
 - Message context actions for copying text, reactions, and editing/deleting own remote messages.
 
 This is a web adaptation of selected behaviors, not a line-for-line Java port. Voice waveform, stickers, GIF, location, poll, contact, reply/forward and other specialized cells remain unimplemented.
+
+
+## Dialog-list adaptation — 2026-12-04
+
+The dialog-list pass adapts row hierarchy and states from `TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java` and list/filter behavior from `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java`.
+
+Implemented:
+- Search by conversation title, username, latest message text and local draft.
+- Personal, group, unread and archive filters.
+- Pinned-first sorting, mute indicator, unread count, draft preview, group/channel type labels and verified username.
+- Per-chat actions to pin/unpin, mute/unmute, mark read/unread and archive/restore.
+- Latest message preview in remote conversations.
+
+Pin, mute, archive, manual unread and draft metadata are stored per account in local browser storage; they are not server-synchronized. Typing/online presence and true server-side read receipts are not represented.
