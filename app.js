@@ -846,11 +846,20 @@
     else if(action==="newchat"){$("newChatButton").click()}
     else if(action==="add-account"){
       if(!remote){toast("Дополнительные аккаунты доступны после подключения Supabase");return}
+      const number=window.prompt("Введи отдельный виртуальный номер для второго аккаунта (например, +88812345678):");
+      if(number===null)return;
       const displayName=window.prompt("Имя нового аккаунта WinGram:");
       if(displayName===null)return;
-      if(!displayName.trim()){toast("Имя аккаунта не может быть пустым");return}
-      try{await clearAccountChannels();const data=await backend.addAdditionalAnonymousAccount(displayName);await applySession(data.session);closeMainMenu();toast("Дополнительный аккаунт создан")}
-      catch(error){toast("Не удалось создать аккаунт: "+error.message)}
+      const username=window.prompt("Username нового аккаунта (без @):");
+      if(username===null)return;
+      const password=window.prompt("Пароль нового аккаунта (не менее 10 символов):");
+      if(password===null)return;
+      try{
+        await clearAccountChannels();
+        const data=await backend.addAdditionalPasswordAccount(number,password,displayName,username);
+        await applySession(data);
+        closeMainMenu();toast("Второй аккаунт создан. Первый аккаунт сохранён в переключателе.");
+      }catch(error){toast("Не удалось создать аккаунт: "+error.message)}
     }
     else if(action==="refresh"){
       const refreshUrl=new URL(window.location.href);
