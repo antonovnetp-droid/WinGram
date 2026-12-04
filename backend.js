@@ -380,6 +380,32 @@
       if (error) throw error;
       return data === true;
     },
+    async addChannelSubscribers(conversationId, memberIds = []) {
+      const { data, error } = await requireClient().rpc("add_channel_subscribers", {
+        p_conversation_id: conversationId,
+        p_member_ids: [...new Set(memberIds)]
+      });
+      if (error) throw error;
+      return Number(data) || 0;
+    },
+    async removeChannelSubscriber(conversationId, memberId) {
+      const { data, error } = await requireClient().rpc("remove_channel_subscriber", {
+        p_conversation_id: conversationId,
+        p_member_id: memberId
+      });
+      if (error) throw error;
+      return data === true;
+    },
+    async leaveChannel(conversationId) {
+      const { data, error } = await requireClient().rpc("leave_channel", { p_conversation_id: conversationId });
+      if (error) throw error;
+      return data === true;
+    },
+    async deleteChannel(conversationId) {
+      const { data, error } = await requireClient().rpc("delete_channel", { p_conversation_id: conversationId });
+      if (error) throw error;
+      return data === true;
+    },
     async addGroupMembers(conversationId, memberIds = []) {
       const { data, error } = await requireClient().rpc("add_group_members", {
         p_conversation_id: conversationId,
