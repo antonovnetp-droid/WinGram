@@ -75,13 +75,15 @@ Deno.serve(async (req) => {
 
       const number = normalizeNumber(body?.number);
       const displayName = String(body?.display_name || "").trim().slice(0, 60);
+      const username = String(body?.username || "").trim().replace(/^@/, "").toLowerCase();
       if (!displayName) return json({ error: "Укажи имя нового аккаунта." }, 400);
+      if (!/^[a-z0-9_]{3,24}$/.test(username)) return json({ error: "Укажи username: 3–24 символа, латинские буквы, цифры и _." }, 400);
       const email = await loginEmail(number);
       const { data: created, error: createError } = await admin.auth.admin.createUser({
         email,
         password,
         email_confirm: true,
-        user_metadata: { virtual_number: number, display_name: displayName },
+        user_metadata: { virtual_number: number, display_name: displayName, username },
       });
       if (createError) {
         const message = String(createError.message || "");
@@ -124,12 +126,16 @@ Deno.serve(async (req) => {
       if (signupAllowed !== true) return json({ error: "Слишком много попыток регистрации. Попробуй через час." }, 429);
 
       const number = normalizeNumber(body?.number);
+      const username = String(body?.username || "").trim().replace(/^@/, "").toLowerCase();
+      const displayName = String(body?.display_name || "").trim().slice(0, 60);
+      if (!/^[a-z0-9_]{3,24}$/.test(username)) return json({ error: "Укажи username: 3–24 символа, латинские буквы, цифры и _." }, 400);
+      if (!displayName) return json({ error: "Укажи имя профиля." }, 400);
       const email = await loginEmail(number);
       const { data: created, error: createError } = await admin.auth.admin.createUser({
         email,
         password,
         email_confirm: true,
-        user_metadata: { virtual_number: number, display_name: "WinGram user" },
+        user_metadata: { virtual_number: number, display_name: displayName, username },
       });
       if (createError) {
         const message = String(createError.message || "");
