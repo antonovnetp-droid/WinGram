@@ -185,16 +185,7 @@
         <div id="phoneLabel" class="phone-field">
           <span class="field-caption">Виртуальный номер</span>
           <div class="phone-input-row">
-            <div class="country-picker" id="countryPicker">
-              <button class="country-picker-button" id="countryPickerButton" type="button" aria-expanded="false" aria-label="Выбрать страну">
-                <span id="countryFlag">🇳🇱</span><span id="countryDialCode">+31</span><span class="country-chevron">▾</span>
-              </button>
-              <div class="country-picker-panel hidden" id="countryPickerPanel">
-                <input id="countrySearch" type="search" placeholder="Поиск страны или кода..." autocomplete="off">
-                <div id="countryList" role="listbox" aria-label="Страны"></div>
-              </div>
-            </div>
-            <input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Введите номер" required>
+            <input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="+31612345678" aria-label="Виртуальный номер в международном формате" required>
           </div>
         </div>
         <label id="passwordIdentifierLabel" class="hidden">Номер телефона<input id="passwordIdentifierInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="+37060000000"></label>
@@ -432,6 +423,17 @@
           <input id="adminCommandInput" type="text" maxlength="300" placeholder="/help" autocomplete="off" required>
           <button type="submit">Выполнить</button>
         </form>
+      </section>
+      <section class="creator-tools hidden" id="adminCreateAccountTools">
+        <h3>Создать аккаунт</h3>
+        <p>Создаёт обычный аккаунт WinGram с виртуальным номером и паролем. Вход по SMS не используется.</p>
+        <form class="admin-create-account-form" id="adminCreateAccountForm">
+          <label>Виртуальный номер<input id="adminCreateNumber" type="tel" inputmode="tel" placeholder="+31612345678" autocomplete="off" required></label>
+          <label>Имя пользователя<input id="adminCreateName" type="text" maxlength="60" placeholder="Имя в WinGram" autocomplete="off" required></label>
+          <label>Пароль<input id="adminCreatePassword" type="password" minlength="10" maxlength="72" placeholder="Не менее 10 символов" autocomplete="new-password" required></label>
+          <button id="adminCreateAccountButton" type="submit">Создать аккаунт</button>
+        </form>
+        <p class="creator-note" id="adminCreateAccountStatus" role="status" aria-live="polite"></p>
       </section>
       <section class="creator-tools creator-balance-tools" id="creatorBalanceTools">
         <h3>Демо-балансы Stars и TON</h3>
