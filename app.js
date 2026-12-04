@@ -41,7 +41,7 @@
   ];
   const backend = window.WinGramBackend;
   const remote = Boolean(backend?.isConfigured());
-  let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, reactionChannel = null, friendChannel = null, friendsData = { friends: [], incoming: [], outgoing: [] }, friendSearchSequence = 0, authMode = "login", creatorAccess = false, adminAccess = false, adminRole = null, giftRecipient = null, selectedGiftCode = "";
+  let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, reactionChannel = null, friendChannel = null, membershipChannel = null, friendsData = { friends: [], incoming: [], outgoing: [] }, friendSearchSequence = 0, authMode = "login", creatorAccess = false, adminAccess = false, adminRole = null, giftRecipient = null, selectedGiftCode = "";
   let dialogSelectionMode=false;
   let supportThreadId=null,supportChannel=null,creatorSupportSelectedId=null,creatorSupportSelectedUserId=null;
   const selectedDialogIds=new Set();
@@ -67,6 +67,7 @@
     if(channel){await backend.unsubscribe(channel);channel=null}
     if(reactionChannel){await backend.unsubscribe(reactionChannel);reactionChannel=null}
     if(friendChannel){await backend.unsubscribe(friendChannel);friendChannel=null}
+    if(membershipChannel){await backend.unsubscribe(membershipChannel);membershipChannel=null}
     if(supportChannel){await backend.unsubscribe(supportChannel);supportChannel=null}
   }
   function renderAccountSwitcher(){
@@ -711,11 +712,14 @@
       if(channel){void backend.unsubscribe(channel);channel=null}
       if(reactionChannel){void backend.unsubscribe(reactionChannel);reactionChannel=null}
       if(friendChannel){void backend.unsubscribe(friendChannel);friendChannel=null}
+      if(membershipChannel){void backend.unsubscribe(membershipChannel);membershipChannel=null}
       renderAccountSwitcher();showAuth();$("connectionLabel").textContent="Не выполнен вход";$("accountButton").textContent="Войти";renderList();return
     }
     hideAuth();await refreshRemote();
     if(friendChannel)await backend.unsubscribe(friendChannel);
     friendChannel=backend.subscribeToFriendRequests(()=>{if(!friendsModal.classList.contains("hidden"))void refreshFriendPanel();});
+    if(membershipChannel)await backend.unsubscribe(membershipChannel);
+    membershipChannel=backend.subscribeToGroupMembership(()=>{void refreshRemote();});
   }
   $("authForm").addEventListener("submit",async event=>{
     event.preventDefault();$("authSubmit").disabled=true;authNotice(otpPending?"Проверяем код...":"Отправляем запрос...");
