@@ -14,6 +14,11 @@ test("channels can be created from the menu and filtered separately", () => {
   assert.ok(app.includes("backend.createChannel(title, selected)"));
   assert.ok(backend.includes('"create_channel"'));
   assert.ok(backend.includes('"rename_channel"'));
+  assert.ok(backend.includes('"add_channel_subscribers"'));
+  assert.ok(backend.includes('"remove_channel_subscriber"'));
+  assert.ok(backend.includes('"leave_channel"'));
+  assert.ok(backend.includes('"delete_channel"'));
+  assert.ok(app.includes('openGroupModal("channel-add",chat)'));
 });
 
 test("only channel owners can publish", () => {
