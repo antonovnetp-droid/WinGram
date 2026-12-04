@@ -32,7 +32,11 @@ The project includes a web adaptation of selected interface structures from Tele
 - Row Level Security policies for profile, conversation, membership and message access.
 - Local demo mode remains available when Supabase configuration is absent.
 
-## Android APK\n\nThe repository includes a Capacitor Android wrapper. Run the `Build Android APK` GitHub Actions workflow to generate an installable debug APK artifact. The APK opens the hosted WinGram site and therefore requires an internet connection. It is a debug build, not a Play Store-signed release.\n\n## Deploy
+## Android APK\n\nThe repository includes a Capacitor Android wrapper. Run the `Build Android APK` GitHub Actions workflow to generate an installable debug APK artifact. The APK opens the hosted WinGram site and therefore requires an internet connection. It is a debug build, not a Play Store-signed release.\n\n## Windows EXE
+
+The repository includes an Electron desktop wrapper. Run the `Build Windows EXE` GitHub Actions workflow to create a Windows NSIS installer artifact. The installer opens the hosted WinGram site, so an internet connection is required. This is an unsigned installer build, not a Microsoft Store package.
+
+## Deploy
 
 The repository is configured for GitHub Pages from the `main` branch and repository root:
 
