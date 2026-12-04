@@ -424,18 +424,11 @@
         if (!memberMap.has(member.conversation_id)) memberMap.set(member.conversation_id, []);
         memberMap.get(member.conversation_id).push({ ...member, profile: profileMap.get(member.user_id) || null });
       });
-      const latestByConversation = new Map();
-      for (let offset = 0; offset < rows.length; offset += 10) {
-        const batch = rows.slice(offset, offset + 10);
-        await Promise.all(batch.map(async row => {
-          const { data: lastMessage, error: messageError } = await db.from("messages")
-            .select("id, conversation_id, sender_id, body, created_at, edited_at")
-            .eq("conversation_id", row.conversation_id)
-            .order("created_at", { ascending: false }).limit(1).maybeSingle();
-          if (messageError) throw messageError;
-          latestByConversation.set(row.conversation_id, lastMessage || null);
-        }));
-      }
+      const { data: latestMessages, error: previewError } = await db.rpc("list_conversation_previews", {
+        p_conversation_ids: ids
+      });
+      if (previewError) throw previewError;
+      const latestByConversation = new Map((latestMessages || []).map(message => [message.conversation_id, message]));
       const conversations = rows.map(row => ({
         ...row.conversations,
         myRole: row.role,
