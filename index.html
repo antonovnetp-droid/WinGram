@@ -180,10 +180,10 @@
       <div class="empty-logo auth-logo">W</div>
       <h1>WinGram</h1>
       <p class="auth-subtitle" id="authSubtitle">Войди или создай аккаунт</p>
-      <div class="auth-methods"><button class="auth-method active" id="phoneMethodButton" type="button" aria-pressed="true">По SMS</button><button class="auth-method" id="passwordMethodButton" type="button" aria-pressed="false">По паролю</button><button class="auth-method" id="anonymousMethodButton" type="button" aria-pressed="false">Анонимно · +888</button></div>
+      <div class="auth-methods"><button class="auth-method active" id="passwordMethodButton" type="button" aria-pressed="true">Номер и пароль</button><button class="auth-method hidden" id="phoneMethodButton" type="button" aria-pressed="false">По SMS</button><button class="auth-method hidden" id="anonymousMethodButton" type="button" aria-pressed="false">Анонимно · +888</button></div>
       <form id="authForm">
         <div id="phoneLabel" class="phone-field">
-          <span class="field-caption">Номер телефона</span>
+          <span class="field-caption">Виртуальный номер</span>
           <div class="phone-input-row">
             <div class="country-picker" id="countryPicker">
               <button class="country-picker-button" id="countryPickerButton" type="button" aria-expanded="false" aria-label="Выбрать страну">
@@ -194,7 +194,7 @@
                 <div id="countryList" role="listbox" aria-label="Страны"></div>
               </div>
             </div>
-            <input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="6 12345678" required>
+            <input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="Введите номер" required>
           </div>
         </div>
         <label id="passwordIdentifierLabel" class="hidden">Номер телефона<input id="passwordIdentifierInput" type="tel" inputmode="tel" autocomplete="tel" placeholder="+37060000000"></label>
