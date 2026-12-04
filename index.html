@@ -79,11 +79,12 @@
           <div class="menu-footer"><strong>WinGram</strong><span>Дополнительные возможности</span></div>
         </div>
       </section>
-      <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Поиск чатов" autocomplete="off" aria-label="Поиск чатов"></div>
+      <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Поиск чатов и сообщений" autocomplete="off" aria-label="Поиск чатов, пользователей и сообщений"></div>
       <nav class="filter-tabs" aria-label="Фильтр чатов">
-        <button class="filter-tab active" data-filter="all">Все</button>
-        <button class="filter-tab" data-filter="unread">Непрочитанные</button>
-        <button class="filter-tab" data-filter="groups">Группы</button>
+        <button class="filter-tab active" data-filter="all" aria-pressed="true">Все</button>
+        <button class="filter-tab" data-filter="unread" aria-pressed="false">Непрочитанные</button>
+        <button class="filter-tab" data-filter="groups" aria-pressed="false">Группы</button>
+        <button class="filter-tab" data-filter="private" aria-pressed="false">Личные</button>
         <button class="filter-tab" type="button" id="friendsButton">Друзья</button>
       </nav>
       <section class="chat-list" id="chatList" aria-label="Список чатов"></section>
