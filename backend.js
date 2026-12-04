@@ -385,12 +385,23 @@
       return conversations;
     },
     async listMessages(conversationId, limit = 100) {
-      const { data, error } = await requireClient().from("messages")
+      const db = requireClient();
+      const { data, error } = await db.from("messages")
         .select("id, conversation_id, sender_id, body, created_at, edited_at")
         .eq("conversation_id", conversationId).order("created_at", { ascending: true })
         .limit(Math.min(Math.max(Number(limit) || 100, 1), 200));
       if (error) throw error;
-      return data || [];
+      const rows = data || [];
+      const senderIds = [...new Set(rows.map(row => row.sender_id).filter(Boolean))];
+      if (!senderIds.length) return rows;
+      const { data: profiles, error: profileError } = await db.from("profiles")
+        .select("id, display_name, username").in("id", senderIds);
+      if (profileError) throw profileError;
+      const profileMap = new Map((profiles || []).map(profile => [profile.id, profile]));
+      return rows.map(row => {
+        const profile = profileMap.get(row.sender_id);
+        return { ...row, sender_name: profile?.display_name || (profile?.username ? "@" + profile.username : "Участник") };
+      });
     },
     async sendMessage(conversationId, body) {
       const text = String(body || "").trim();
