@@ -116,7 +116,7 @@
     $("usernameLabel").classList.toggle("hidden",!signup);
     $("displayNameInput").required=signup;
     $("usernameInput").required=signup&&!anonymous;
-    $("passwordIdentifierLabel").classList.toggle("hidden",!passwordMode);
+    $("passwordIdentifierLabel").classList.add("hidden");
     $("passwordIdentifierInput").required=passwordMode;
     $("passwordLabel").classList.toggle("hidden",!passwordMode);
     $("passwordConfirmLabel").classList.add("hidden");
