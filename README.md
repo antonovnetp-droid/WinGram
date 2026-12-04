@@ -18,8 +18,8 @@ The project includes a web adaptation of selected interface structures from Tele
 - Telegram Android 11.4.2 interface-port foundation: responsive app shell, Android-style action bars, 74 px dialog-list rhythm, navigation drawer structure, and a license/source information screen. This is a staged web adaptation; not every native Android screen or behavior has been ported yet.
 - StormGram-inspired dark UI skin based on the `night.attheme` palette from the supplied source archive, applied across the chat list, conversation, composer, account menu, authentication, friends, gifts, profile, wallet, NFT-style collectibles and Creator Console.
 - Anonymous WinGram account registration with a server-generated unique +888 account number (no phone or SMS; requires Anonymous Sign-Ins enabled in Supabase).
-- Phone-number sign-up/sign-in with searchable country picker (flags and calling codes, including North Korea +850) and SMS OTP verification (requires an SMS provider configured in Supabase).
-- Phone-number sign-in with SMS OTP or phone + password. Passwords can be set from account settings after signing in with a verified phone number. Email-based sign-in and email password recovery are not part of the current authentication flow.
+- Virtual-number sign-up/sign-in with a password. The number is used as a login identifier; no SMS or phone ownership verification is performed. Password authentication uses a server-generated internal email alias and Supabase Auth, so no phone Auth provider or SMS gateway is required.
+- Existing anonymous +888 accounts can set a password from account settings while their current session is active, then sign back in with their assigned virtual number and password.
 - Profiles, conversation membership and message history stored in Supabase.
 - Realtime message inserts through Supabase Realtime.
 - Friend-only gift sending, a Telegram-inspired gift picker, rarity categories, and a received-gift collection.
