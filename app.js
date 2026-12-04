@@ -170,7 +170,9 @@
     const time=value?new Date(value).getTime():0;
     return Number.isFinite(time)?time:0;
   }
+  let dialogDismissListener=null;
   function closeDialogMenu(){
+    if(dialogDismissListener){document.removeEventListener("pointerdown",dialogDismissListener,true);dialogDismissListener=null}
     document.querySelectorAll(".dialog-context-menu").forEach(menu=>menu.remove());
   }
   function showDialogMenu(chat,anchor){
@@ -185,8 +187,8 @@
     action(meta.unread===true||(meta.unread!==false&&Number(chat.unread)>0)?"Отметить прочитанным":"Отметить непрочитанным",()=>updateDialogMeta(chat,{unread:!(meta.unread===true||(meta.unread!==false&&Number(chat.unread)>0))}));
     action(meta.archived?"Вернуть из архива":"В архив",()=>updateDialogMeta(chat,{archived:!meta.archived}));
     anchor.append(menu);
-    const dismiss=event=>{if(!menu.contains(event.target)&&!anchor.contains(event.target)){menu.remove();document.removeEventListener("pointerdown",dismiss,true)}};
-    setTimeout(()=>document.addEventListener("pointerdown",dismiss,true),0);
+    dialogDismissListener=event=>{if(!menu.contains(event.target)&&!anchor.contains(event.target))closeDialogMenu()};
+    setTimeout(()=>{if(menu.isConnected&&dialogDismissListener)document.addEventListener("pointerdown",dialogDismissListener,true)},0);
   }
   function renderList(){
     const query=$("searchInput").value.trim().toLocaleLowerCase("ru");
