@@ -297,6 +297,77 @@
       return data;
     },
 
+    async getOrCreateSupportThread() {
+      const db=requireClient();
+      const {data:auth,error:authError}=await db.auth.getUser();
+      if(authError)throw authError;
+      if(!auth.user)throw new Error("Сначала войди в аккаунт.");
+      const {data:existing,error:readError}=await db.from("support_threads").select("id,status").eq("user_id",auth.user.id).maybeSingle();
+      if(readError)throw readError;
+      if(existing)return existing;
+      const {data:created,error:createError}=await db.from("support_threads").insert({user_id:auth.user.id}).select("id,status").single();
+      if(!createError)return created;
+      const {data:raced,error:racedError}=await db.from("support_threads").select("id,status").eq("user_id",auth.user.id).maybeSingle();
+      if(racedError||!raced)throw createError;
+      return raced;
+    },
+    async listSupportMessages(threadId) {
+      const {data,error}=await requireClient().from("support_messages")
+        .select("id,thread_id,user_id,sender_id,sender_role,body,is_spam,created_at,reply_to_message_id")
+        .eq("thread_id",threadId).order("created_at",{ascending:true}).limit(150);
+      if(error)throw error;
+      return data||[];
+    },
+    async sendSupportMessage(threadId,body) {
+      const text=String(body||"").trim();
+      if(!text||text.length>4000)throw new Error("Сообщение должно содержать от 1 до 4000 символов.");
+      const db=requireClient();
+      const {data:auth,error:authError}=await db.auth.getUser();
+      if(authError)throw authError;
+      if(!auth.user)throw new Error("Сначала войди в аккаунт.");
+      const {data:message,error:insertError}=await db.from("support_messages").insert({
+        thread_id:threadId,user_id:auth.user.id,sender_id:auth.user.id,sender_role:"user",body:text
+      }).select().single();
+      if(insertError)throw insertError;
+      const {data,error}=await db.functions.invoke("wingram-support-ai",{body:{thread_id:threadId,message_id:message.id}});
+      if(error)throw new Error(data?.error||error.message||"ИИ не ответил.");
+      if(data?.error)throw new Error(data.error);
+      return {message,reply:data?.reply||null,spamBlocked:Boolean(data?.spam_blocked)};
+    },
+    async creatorListSupportThreads() {
+      if(!(await this.isCreator()))throw new Error("Недостаточно прав Creator.");
+      const db=requireClient();
+      const {data,error}=await db.from("support_threads").select("id,user_id,status,created_at,updated_at").order("updated_at",{ascending:false}).limit(100);
+      if(error)throw error;
+      const rows=data||[],ids=rows.map(row=>row.user_id);
+      let profiles=[];
+      if(ids.length){const result=await db.from("profiles").select("id,display_name,username,virtual_number").in("id",ids);if(result.error)throw result.error;profiles=result.data||[]}
+      const byId=new Map(profiles.map(profile=>[profile.id,profile]));
+      return rows.map(row=>({...row,profile:byId.get(row.user_id)||null}));
+    },
+    async creatorListSupportMessages(threadId) {
+      if(!(await this.isCreator()))throw new Error("Недостаточно прав Creator.");
+      const {data,error}=await requireClient().from("support_messages")
+        .select("id,thread_id,user_id,sender_id,sender_role,body,is_spam,spam_reason,created_at")
+        .eq("thread_id",threadId).order("created_at",{ascending:true}).limit(150);
+      if(error)throw error;
+      return data||[];
+    },
+    async creatorReplySupport(threadId,userId,body) {
+      if(!(await this.isCreator()))throw new Error("Недостаточно прав Creator.");
+      const text=String(body||"").trim();
+      if(!text||text.length>4000)throw new Error("Ответ должен содержать от 1 до 4000 символов.");
+      const db=requireClient();
+      const {data:auth,error:authError}=await db.auth.getUser();
+      if(authError)throw authError;
+      if(!auth.user)throw new Error("Сначала войди в аккаунт.");
+      const {data,error}=await db.from("support_messages").insert({
+        thread_id:threadId,user_id:userId,sender_id:auth.user.id,sender_role:"developer",body:text
+      }).select().single();
+      if(error)throw error;
+      return data;
+    },
+
     async uploadMessageAttachment(conversationId, file) {
       const db=requireClient();
       const {data:auth,error:authError}=await db.auth.getUser();
