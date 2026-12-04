@@ -416,7 +416,7 @@
   function renderMessages(){
     const chat=chats.find(c=>c.id===activeId),root=$("messages");root.innerHTML="";closeMessageActions();
     const messages=chat?.messages||[];
-    if(!messages.length){const empty=document.createElement("div");empty.className="messages-empty-state";empty.textContent="Пока нет сообщений. Напиши первым.";root.append(empty);return}
+    if(!messages.length){const empty=document.createElement("div");empty.className="messages-empty-state";empty.textContent=chat?.channel?"Пока нет публикаций в канале.":"Пока нет сообщений. Напиши первым.";root.append(empty);return}
     let previousDay="",previousSender="",previousTime=0;
     messages.forEach(message=>{
       const stamp=message.created_at?new Date(message.created_at):null;
@@ -580,7 +580,7 @@
   }
   let groupModalMode = "create", groupModalConversationId = null;
   async function openGroupModal(mode = "create", chat = null) {
-    if (!remote || !user) { toast("Войди в аккаунт, чтобы создавать группы"); if (remote) showAuth(); return; }
+    if (!remote || !user) { toast("Войди в аккаунт, чтобы создавать группы и каналы"); if (remote) showAuth(); return; }
     groupModalMode = mode;
     groupModalConversationId = chat?.id || null;
     const isChannelCreate = mode === "channel-create";
@@ -647,7 +647,7 @@
         if (activeId === groupModalConversationId) openStormChatInfo();
         toast(added ? (groupModalMode === "channel-add" ? "Подписчики добавлены" : "Участники добавлены") : "Эти пользователи уже добавлены");
       }
-    } catch (error) { toast("Не удалось сохранить группу: " + error.message); }
+    } catch (error) { toast("Не удалось сохранить: " + error.message); }
     finally { button.disabled = false; }
   });
   $("friendsClose").addEventListener("click", () => friendsModal.classList.add("hidden"));
@@ -671,8 +671,9 @@
       chats=rows.map(row=>{
         const other=row.members.filter(m=>m.user_id!==user.id);
         const first=other[0]?.profile;
-        const name=row.kind==="group"?(row.title||"Группа"):((first?.display_name||first?.username||"Новый чат"));
-        return {id:row.id,name,username:row.kind==="group"?"":(first?.username||""),verified:Boolean(first?.verified),avatarUrl:row.kind==="group"?"":(first?.avatar_url||""),group:row.kind==="group",myRole:row.myRole,avatar:name.slice(0,1).toUpperCase(),color:"#527f9f",messages:row.lastMessage?[mapMessage(row.lastMessage)]:[],lastMessage:row.lastMessage?mapMessage(row.lastMessage):null,members:row.members,channel:row.kind==="channel"};
+        const isRoom=row.kind==="group"||row.kind==="channel";
+        const name=isRoom?(row.title||(row.kind==="channel"?"Канал":"Группа")):((first?.display_name||first?.username||"Новый чат"));
+        return {id:row.id,name,username:isRoom?"":(first?.username||""),verified:isRoom?false:Boolean(first?.verified),avatarUrl:isRoom?"":(first?.avatar_url||""),group:row.kind==="group",myRole:row.myRole,avatar:name.slice(0,1).toUpperCase(),color:"#527f9f",messages:row.lastMessage?[mapMessage(row.lastMessage)]:[],lastMessage:row.lastMessage?mapMessage(row.lastMessage):null,members:row.members,channel:row.kind==="channel"};
       });
       renderList();
       if(activeId&&!chats.some(c=>c.id===activeId)){activeId=null;$("chatView").classList.add("hidden");$("emptyState").classList.remove("hidden")}
@@ -781,7 +782,7 @@
     if(bulk){applyDialogBulkAction(bulk.dataset.dialogBulk);return}
     if(event.target.closest("[data-dialog-select-all]")){
       const query=$("searchInput").value.trim().toLocaleLowerCase("ru");
-      const visible=chats.filter(chat=>{const meta=getDialogMeta(chat),last=chatLastMessage(chat),archived=meta.archived,unread=meta.unread===false?false:(meta.unread===true||Number(chat.unread)>0);const matches=filter==="archived"?archived:(!archived&&(filter==="all"||(filter==="unread"&&unread)||(filter==="groups"&&Boolean(chat.group))||(filter==="personal"&&!chat.group&&!chat.channel)));const text=[chat.name,chat.username,last?.body,last?.text,meta.draft].filter(Boolean).join(" ").toLocaleLowerCase("ru");return matches&&text.includes(query)});
+      const visible=chats.filter(chat=>{const meta=getDialogMeta(chat),last=chatLastMessage(chat),archived=meta.archived,unread=meta.unread===false?false:(meta.unread===true||Number(chat.unread)>0);const matches=filter==="archived"?archived:(!archived&&(filter==="all"||(filter==="unread"&&unread)||(filter==="groups"&&Boolean(chat.group))||(filter==="channels"&&Boolean(chat.channel))||(filter==="personal"&&!chat.group&&!chat.channel)));const text=[chat.name,chat.username,last?.body,last?.text,meta.draft].filter(Boolean).join(" ").toLocaleLowerCase("ru");return matches&&text.includes(query)});
       const allSelected=visible.length>0&&visible.every(chat=>selectedDialogIds.has(String(chat.id)));
       visible.forEach(chat=>allSelected?selectedDialogIds.delete(String(chat.id)):selectedDialogIds.add(String(chat.id)));
       renderList();
@@ -1472,7 +1473,7 @@
     const summary=$("stormChatInfoSummary");summary.replaceChildren();
     const avatar=document.createElement("span");avatar.className="storm-info-avatar";avatar.textContent=initials(chat);avatar.style.background=chat.color||"#366caf";
     const copy=document.createElement("div"),name=document.createElement("strong"),subtitle=document.createElement("small");
-    name.textContent=chat.name;subtitle.textContent=chat.group?"Групповой чат":"Личная переписка";copy.append(name,subtitle);summary.append(avatar,copy);
+    name.textContent=chat.name;subtitle.textContent=chat.channel?"Канал вещания":(chat.group?"Групповой чат":"Личная переписка");copy.append(name,subtitle);summary.append(avatar,copy);
     const members=$("stormChatMembers");members.replaceChildren();
     const canManage = chat.group && ["owner","admin"].includes(chat.myRole);
     const canManageChannel = chat.channel && chat.myRole === "owner";
