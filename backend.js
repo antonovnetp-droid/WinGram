@@ -159,7 +159,14 @@
     async registerPasswordAccount(number,password) {
       const normalized=normalizeVirtualNumber(number);
       if(String(password||"").length<10)throw new Error("Пароль должен содержать не менее 10 символов.");
-      return invokePasswordAuth({action:"register",number:normalized,password:String(password)});
+      const result=await invokePasswordAuth({action:"register",number:normalized,password:String(password)});
+      if(!result?.session?.access_token||!result?.session?.refresh_token)throw new Error("Сервер не вернул сессию. Попробуй войти с тем же номером и паролем.");
+      const {data,error}=await requireClient().auth.setSession({
+        access_token:result.session.access_token,
+        refresh_token:result.session.refresh_token
+      });
+      if(error)throw error;
+      return data;
     },
     async setAnonymousPassword(password) {
       if(String(password||"").length<10)throw new Error("Пароль должен содержать не менее 10 символов.");
