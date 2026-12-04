@@ -7,7 +7,7 @@ The project includes a web adaptation of selected interface structures from Tele
 
 ## Current implementation
 
-- StormGram-style appearance settings with five palettes reconstructed from the supplied APK theme resources, plus local chat density and message text-size preferences.
+- StormGram-style appearance settings with five palettes, custom accent and conversation-background colors, chat density and message text-size controls; preferences sync to the signed-in account.
 - Chat information dialog with member list, and message actions for editing/deleting own messages, emoji reactions, and private media uploads.
 
 
@@ -19,7 +19,7 @@ The project includes a web adaptation of selected interface structures from Tele
 - StormGram-inspired dark UI skin based on the `night.attheme` palette from the supplied source archive, applied across the chat list, conversation, composer, account menu, authentication, friends, gifts, profile, wallet, NFT-style collectibles and Creator Console.
 - Anonymous WinGram account registration with a server-generated unique +888 account number (no phone or SMS; requires Anonymous Sign-Ins enabled in Supabase).
 - Phone-number sign-up/sign-in with searchable country picker (flags and calling codes, including North Korea +850) and SMS OTP verification (requires an SMS provider configured in Supabase).
-- Email/password fallback for existing accounts.
+- Email/password registration and sign-in for email accounts, password sign-in for phone accounts, password reset by email, and password setup from account settings.
 - Profiles, conversation membership and message history stored in Supabase.
 - Realtime message inserts through Supabase Realtime.
 - Friend-only gift sending, a Telegram-inspired gift picker, rarity categories, and a received-gift collection.
@@ -27,8 +27,8 @@ The project includes a web adaptation of selected interface structures from Tele
 - Wallet-style dashboard with demo account identity, asset overview and activity tab. Add/send/swap controls explain that real transactions are unavailable; it never connects to a blockchain or holds funds.
 - Demo collectible shop with local demo-Star balance and purchase buttons; items are browser-local collectibles, not on-chain NFTs and have no monetary value.
 - Multiple anonymous account sessions on one browser profile, with a local account switcher.
-- Creator Console with server-checked account statistics and verified-badge management.
-- Creator Console can grant or deduct internal demo Stars and TON DEMO units for a selected account; each change is server-authorized and recorded in a private audit ledger. Users can view their own demo balances and recent history. These balances have no monetary value and are not connected to Telegram Stars, TON blockchain, wallets, or payments.
+- Server-authorized Admin Console with command history, account search, statistics, user verification, role listing and an audit log. Creator can grant or revoke Admin and Moderator roles; role checks are performed by private server-side tables and RPCs, not editable profile metadata.
+- Creator-only tools can grant or deduct internal demo Stars and TON DEMO units for a selected account or through console commands; each change is server-authorized and recorded in a private audit ledger. Users can view their own demo balances and recent history. These balances have no monetary value and are not connected to Telegram Stars, TON blockchain, wallets, or payments.
 - Row Level Security policies for profile, conversation, membership and message access.
 - Local demo mode remains available when Supabase configuration is absent.
 
@@ -50,7 +50,7 @@ The browser config file `backend-config.js` contains only the Supabase project U
 
 ## Limitations
 
-Anonymous +888 accounts are tied to the current browser session and cannot be recovered after sign-out, cleared site data, or switching devices unless an identity-recovery method is added. +888 is an internal WinGram account identifier, not a real phone prefix. Enable CAPTCHA/rate limiting before public launch. This is an early functional foundation, not a production-ready messenger. Direct chats and text messages are connected. Group management, calls, file uploads, push notifications, paid gifts/payments, blockchain wallet integration, on-chain NFTs, moderation, account recovery hardening, and advanced production administration are not implemented. Multi-account sessions are browser-local and subject to Supabase Auth rate limits. WinGram gifts are currently free catalog items and are not Telegram assets. Email confirmation and redirect URLs must be configured in Supabase Auth. Review RLS and operational security before inviting users.
+Anonymous +888 accounts are tied to the current browser session and cannot be recovered after sign-out, cleared site data, or switching devices until the user adds a verified email and password. +888 is an internal WinGram account identifier, not a real phone prefix. Enable CAPTCHA/rate limiting before public launch. This is an early functional foundation, not a production-ready messenger. Direct chats, text messages, private file uploads and basic admin commands are connected. Group management, calls, push notifications, paid gifts/payments, blockchain wallet integration, on-chain NFTs, account suspension/ban workflows, appeals and production-grade account recovery are not implemented. Multi-account sessions are browser-local and subject to Supabase Auth rate limits. WinGram gifts are currently free catalog items and are not Telegram assets. Email confirmation, password recovery email delivery and redirect URLs must be configured in Supabase Auth. Review RLS and operational security before inviting users.
 
 
 ## Telegram Android source adaptation
