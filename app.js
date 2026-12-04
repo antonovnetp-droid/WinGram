@@ -35,7 +35,7 @@
   const remote = Boolean(backend?.isConfigured());
   let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, reactionChannel = null, friendChannel = null, friendsData = { friends: [], incoming: [], outgoing: [] }, friendSearchSequence = 0, authMode = "login", creatorAccess = false, giftRecipient = null, selectedGiftCode = "";
   let dialogSelectionMode=false;
-  let supportThreadId=null,creatorSupportSelectedId=null,creatorSupportSelectedUserId=null;
+  let supportThreadId=null,supportChannel=null,creatorSupportSelectedId=null,creatorSupportSelectedUserId=null;
   const selectedDialogIds=new Set();
   function loadDemo(){try{return JSON.parse(localStorage.getItem("wingram-demo-chats")) || seed}catch{return seed}}
   function persistDemo(){try{localStorage.setItem("wingram-demo-chats",JSON.stringify(chats))}catch{}}
@@ -50,6 +50,7 @@
     if(channel){await backend.unsubscribe(channel);channel=null}
     if(reactionChannel){await backend.unsubscribe(reactionChannel);reactionChannel=null}
     if(friendChannel){await backend.unsubscribe(friendChannel);friendChannel=null}
+    if(supportChannel){await backend.unsubscribe(supportChannel);supportChannel=null}
   }
   function renderAccountSwitcher(){
     if(!remote)return;
@@ -1016,6 +1017,8 @@
     $("supportMessageInput").disabled=true;$("supportSendButton").disabled=true;
     try{
       const thread=await backend.getOrCreateSupportThread();supportThreadId=thread.id;
+      if(supportChannel)await backend.unsubscribe(supportChannel);
+      supportChannel=backend.subscribeToSupportMessages(supportThreadId,()=>{if(!$("supportModal").classList.contains("hidden"))void refreshSupportChat().catch(error=>toast("Не удалось обновить чат: "+error.message))});
       await refreshSupportChat();
       $("supportMessageInput").disabled=false;$("supportSendButton").disabled=false;$("supportMessageInput").focus();
     }catch(error){$("supportMessages").textContent="Не удалось открыть поддержку: "+error.message;toast("Ошибка поддержки: "+error.message)}
@@ -1187,7 +1190,7 @@
   $("nftClose").addEventListener("click",()=>$("nftModal").classList.add("hidden"));
   $("nftModal").addEventListener("click",event=>{if(event.target===$("nftModal"))$("nftModal").classList.add("hidden")});
   $("giftClose").addEventListener("click",()=>giftModal.classList.add("hidden"));
-  $("supportClose").addEventListener("click",()=> $("supportModal").classList.add("hidden"));
+  $("supportClose").addEventListener("click",async()=>{$("supportModal").classList.add("hidden");if(supportChannel){await backend.unsubscribe(supportChannel);supportChannel=null}});
   $("supportModal").addEventListener("click",event=>{if(event.target===$("supportModal"))$("supportModal").classList.add("hidden")});
   $("creatorClose").addEventListener("click",()=> $("creatorModal").classList.add("hidden"));
   $("creatorModal").addEventListener("click",event=>{if(event.target===$("creatorModal"))$("creatorModal").classList.add("hidden")});
