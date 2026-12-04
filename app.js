@@ -35,6 +35,7 @@
   const remote = Boolean(backend?.isConfigured());
   let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, reactionChannel = null, friendChannel = null, friendsData = { friends: [], incoming: [], outgoing: [] }, friendSearchSequence = 0, authMode = "login", creatorAccess = false, giftRecipient = null, selectedGiftCode = "";
   let dialogSelectionMode=false;
+  let supportThreadId=null,creatorSupportSelectedId=null,creatorSupportSelectedUserId=null;
   const selectedDialogIds=new Set();
   function loadDemo(){try{return JSON.parse(localStorage.getItem("wingram-demo-chats")) || seed}catch{return seed}}
   function persistDemo(){try{localStorage.setItem("wingram-demo-chats",JSON.stringify(chats))}catch{}}
@@ -751,6 +752,7 @@
       try{await clearAccountChannels();const data=await backend.addAdditionalAnonymousAccount(displayName);await applySession(data.session);closeMainMenu();toast("Дополнительный аккаунт создан")}
       catch(error){toast("Не удалось создать аккаунт: "+error.message)}
     }
+    else if(action==="support"){void openSupportChat();}
     else if(action==="newgroup")toast("Создание групп пока не подключено");
     else if(action==="invite")toast("Приглашения друзей пока в разработке");
     else if(action==="calls")toast("Звонки появятся после подключения аудио- и видеосвязи");
@@ -760,7 +762,7 @@
     else if(action==="gifts"){openProfileTab("gifts");}
     else if(action==="wallet"){openWallet("overview");}
     else if(action==="nft"){void openNftCollection();}
-    else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Creator Console");return;}try{creatorAccess=await backend.isCreator();if(!creatorAccess){toast("У этого аккаунта нет прав Creator");return;}$("creatorModal").classList.remove("hidden");void refreshCreatorConsole();}catch(error){toast("Не удалось проверить права Creator: "+error.message);}}
+    else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Creator Console");return;}try{creatorAccess=await backend.isCreator();if(!creatorAccess){toast("У этого аккаунта нет прав Creator");return;}$("creatorModal").classList.remove("hidden");void refreshCreatorConsole();void refreshCreatorSupportInbox();}catch(error){toast("Не удалось проверить права Creator: "+error.message);}}
     else if(action==="settings")openStormSettings("appearance");
     else if(action==="about")$("aboutModal").classList.remove("hidden");
   },true);
@@ -985,6 +987,91 @@
       await loadCreatorUsers($("creatorUserSearch").value.trim());
     }catch(error){toast("Не удалось загрузить Creator Console: "+error.message)}
   }
+  function renderSupportMessages(root,rows,creatorView=false){
+    root.replaceChildren();
+    if(!rows.length){const empty=document.createElement("p");empty.className="creator-note";empty.textContent="Пока нет сообщений. Напиши первый вопрос.";root.append(empty);return}
+    rows.forEach(row=>{
+      const bubble=document.createElement("article");
+      bubble.className="support-bubble "+(row.sender_role==="user"?"support-bubble-user":row.sender_role==="developer"?"support-bubble-developer":"");
+      const label=document.createElement("strong");label.className="support-bubble-label";
+      label.textContent=row.sender_role==="user"?"Пользователь":row.sender_role==="developer"?"Команда WinGram":"ИИ WinGram";
+      const body=document.createElement("div");body.className="support-bubble-body";body.textContent=row.body||"";
+      const time=document.createElement("small");time.className="support-bubble-time";time.textContent=row.created_at?timeOf(row.created_at):"";
+      bubble.append(label,body,time);
+      if(row.is_spam){const spam=document.createElement("small");spam.className="support-spam-label";spam.textContent="SpamBlock · отмечено";bubble.append(spam)}
+      root.append(bubble);
+    });
+    root.scrollTop=root.scrollHeight;
+  }
+  async function refreshSupportChat(){
+    if(!supportThreadId)return;
+    const rows=await backend.listSupportMessages(supportThreadId);
+    renderSupportMessages($("supportMessages"),rows);
+  }
+  async function openSupportChat(){
+    if(!remote||!user){toast("Войди в аккаунт, чтобы написать команде разработчиков");if(remote)showAuth();return}
+    $("supportModal").classList.remove("hidden");
+    $("supportMessages").replaceChildren();
+    const loading=document.createElement("p");loading.className="creator-note";loading.textContent="Открываем личное обращение…";$("supportMessages").append(loading);
+    $("supportMessageInput").disabled=true;$("supportSendButton").disabled=true;
+    try{
+      const thread=await backend.getOrCreateSupportThread();supportThreadId=thread.id;
+      await refreshSupportChat();
+      $("supportMessageInput").disabled=false;$("supportSendButton").disabled=false;$("supportMessageInput").focus();
+    }catch(error){$("supportMessages").textContent="Не удалось открыть поддержку: "+error.message;toast("Ошибка поддержки: "+error.message)}
+  }
+  $("supportMessageForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const input=$("supportMessageInput"),button=$("supportSendButton"),value=input.value.trim();
+    if(!value||!supportThreadId||button.disabled)return;
+    button.disabled=true;input.disabled=true;button.textContent="Отправка…";
+    try{
+      const result=await backend.sendSupportMessage(supportThreadId,value);
+      input.value="";
+      await refreshSupportChat();
+      if(result.aiError)toast("Сообщение сохранено. ИИ пока не ответил: "+result.aiError);
+      else if(result.spamBlocked)toast("SpamBlock остановил повторное или слишком частое сообщение.");
+    }catch(error){toast("Не удалось отправить сообщение: "+error.message);try{await refreshSupportChat()}catch{}}
+    finally{button.disabled=false;input.disabled=false;button.textContent="Отправить";input.focus()}
+  });
+  async function refreshCreatorSupportInbox(){
+    const root=$("creatorSupportThreads");if(!root)return;
+    root.replaceChildren();const loading=document.createElement("p");loading.className="creator-note";loading.textContent="Загружаем обращения…";root.append(loading);
+    try{
+      const threads=await backend.creatorListSupportThreads();root.replaceChildren();
+      if(!threads.length){const empty=document.createElement("p");empty.className="creator-note";empty.textContent="Пока обращений нет.";root.append(empty);return}
+      threads.forEach(thread=>{
+        const button=document.createElement("button");button.type="button";button.className="creator-support-thread"+(thread.id===creatorSupportSelectedId?" active":"");
+        const name=document.createElement("strong");name.textContent=thread.profile?.display_name||thread.profile?.username||thread.profile?.virtual_number||"Пользователь";
+        const detail=document.createElement("small");detail.textContent=(thread.profile?.username?"@"+thread.profile.username+" · ":"")+(thread.status==="closed"?"Закрыто":"Открыто")+" · "+timeOf(thread.updated_at);
+        button.append(name,detail);button.addEventListener("click",()=>void openCreatorSupportThread(thread));
+        root.append(button);
+      });
+    }catch(error){root.replaceChildren();const message=document.createElement("p");message.className="creator-note";message.textContent="Ошибка загрузки: "+error.message;root.append(message)}
+  }
+  async function openCreatorSupportThread(thread){
+    creatorSupportSelectedId=thread.id;creatorSupportSelectedUserId=thread.user_id;
+    $("creatorSupportReplyInput").disabled=false;$("creatorSupportReplyButton").disabled=false;
+    await refreshCreatorSupportInbox();
+    await refreshCreatorSupportMessages();
+  }
+  async function refreshCreatorSupportMessages(){
+    if(!creatorSupportSelectedId)return;
+    const rows=await backend.creatorListSupportMessages(creatorSupportSelectedId);
+    renderSupportMessages($("creatorSupportMessages"),rows,true);
+  }
+  $("creatorSupportRefresh").addEventListener("click",()=>void refreshCreatorSupportInbox());
+  $("creatorSupportReplyForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const input=$("creatorSupportReplyInput"),button=$("creatorSupportReplyButton"),value=input.value.trim();
+    if(!value||!creatorSupportSelectedId||!creatorSupportSelectedUserId)return;
+    button.disabled=true;input.disabled=true;
+    try{
+      await backend.creatorReplySupport(creatorSupportSelectedId,creatorSupportSelectedUserId,value);
+      input.value="";await refreshCreatorSupportMessages();await refreshCreatorSupportInbox();toast("Ответ отправлен пользователю.");
+    }catch(error){toast("Не удалось отправить ответ: "+error.message)}
+    finally{button.disabled=false;input.disabled=false;input.focus()}
+  });
   $("creatorUserSearch").addEventListener("input",()=>void loadCreatorUsers($("creatorUserSearch").value));
   function premiumStorageKey(){return "wingram-premium-demo-v1:"+String(user?.id||"guest")}
   function isPremiumDemoActive(){try{return localStorage.getItem(premiumStorageKey())==="active"}catch{return false}}
@@ -1100,6 +1187,8 @@
   $("nftClose").addEventListener("click",()=>$("nftModal").classList.add("hidden"));
   $("nftModal").addEventListener("click",event=>{if(event.target===$("nftModal"))$("nftModal").classList.add("hidden")});
   $("giftClose").addEventListener("click",()=>giftModal.classList.add("hidden"));
+  $("supportClose").addEventListener("click",()=> $("supportModal").classList.add("hidden"));
+  $("supportModal").addEventListener("click",event=>{if(event.target===$("supportModal"))$("supportModal").classList.add("hidden")});
   $("creatorClose").addEventListener("click",()=> $("creatorModal").classList.add("hidden"));
   $("creatorModal").addEventListener("click",event=>{if(event.target===$("creatorModal"))$("creatorModal").classList.add("hidden")});
   giftModal.addEventListener("click",event=>{if(event.target===giftModal)giftModal.classList.add("hidden")});
