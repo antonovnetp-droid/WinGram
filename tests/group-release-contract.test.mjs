@@ -5,39 +5,44 @@ import { readFileSync } from "node:fs";
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const backend = readFileSync(new URL("../backend.js", import.meta.url), "utf8");
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const migration = readFileSync(new URL("../supabase/migrations/20261204134355_wingram_group_details_and_invites.sql", import.meta.url), "utf8");
-const lockingMigration = readFileSync(new URL("../supabase/migrations/20261204135144_wingram_group_membership_locking.sql", import.meta.url), "utf8");
-const avatarMigration = readFileSync(new URL("../supabase/migrations/20261204135246_wingram_group_avatar_path_validation.sql", import.meta.url), "utf8");
+const groupMigration = readFileSync(new URL("../supabase/migrations/20261204150000_wingram_groups.sql", import.meta.url), "utf8");
+const hardeningMigration = readFileSync(new URL("../supabase/migrations/20261204152000_wingram_group_rpc_hardening.sql", import.meta.url), "utf8");
+const tableWriteMigration = readFileSync(new URL("../supabase/migrations/20261204154000_wingram_group_table_write_hardening.sql", import.meta.url), "utf8");
+const roleMigration = readFileSync(new URL("../supabase/migrations/20261204160000_wingram_group_roles.sql", import.meta.url), "utf8");
+const deleteMigration = readFileSync(new URL("../supabase/migrations/20261204170000_wingram_group_owner_delete.sql", import.meta.url), "utf8");
+const avatarMigration = readFileSync(new URL("../supabase/migrations/20261204133000_wingram_profile_avatars.sql", import.meta.url), "utf8");
 
-test("group settings controls exist and are wired", () => {
-  for (const id of ["groupDescriptionInput","groupAvatarInput","groupAvatarRemove","groupEditDetailsButton","groupInviteButton","groupPickerHeading"]) {
+test("group creation and management controls are wired", () => {
+  assert.match(html, /data-menu-action="newgroup"/);
+  for (const id of ["groupModal", "groupModalForm", "groupFriendPicker", "groupAddMembersButton", "groupLeaveButton", "groupDeleteButton"]) {
     assert.match(html, new RegExp('id="' + id + '"'));
-    assert.ok(app.includes('$("' + id + '")'), "missing app binding for " + id);
   }
-});
-
-test("group client calls server-authorized RPCs", () => {
-  for (const method of ["updateGroupDetails","createGroupInvite","joinGroupByInvite","revokeGroupInvite","uploadGroupAvatar"]) {
+  for (const method of ["createGroupConversation", "addGroupMembers", "removeGroupMember", "leaveGroup", "deleteGroupConversation", "renameGroup", "setGroupMemberRole"]) {
     assert.ok(backend.includes(method), "missing backend method " + method);
   }
-  for (const rpc of ["update_group_details","create_group_invite","join_group_by_invite"]) assert.ok(backend.includes('"' + rpc + '"'));
+  assert.ok(app.includes('openGroupModal("create")'));
+  assert.ok(app.includes("backend.createGroupConversation(title, selected)"));
 });
 
-test("invite migration stores only token hashes and enforces membership limits", () => {
-  assert.match(migration, /token_hash text not null unique/);
-  assert.match(migration, /extensions\.digest\(v_token,'sha256'\)/);
-  assert.match(migration, /expires_at<=now\(\)/);
-  assert.match(migration, /v_count>=100/);
-  assert.match(migration, /private\.wingram_has_admin_role/);
-  assert.match(migration, /enable row level security/);
-  assert.match(lockingMigration, /for update/);
-  assert.match(lockingMigration, /v_count>=100/);
+test("group creation validates friendship and membership cap server-side", () => {
+  assert.match(groupMigration, /fr.status\s*=\s*'accepted'/);
+  assert.match(groupMigration, /не более 100 участников/);
+  assert.match(hardeningMigration, /security definer/);
+  assert.match(hardeningMigration, /private\.wingram_has_admin_role/);
+});
+
+test("browser clients cannot directly mutate conversation membership or metadata", () => {
+  assert.match(tableWriteMigration, /revoke insert, update, delete on table public\.conversation_members from anon, authenticated/);
+  assert.match(tableWriteMigration, /revoke insert, update, delete on table public\.conversations from anon, authenticated/);
+});
+
+test("group role changes and deletion are owner-controlled", () => {
+  assert.match(roleMigration, /v_actor_role<>'owner'/);
+  assert.match(deleteMigration, /v_role is distinct from 'owner'/);
+  assert.match(deleteMigration, /delete from public\.conversations/);
+});
+
+test("avatar storage is restricted to user-owned folders", () => {
   assert.match(avatarMigration, /storage\.objects/);
-  assert.match(avatarMigration, /\[0-9a-fA-F-\]\{36\}/);
-});
-
-test("invite redemption is processed after authentication and removes token from URL", () => {
-  assert.ok(app.includes('searchParams.get("join")'));
-  assert.ok(app.includes('searchParams.delete("join")'));
-  assert.ok(app.includes("backend.joinGroupByInvite(inviteToken)"));
+  assert.match(avatarMigration, /storage\.foldername\(name\)/);
 });

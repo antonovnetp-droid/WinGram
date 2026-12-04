@@ -85,6 +85,9 @@
             <button class="menu-item" type="button" data-menu-action="newgroup">
               <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.5 2.5-5.3 6-5.3s5.5 1.8 6 5.3M17 8v6m-3-3h6"/></svg></span><span>Новая группа</span>
             </button>
+            <button class="menu-item" type="button" data-menu-action="newchannel">
+              <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v4m4-7v10m4-13v16m4-13v10m4-7v4"/></svg></span><span>Новый канал</span>
+            </button>
             <button class="menu-item" type="button" data-menu-action="contacts">
               <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.5 2.5-5.3 6-5.3s5.5 1.8 6 5.3"/><path d="M17 5.5a3 3 0 0 1 0 5.8M18 15c2 .7 3 2.2 3.3 4.5"/></svg></span><span>Контакты</span>
             </button>
@@ -132,6 +135,7 @@
         <button class="filter-tab active" type="button" data-filter="all" aria-pressed="true">Все</button>
         <button class="filter-tab" type="button" data-filter="personal" aria-pressed="false">Личные</button>
         <button class="filter-tab" type="button" data-filter="groups" aria-pressed="false">Группы</button>
+        <button class="filter-tab" type="button" data-filter="channels" aria-pressed="false">Каналы</button>
         <button class="filter-tab" type="button" data-filter="unread" aria-pressed="false">Непрочитанные</button>
         <button class="filter-tab" type="button" data-filter="archived" aria-pressed="false">Архив</button>
         <button class="filter-tab friends-filter-tab" type="button" id="friendsButton">Друзья</button>
@@ -278,7 +282,7 @@
         <div><h2 id="groupModalTitle">Новая группа</h2><p id="groupModalSubtitle">Выбери друзей, которых хочешь пригласить</p></div>
         <button class="gift-close" id="groupModalClose" type="button" aria-label="Закрыть">×</button>
       </header>
-      <label class="group-name-field" id="groupNameField" for="groupNameInput">Название группы
+      <label class="group-name-field" id="groupNameField" for="groupNameInput">Название
         <input id="groupNameInput" type="text" maxlength="80" placeholder="Например, Команда" required>
       </label>
       <div class="group-picker-heading">Друзья</div>

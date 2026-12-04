@@ -64,11 +64,11 @@
     if(data?.error)throw new Error(data.error);
     return data;
   };
-  const storeAccount=(user,profile=null)=>{
+  const storeAccount=(user,profile=null,storageKey=activeStorageKey)=>{
     if(!user?.id)return;
     const rows=readAccountIndex(),meta=user.user_metadata||{};
-    const item={id:user.id,storageKey:activeStorageKey,name:String(profile?.display_name||meta.display_name||"WinGram").slice(0,60),username:profile?.username||meta.username||"",avatarUrl:profile?.avatar_url||"",virtualNumber:profile?.virtual_number||""};
-    writeAccountIndex([item,...rows.filter(row=>row.storageKey!==activeStorageKey)]);
+    const item={id:user.id,storageKey,name:String(profile?.display_name||meta.display_name||"WinGram").slice(0,60),username:profile?.username||meta.username||"",avatarUrl:profile?.avatar_url||"",virtualNumber:profile?.virtual_number||""};
+    writeAccountIndex([item,...rows.filter(row=>row.storageKey!==storageKey)]);
   };
   window.WinGramBackend = Object.freeze({
     isConfigured: () => Boolean(client),
@@ -86,6 +86,30 @@
       if(!data.user?.is_anonymous||!data.session)throw new Error("Не удалось создать дополнительный аккаунт.");
       client=nextClient;activeStorageKey=storageKey;try{localStorage.setItem(ACTIVE_ACCOUNT_KEY,storageKey)}catch{}
       storeAccount(data.user,{display_name:name});attachAuthListener();return data;
+    },
+    async addAdditionalPasswordAccount(number,password,displayName,username){
+      const normalized=normalizeVirtualNumber(number);
+      const name=String(displayName||"").trim().slice(0,60);
+      const handle=String(username||"").trim().replace(/^@/,"").toLowerCase();
+      if(!name)throw new Error("Укажи имя нового аккаунта.");
+      if(!/^[A-Za-z0-9_]{3,24}$/.test(handle))throw new Error("Username должен содержать 3–24 символа: латинские буквы, цифры или _.");
+      if(String(password||"").length<10)throw new Error("Пароль должен содержать не менее 10 символов.");
+      const storageKey="wingram-auth-"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+      const nextClient=makeClient(storageKey);if(!nextClient)throw new Error("Supabase не настроен.");
+      const {data:result,error:invokeError}=await nextClient.functions.invoke("wingram-password-auth",{
+        body:{action:"register",number:normalized,password:String(password),display_name:name,username:handle}
+      });
+      if(invokeError){
+        let message=invokeError.message||"Не удалось зарегистрировать дополнительный аккаунт.";
+        try{const response=invokeError.context;if(response?.json){const payload=await response.json();if(payload?.error)message=payload.error;}}catch{}
+        throw new Error(message);
+      }
+      if(result?.error)throw new Error(result.error);
+      if(!result?.session?.access_token||!result?.session?.refresh_token)throw new Error("Сервер не вернул сессию нового аккаунта.");
+      const {data,error}=await nextClient.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});
+      if(error)throw error;
+      storeAccount(data.user,{display_name:name,username:handle,virtual_number:normalized},storageKey);
+      return {user:data.user,session:data.session,storageKey};
     },
     async switchAccount(storageKey){
       if(!readAccountIndex().some(row=>row.storageKey===storageKey))throw new Error("Этот аккаунт не найден в списке устройства.");
@@ -359,6 +383,52 @@
       });
       if (error) throw error;
       return data;
+    },
+    async createChannel(title, memberIds = []) {
+      const value = String(title || "").trim();
+      if (!value || value.length > 80) throw new Error("Название канала должно содержать от 1 до 80 символов.");
+      const { data, error } = await requireClient().rpc("create_channel", {
+        p_title: value,
+        p_member_ids: [...new Set(memberIds)]
+      });
+      if (error) throw error;
+      return data;
+    },
+    async renameChannel(conversationId, title) {
+      const value = String(title || "").trim();
+      if (!value || value.length > 80) throw new Error("Название канала должно содержать от 1 до 80 символов.");
+      const { data, error } = await requireClient().rpc("rename_channel", {
+        p_conversation_id: conversationId,
+        p_title: value
+      });
+      if (error) throw error;
+      return data === true;
+    },
+    async addChannelSubscribers(conversationId, memberIds = []) {
+      const { data, error } = await requireClient().rpc("add_channel_subscribers", {
+        p_conversation_id: conversationId,
+        p_member_ids: [...new Set(memberIds)]
+      });
+      if (error) throw error;
+      return Number(data) || 0;
+    },
+    async removeChannelSubscriber(conversationId, memberId) {
+      const { data, error } = await requireClient().rpc("remove_channel_subscriber", {
+        p_conversation_id: conversationId,
+        p_member_id: memberId
+      });
+      if (error) throw error;
+      return data === true;
+    },
+    async leaveChannel(conversationId) {
+      const { data, error } = await requireClient().rpc("leave_channel", { p_conversation_id: conversationId });
+      if (error) throw error;
+      return data === true;
+    },
+    async deleteChannel(conversationId) {
+      const { data, error } = await requireClient().rpc("delete_channel", { p_conversation_id: conversationId });
+      if (error) throw error;
+      return data === true;
     },
     async addGroupMembers(conversationId, memberIds = []) {
       const { data, error } = await requireClient().rpc("add_group_members", {
