@@ -360,6 +360,26 @@
       if (error) throw error;
       return data;
     },
+    async createChannel(title, memberIds = []) {
+      const value = String(title || "").trim();
+      if (!value || value.length > 80) throw new Error("Название канала должно содержать от 1 до 80 символов.");
+      const { data, error } = await requireClient().rpc("create_channel", {
+        p_title: value,
+        p_member_ids: [...new Set(memberIds)]
+      });
+      if (error) throw error;
+      return data;
+    },
+    async renameChannel(conversationId, title) {
+      const value = String(title || "").trim();
+      if (!value || value.length > 80) throw new Error("Название канала должно содержать от 1 до 80 символов.");
+      const { data, error } = await requireClient().rpc("rename_channel", {
+        p_conversation_id: conversationId,
+        p_title: value
+      });
+      if (error) throw error;
+      return data === true;
+    },
     async addGroupMembers(conversationId, memberIds = []) {
       const { data, error } = await requireClient().rpc("add_group_members", {
         p_conversation_id: conversationId,
