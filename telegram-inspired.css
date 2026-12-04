@@ -391,3 +391,31 @@ body:has(#mainMenu:not(.hidden))::before{content:"";position:fixed;inset:0;z-ind
 .message-media-viewer-close{position:absolute;top:12px;right:14px;width:42px;height:42px;border:0;border-radius:50%;background:#ffffff20;color:#fff;font-size:28px;cursor:pointer}
 @media(hover:none){.message-more-button{opacity:1}}
 @media(max-width:600px){.messages{padding:10px 9px 14px}.message{max-width:88%;padding:7px 9px 6px}.message-attachment-image{max-height:290px}.message-context-menu{min-width:175px}.message-media-viewer{padding:48px 6px 8px}}
+
+
+/* Telegram Android DialogCell-style dialog list states — WinGram web adaptation, 2026-12-04. */
+.filter-tabs{display:flex;gap:4px;padding:0 10px 9px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.filter-tabs::-webkit-scrollbar{display:none}
+.filter-tab{flex:0 0 auto;min-width:max-content;padding:8px 11px;font-size:12px;white-space:nowrap}
+.filter-tab.friends-filter-tab{margin-left:auto;background:transparent;color:var(--accent);border:1px solid var(--line)}
+.filter-tab.friends-filter-tab:hover{background:#ffffff0b}
+.chat-item{position:relative;min-width:0;padding-right:42px}
+.chat-item.is-muted .chat-name{color:var(--muted)}
+.chat-item.is-archived{opacity:.94}
+.chat-top{min-width:0}
+.chat-name{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chat-row-badges{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;margin-left:auto}
+.chat-type-badge{padding:2px 5px;border-radius:5px;background:#ffffff10;color:var(--muted);font-size:9px;font-weight:650}
+.chat-state-icon{color:var(--muted);font-size:12px;line-height:1}
+.chat-time{flex:0 0 auto;margin-left:4px}
+.chat-preview{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-draft-label{color:#e58a8a;font-weight:700}
+.chat-out-prefix{color:var(--muted)}
+.dialog-more-button{position:absolute;right:7px;top:50%;width:30px;height:34px;transform:translateY(-50%);border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:19px;opacity:0;cursor:pointer}
+.chat-item:hover .dialog-more-button,.dialog-more-button:focus-visible{opacity:1}
+.dialog-more-button:hover{background:#ffffff12;color:var(--text)}
+.dialog-context-menu{position:absolute;z-index:15;top:calc(50% - 8px);right:35px;display:grid;min-width:175px;padding:5px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);box-shadow:0 9px 28px #0006}
+.dialog-context-action{min-height:36px;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:var(--text);text-align:left;font-size:12px;cursor:pointer}
+.dialog-context-action:hover,.dialog-context-action:focus-visible{background:#ffffff12}
+@media(hover:none){.dialog-more-button{opacity:1}}
+@media(max-width:760px){.filter-tabs{padding-left:8px;padding-right:8px}.filter-tab{padding:8px 10px}.chat-item{padding-right:40px}.dialog-more-button{opacity:1}}
