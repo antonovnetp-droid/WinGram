@@ -169,10 +169,10 @@
       if(error)throw error;
       return data;
     },
-    async registerPasswordAccount(number,password) {
+    async registerPasswordAccount(number,password,displayName,username) {
       const normalized=normalizeVirtualNumber(number);
       if(String(password||"").length<10)throw new Error("Пароль должен содержать не менее 10 символов.");
-      const result=await invokePasswordAuth({action:"register",number:normalized,password:String(password)});
+      const result=await invokePasswordAuth({action:"register",number:normalized,password:String(password),display_name:String(displayName||""),username:String(username||"")});
       if(!result?.session?.access_token||!result?.session?.refresh_token)throw new Error("Сервер не вернул сессию. Попробуй войти с тем же номером и паролем.");
       const {data,error}=await requireClient().auth.setSession({
         access_token:result.session.access_token,
@@ -212,12 +212,12 @@
       if(error)throw error;
       return data||null;
     },
-    async adminCreateAccount(number,password,displayName) {
+    async adminCreateAccount(number,password,displayName,username) {
       if(!(await this.isAdmin()))throw new Error("Нет доступа к административной консоли.");
       const role=await this.getAdminRole();
       const creator=await this.isCreator();
       if(!creator&&role!=="admin")throw new Error("Создавать аккаунты может только Creator или Admin.");
-      const result=await invokePasswordAuth({action:"admin_create",number:String(number||""),password:String(password||""),display_name:String(displayName||"")});
+      const result=await invokePasswordAuth({action:"admin_create",number:String(number||""),password:String(password||""),display_name:String(displayName||""),username:String(username||"")});
       return result?.user||result;
     },
     async adminCommand(command) {
