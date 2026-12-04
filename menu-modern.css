@@ -233,3 +233,20 @@ body:has(#mainMenu:not(.hidden))::before {
   .main-menu, body:has(#mainMenu:not(.hidden))::before { animation: none; }
   .menu-item, .menu-account, .menu-account-arrow { transition: none; }
 }
+
+/* Keep the header hamburger crisp: the button already contains an SVG icon. */
+.menu-btn::before { display: none !important; content: none !important; }
+.menu-btn svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 1;
+  filter: none;
+  transform: none;
+  shape-rendering: geometricPrecision;
+}
