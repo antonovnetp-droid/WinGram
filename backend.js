@@ -141,14 +141,11 @@
       if (error) throw error;
       return data;
     },
-    async signInPassword(identifier, password) {
-      const value=String(identifier||"").trim();
-      if(!value||!password)throw new Error("Укажи email или телефон и пароль.");
-      const credentials=value.includes("@")
-        ? {email:value.toLowerCase(),password}
-        : {phone:value.replace(/[\\s().-]/g,""),password};
-      if(credentials.phone&&!/^\\+[1-9]\\d{7,14}$/.test(credentials.phone))throw new Error("Телефон вводи в международном формате, например +37060000000.");
-      const {data,error}=await requireClient().auth.signInWithPassword(credentials);
+    async signInPassword(phone, password) {
+      const normalized=String(phone||"").replace(/[\s().-]/g,"");
+      if(!normalized||!password)throw new Error("Укажи номер телефона и пароль.");
+      if(!/^\+[1-9]\d{7,14}$/.test(normalized))throw new Error("Введи номер в международном формате, например +37060000000.");
+      const {data,error}=await requireClient().auth.signInWithPassword({phone:normalized,password});
       if(error)throw error;
       return data;
     },
