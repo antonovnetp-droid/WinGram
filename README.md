@@ -70,7 +70,7 @@ The browser config file `backend-config.js` contains only the Supabase project U
 
 ## Limitations
 
-Anonymous +888 accounts are tied to the current browser session and cannot be recovered after sign-out, cleared site data, or switching devices. They do not support phone/password sign-in because +888 is an internal WinGram account identifier, not a real phone prefix. For a recoverable account, register and verify a real phone number with SMS. Enable CAPTCHA/rate limiting before public launch. This is an early functional foundation, not a production-ready messenger. Direct chats, text messages, private file uploads and basic admin commands are connected. Group management, calls, push notifications, paid gifts/payments, blockchain wallet integration, on-chain NFTs, account suspension/ban workflows, appeals and production-grade account recovery are not implemented. Multi-account sessions are browser-local and subject to Supabase Auth rate limits. WinGram gifts are currently free catalog items and are not Telegram assets. Configure an SMS provider and phone authentication in Supabase Auth before enabling phone sign-in for users. Review RLS and operational security before inviting users.
+Anonymous +888 accounts are tied to the current browser session and cannot be recovered after sign-out, cleared site data, or switching devices. They do not support phone/password sign-in because +888 is an internal WinGram account identifier, not a real phone prefix. For a recoverable account, register and verify a real phone number with SMS. Enable CAPTCHA/rate limiting before public launch. This is an early functional foundation, not a production-ready messenger. Direct chats, text messages, private file uploads, group management and basic admin commands are connected. Calls, push notifications, paid gifts/payments, blockchain wallet integration, on-chain NFTs, account suspension/ban workflows, appeals and production-grade account recovery are not implemented. Multi-account sessions are browser-local and subject to Supabase Auth rate limits. WinGram gifts are currently free catalog items and are not Telegram assets. Configure an SMS provider and phone authentication in Supabase Auth before enabling phone sign-in for users. Review RLS and operational security before inviting users.
 
 
 ## Telegram Android source adaptation
@@ -103,5 +103,5 @@ The dialog list now supports personal/group/unread/archive filters, search by ti
 
 - Create groups from the main menu using **New group**; only accepted friends can be invited.
 - Group conversations and messages are stored in Supabase and are shared across signed-in devices.
-- Owners can rename groups, add accepted friends, appoint admins, remove members, and transfer ownership. Group admins can add accepted friends and remove regular members. Non-owners can leave a group.
+- Owners can rename and delete groups, add accepted friends, appoint admins, remove members, and transfer ownership. Group admins can add accepted friends and remove regular members. Non-owners can leave a group.
 - Group membership and message access are enforced by database-side authorization. Groups are limited to 100 members.
