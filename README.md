@@ -32,6 +32,26 @@ The project includes a web adaptation of selected interface structures from Tele
 - Row Level Security policies for profile, conversation, membership and message access.
 - Local demo mode remains available when Supabase configuration is absent.
 
+
+### Using the Admin Console
+
+Open the main menu and choose **Creator Console** after signing in with an account that has a server-assigned role.
+
+Available commands:
+
+- `/help` — command reference
+- `/stats` — account and role counts
+- `/users [prefix]` — search accounts
+- `/user @username` — account details
+- `/verify @username` and `/unverify @username` — manage verified badges
+- `/balance @username` — view demo Stars / TON balances
+- `/support` — support-thread counts
+- `/roles` and `/audit` — role list and administrative audit history
+- `/role grant @username admin|moderator` and `/role revoke @username` — Creator-only role management
+- `/stars grant|deduct @username amount [reason]` and `/ton grant|deduct @username amount [reason]` — Creator-only demo-balance operations
+
+Creator can assign or revoke Admin and Moderator roles. Admins can moderate verified badges and use the read-only account/support commands. Moderators have a narrower command set. Role checks happen in PostgreSQL against private tables; changing browser storage or profile metadata does not grant privileges.
+
 ## Android APK\n\nThe repository includes a Capacitor Android wrapper. Run the `Build Android APK` GitHub Actions workflow to generate an installable debug APK artifact. The APK opens the hosted WinGram site and therefore requires an internet connection. It is a debug build, not a Play Store-signed release.\n\n## Windows EXE
 
 The repository includes an Electron desktop wrapper. Run the `Build Windows EXE` GitHub Actions workflow to create a Windows NSIS installer artifact. The installer opens the hosted WinGram site, so an internet connection is required. This is an unsigned installer build, not a Microsoft Store package.
