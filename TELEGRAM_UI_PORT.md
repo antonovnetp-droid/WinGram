@@ -28,8 +28,10 @@ This file tracks the web adaptation of the user-supplied Telegram Android 11.4.2
 - [ ] Match drawer profile header, account switching, search, folder tabs, archive and floating action button behavior against source.
 
 ### Phase 2 — dialogs list and conversation
-- [ ] Dialog row states: pinned, muted, unread, draft, typing, online, verified, group/channel, delivery/read state.
-- [ ] Search and chat folders, archived dialogs, empty/loading states.
+- [x] Dialog row states: pinned, muted, unread, draft, verified, group/channel labels.
+- [x] Search across chat names, usernames, latest message and local drafts.
+- [x] Personal/group/unread/archive filters, local archive and pin/mute/read actions, empty states.
+- [ ] Typing, online, delivery/read state and server-synced folders.
 - [x] Conversation day separators, grouped bubbles, timestamps, edited/deleted labels and existing reaction controls.
 - [x] Message context actions for copy, reactions, and own-message edit/delete.
 - [x] Image, video, audio and document attachment presentation; image lightbox.
@@ -70,4 +72,4 @@ This file tracks the web adaptation of the user-supplied Telegram Android 11.4.2
 
 ## Current status
 
-The shell/navigation milestone and the first conversation-cell milestone are implemented. The current UI is still not a full Telegram Android interface port and does not claim pixel parity.
+The shell/navigation, first conversation-cell and first dialog-list milestones are implemented. Dialog pin/mute/archive/read state and drafts are stored locally per account on this device; they are not yet synchronized to other devices. The current UI is still not a full Telegram Android interface port and does not claim pixel parity.
