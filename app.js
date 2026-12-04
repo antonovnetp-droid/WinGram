@@ -12,10 +12,24 @@
     {code:"heart",emoji:"💝",name:"Сердце",rarity:"Обычный",description:"Тёплый подарок близкому человеку",tone:"rose"},
     {code:"cake",emoji:"🎂",name:"Праздничный торт",rarity:"Обычный",description:"Для особенного дня",tone:"pink"},
     {code:"flower",emoji:"🌷",name:"Тюльпан",rarity:"Обычный",description:"Цветочное настроение",tone:"mint"},
+    {code:"coffee",emoji:"☕",name:"Уютный кофе",rarity:"Обычный",description:"Небольшая пауза для себя",tone:"amber"},
+    {code:"cookie",emoji:"🍪",name:"Печенье",rarity:"Обычный",description:"Сладкий привет",tone:"gold"},
+    {code:"tulips",emoji:"💐",name:"Букет цветов",rarity:"Обычный",description:"Целый букет хорошего настроения",tone:"rose"},
+    {code:"music",emoji:"🎵",name:"Музыкальная нота",rarity:"Обычный",description:"Пусть день звучит ярче",tone:"violet"},
     {code:"rocket",emoji:"🚀",name:"Ракета",rarity:"Редкий",description:"Подарок с космическим настроением",tone:"blue"},
     {code:"trophy",emoji:"🏆",name:"Кубок победителя",rarity:"Редкий",description:"Для больших достижений",tone:"amber"},
+    {code:"crown",emoji:"👑",name:"Королевская корона",rarity:"Редкий",description:"Для особенного человека",tone:"gold"},
+    {code:"gamepad",emoji:"🎮",name:"Геймпад",rarity:"Редкий",description:"Для любителей игр",tone:"violet"},
+    {code:"sakura",emoji:"🌸",name:"Цветущая сакура",rarity:"Редкий",description:"Весна в одном подарке",tone:"rose"},
+    {code:"sunglasses",emoji:"🕶️",name:"Стильные очки",rarity:"Редкий",description:"Добавь немного стиля",tone:"cyan"},
     {code:"planet",emoji:"🪐",name:"Неизведанная планета",rarity:"Эпический",description:"Редкий предмет коллекции",tone:"violet"},
-    {code:"diamond",emoji:"💎",name:"Сияющий алмаз",rarity:"Эпический",description:"Самый яркий подарок коллекции",tone:"cyan"}
+    {code:"diamond",emoji:"💎",name:"Сияющий алмаз",rarity:"Эпический",description:"Самый яркий подарок коллекции",tone:"cyan"},
+    {code:"phoenix",emoji:"🪽",name:"Крылья феникса",rarity:"Эпический",description:"Символ новых начинаний",tone:"rose"},
+    {code:"unicorn",emoji:"🦄",name:"Радужный единорог",rarity:"Эпический",description:"Немного волшебства",tone:"pink"},
+    {code:"comet",emoji:"☄️",name:"Звёздная комета",rarity:"Легендарный",description:"Редкая комета из далёкой галактики",tone:"blue"},
+    {code:"dragon",emoji:"🐉",name:"Дракон",rarity:"Легендарный",description:"Легендарный хранитель коллекции",tone:"mint"},
+    {code:"crystal",emoji:"🔮",name:"Кристальный шар",rarity:"Легендарный",description:"Таинственный артефакт",tone:"violet"},
+    {code:"fireworks",emoji:"🎆",name:"Фейерверк",rarity:"Легендарный",description:"Праздник, который запомнится",tone:"gold"}
   ];
   const backend = window.WinGramBackend;
   const remote = Boolean(backend?.isConfigured());
@@ -972,9 +986,18 @@
     }catch(error){toast("Не удалось загрузить Creator Console: "+error.message)}
   }
   $("creatorUserSearch").addEventListener("input",()=>void loadCreatorUsers($("creatorUserSearch").value));
+  function premiumStorageKey(){return "wingram-premium-demo-v1:"+String(user?.id||"guest")}
+  function isPremiumDemoActive(){try{return localStorage.getItem(premiumStorageKey())==="active"}catch{return false}}
+  function renderPremiumStatus(){
+    const active=isPremiumDemoActive(),hero=$("premiumHero"),status=$("premiumStatus"),button=$("premiumInfoButton"),note=$("premiumFootnote");
+    hero.classList.toggle("is-active",active);
+    status.textContent=active?"АКТИВЕН · DEMO":"НЕ АКТИВЕН";
+    button.textContent=active?"Отключить Premium Demo":"Активировать Premium Demo";
+    note.textContent=active?"Демо-статус сохранён на этом устройстве. Оплата и реальные подписки не подключены.":"Тестовый режим бесплатный: он меняет только визуальный статус и ничего не списывает.";
+  }
   function openProfileTab(tab){
     giftModal.classList.remove("hidden");
-    if(tab==="gifts")void refreshGiftCollection();
+    if(tab==="gifts")void refreshGiftCollection();\n    if(tab==="premium")renderPremiumStatus();
     if(tab==="stars"||tab==="ton")void refreshMyDemoBalance();
     $("profileIdentity").replaceChildren(document.createTextNode((profile?.display_name||"Гость")+" · "+(profile?.virtual_number||"аккаунт WinGram")));
     if(profile?.username){const handle=document.createElement("span");handle.className="profile-handle";renderHandle(handle,profile.username,profile.verified);$("profileIdentity").append(handle)}
@@ -1004,7 +1027,7 @@
     void syncWalletCounts();
   }
   document.querySelectorAll("[data-wallet-info]").forEach(button=>button.addEventListener("click",()=>toast(button.dataset.walletInfo)));
-  const nftPrices={star:60,heart:80,cake:100,rocket:140,trophy:180,flower:90,planet:220,diamond:300};
+  const nftPrices={star:60,heart:80,cake:100,rocket:140,trophy:180,flower:90,planet:220,diamond:300,coffee:70,cookie:65,tulips:95,music:85,crown:190,gamepad:150,sakura:130,sunglasses:120,phoenix:260,unicorn:240,comet:320,dragon:380,crystal:350,fireworks:300};
   function nftStorageKey(){return "wingram-demo-nft-v1:"+String(user?.id||"guest")}
   function readDemoNfts(){try{const value=JSON.parse(localStorage.getItem(nftStorageKey())||'{"balance":500,"owned":[]}');return {balance:Number.isFinite(value.balance)?Math.max(0,value.balance):500,owned:Array.isArray(value.owned)?value.owned:[]}}catch{return {balance:500,owned:[]}}}
   function writeDemoNfts(value){try{localStorage.setItem(nftStorageKey(),JSON.stringify(value));return true}catch{return false}}
@@ -1132,7 +1155,15 @@
   stormChatInfoModal.addEventListener("click",event=>{if(event.target===stormChatInfoModal)stormChatInfoModal.classList.add("hidden")});
   applyStormSettings();
 
-  $("premiumInfoButton").addEventListener("click",()=>toast("Premium пока в разработке. Покупки не принимаются."));
+  $("premiumInfoButton").addEventListener("click",()=>{
+    const active=isPremiumDemoActive();
+    try{
+      if(active)localStorage.removeItem(premiumStorageKey());
+      else localStorage.setItem(premiumStorageKey(),"active");
+      renderPremiumStatus();
+      toast(active?"Premium Demo отключён":"Premium Demo активирован");
+    }catch{toast("Не удалось сохранить статус Premium на этом устройстве")}
+  });
   $("callButton").addEventListener("click",()=>toast("Звонки пока не реализованы"));
   $("chatMenuButton").addEventListener("click",openStormChatInfo);
   $("attachButton").addEventListener("click",()=>{if(!remote||!user){toast("Вложения доступны после входа в аккаунт");return}$("attachmentInput").click()});
