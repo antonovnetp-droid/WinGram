@@ -871,7 +871,14 @@
     else if(action==="support"){void openSupportChat();}
     else if(action==="newgroup"){closeMainMenu();void openGroupModal("create");}
     else if(action==="newchannel"){closeMainMenu();void openGroupModal("channel-create");}
-    else if(action==="invite")toast("Приглашения друзей пока в разработке");
+    else if(action==="invite"){
+      const inviteUrl=window.location.origin+window.location.pathname;
+      try{
+        if(navigator.share)await navigator.share({title:"WinGram",text:"Присоединяйся ко мне в WinGram!",url:inviteUrl});
+        else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(inviteUrl);toast("Ссылка на WinGram скопирована");}
+        else window.prompt("Скопируй ссылку на WinGram:",inviteUrl);
+      }catch(error){if(error?.name!=="AbortError")toast("Не удалось поделиться ссылкой: "+error.message)}
+    }
     else if(action==="calls")toast("Звонки появятся после подключения аудио- и видеосвязи");
     else if(action==="saved")toast("Избранное пока не синхронизируется между устройствами");
     else if(action==="archive")toast("Архив чатов пока не реализован");
