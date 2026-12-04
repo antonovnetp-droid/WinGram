@@ -1,0 +1,27 @@
+name: WinGram quality checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "release/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check application JavaScript syntax
+        run: |
+          node --check app.js
+          node --check backend.js
+      - name: Run release contract tests
+        run: node --test tests/*.test.mjs
