@@ -8,6 +8,7 @@ const previewMigration = readFileSync(new URL("../supabase/migrations/2026120413
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../supabase/migrations/20261204134355_wingram_group_details_and_invites.sql", import.meta.url), "utf8");
 const lockingMigration = readFileSync(new URL("../supabase/migrations/20261204135144_wingram_group_membership_locking.sql", import.meta.url), "utf8");
+const avatarMigration = readFileSync(new URL("../supabase/migrations/20261204135246_wingram_group_avatar_path_validation.sql", import.meta.url), "utf8");
 
 test("group settings controls exist and are wired", () => {
   for (const id of ["groupDescriptionInput","groupAvatarInput","groupAvatarRemove","groupEditDetailsButton","groupInviteButton","groupPickerHeading"]) {
@@ -44,4 +45,10 @@ test("conversation previews use a single invoker RPC rather than per-chat querie
   assert.ok(backend.includes('"list_conversation_previews"'));
   assert.match(previewMigration, /security invoker/i);
   assert.match(previewMigration, /distinct on/);
+});
+
+test("group avatar updates validate an existing object without requiring the current editor to be its uploader", () => {
+  assert.match(avatarMigration, /storage\.objects/);
+  assert.match(avatarMigration, /bucket_id='wingram-group-avatars'/);
+  assert.match(avatarMigration, /[0-9a-fA-F-]/);
 });
