@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
 
     if (action === "admin_create") {
       const authorization = req.headers.get("Authorization") || "";
-      const token = authorization.replace(/^Bearer\\s+/i, "");
+      const token = authorization.replace(/^Bearer\s+/i, "");
       if (!token || token === keys.anon) return json({ error: "Войди в аккаунт администратора." }, 401);
       const { data: authData, error: authError } = await admin.auth.getUser(token);
       const actor = authData?.user;
