@@ -83,7 +83,7 @@ on public.support_messages for insert to authenticated
 with check (
   sender_role = 'developer' and sender_id = (select auth.uid())
   and (select private.wingram_support_is_creator())
-  and exists (select 1 from public.support_threads st where st.id = thread_id and st.user_id = user_id)
+  and exists (select 1 from public.support_threads st where st.id = support_messages.thread_id and st.user_id = support_messages.user_id)
 );
 
 grant select, insert, update on public.support_threads to authenticated;
