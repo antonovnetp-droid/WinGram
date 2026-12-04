@@ -29,7 +29,7 @@
     target.replaceChildren();
     if(!username)return;
     target.append(document.createTextNode("@"+username));
-    if(verified){const badge=document.createElement("span");badge.className="verified-badge";badge.textContent="✓";badge.title="Подтверждённый аккаунт WinGram";badge.setAttribute("aria-label","Подтверждённый аккаунт");target.append(badge)}
+    if(verified){const badge=document.createElement("span");badge.className="verified-badge";badge.title="Подтверждённый аккаунт WinGram — отметка выдана администрацией";badge.setAttribute("role","img");badge.setAttribute("aria-label","Подтверждённый аккаунт WinGram");const icon=document.createElementNS("http://www.w3.org/2000/svg","svg");icon.setAttribute("viewBox","0 0 16 16");icon.setAttribute("aria-hidden","true");const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","m3.4 8.2 2.8 2.7 6.4-6.1");icon.append(path);badge.append(icon);target.append(badge)}
   }
   async function clearAccountChannels(){
     if(channel){await backend.unsubscribe(channel);channel=null}
