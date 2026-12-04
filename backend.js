@@ -555,6 +555,14 @@
         }, payload => onMessage(payload.new || payload.old, payload.eventType))
         .subscribe();
     },
+    subscribeToSupportMessages(threadId, onMessage) {
+      return requireClient().channel("wingram-support-" + threadId)
+        .on("postgres_changes", {
+          event: "INSERT", schema: "public", table: "support_messages",
+          filter: "thread_id=eq." + threadId
+        }, payload => onMessage(payload.new))
+        .subscribe();
+    },
     subscribeToReactions(conversationId, onChange) {
       return requireClient().channel("wingram-reactions-" + conversationId)
         .on("postgres_changes", {
