@@ -427,3 +427,22 @@ body{background:#e7ebef;color:#222f3a}
 .profile-editor-actions button:disabled{opacity:.55;cursor:wait}
 
 
+
+.group-modal{position:fixed;inset:0;z-index:57;display:grid;place-items:center;padding:16px;background:#17212b88;backdrop-filter:blur(5px)}
+.group-modal.hidden{display:none!important}
+.group-card{width:min(100%,500px);max-height:min(90dvh,720px);overflow:auto;padding:22px;border:1px solid #344655;border-radius:18px;background:var(--panel,#17212b);color:var(--text,#f3f6f8);box-shadow:0 20px 70px #0008}
+.group-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.group-header h2{margin:0 0 5px;font-size:20px}.group-header p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+.group-name-field{display:block;margin:10px 0 16px;color:var(--muted);font-size:12px;font-weight:650}
+.group-name-field input{display:block;width:100%;height:43px;margin-top:7px;padding:0 12px;border:1px solid var(--border,#344655);border-radius:10px;background:var(--surface,#202f3b);color:var(--text,#f3f6f8);font:inherit}
+.group-picker-heading{margin:12px 0 7px;font-size:13px;font-weight:700}
+.group-friend-picker{display:grid;gap:7px;max-height:42dvh;overflow:auto}
+.group-friend-option{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--border,#344655);border-radius:11px;cursor:pointer}
+.group-friend-option input{width:18px;height:18px;accent-color:#3390ec}
+.group-friend-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#356e91;color:white;font-weight:700}
+.group-friend-copy{display:flex;flex-direction:column;gap:2px;min-width:0}.group-friend-copy strong{font-size:13px}.group-friend-copy small{color:var(--muted);font-size:11px}
+.group-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;padding-top:12px;border-top:1px solid var(--border,#344655)}
+.storm-group-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.storm-chat-member{display:flex;align-items:center;gap:9px}
+.storm-chat-member>div{flex:1;min-width:0}
+@media(max-width:520px){.group-card{padding:17px 14px}.group-footer .friend-action{flex:1}}
