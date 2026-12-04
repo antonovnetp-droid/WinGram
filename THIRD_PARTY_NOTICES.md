@@ -42,3 +42,11 @@ The browser adaptation was modified on 2026-12-03. It is not a verbatim copy of 
 - `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java` — dialog-list filtering, search and navigation patterns.
 
 The browser adaptation was modified on 2026-12-04. Pin/mute/archive/read/draft metadata currently persists locally per account and is not server-synchronized.
+
+
+## Additional adapted dialog-list interaction
+
+- `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java` — multi-dialog selection and batch-action interaction patterns.
+- `TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java` — selected-row state presentation.
+
+WinGram's browser adaptation was modified on 2026-12-04. Selection state is transient and batch metadata persists locally per account.

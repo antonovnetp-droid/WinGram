@@ -20,6 +20,8 @@
   const backend = window.WinGramBackend;
   const remote = Boolean(backend?.isConfigured());
   let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, reactionChannel = null, friendChannel = null, friendsData = { friends: [], incoming: [], outgoing: [] }, friendSearchSequence = 0, authMode = "login", creatorAccess = false, giftRecipient = null, selectedGiftCode = "";
+  let dialogSelectionMode=false;
+  const selectedDialogIds=new Set();
   function loadDemo(){try{return JSON.parse(localStorage.getItem("wingram-demo-chats")) || seed}catch{return seed}}
   function persistDemo(){try{localStorage.setItem("wingram-demo-chats",JSON.stringify(chats))}catch{}}
   function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)}
@@ -186,9 +188,41 @@
     action(meta.muted?"Включить уведомления":"Отключить уведомления",()=>updateDialogMeta(chat,{muted:!meta.muted}));
     action(meta.unread===true||(meta.unread!==false&&Number(chat.unread)>0)?"Отметить прочитанным":"Отметить непрочитанным",()=>updateDialogMeta(chat,{unread:!(meta.unread===true||(meta.unread!==false&&Number(chat.unread)>0))}));
     action(meta.archived?"Вернуть из архива":"В архив",()=>updateDialogMeta(chat,{archived:!meta.archived}));
+    action("Выбрать",()=>{dialogSelectionMode=true;selectedDialogIds.add(String(chat.id));renderList()});
     anchor.append(menu);
     dialogDismissListener=event=>{if(!menu.contains(event.target)&&!anchor.contains(event.target))closeDialogMenu()};
     setTimeout(()=>{if(menu.isConnected&&dialogDismissListener)document.addEventListener("pointerdown",dialogDismissListener,true)},0);
+  }
+  function exitDialogSelection(){dialogSelectionMode=false;selectedDialogIds.clear();renderList()}
+  function updateDialogSelectionToolbar(visible){
+    const toolbar=$("dialogSelectionToolbar");
+    toolbar.classList.toggle("hidden",!dialogSelectionMode);
+    $("selectedDialogCount").textContent="Выбрано: "+selectedDialogIds.size;
+    const selectAll=$("[data-dialog-select-all]");
+    if(selectAll)selectAll.textContent=visible.length&&visible.every(chat=>selectedDialogIds.has(String(chat.id)))?"Снять видимые":"Выбрать видимые";
+    const selected=chats.filter(chat=>selectedDialogIds.has(String(chat.id)));
+    const all=(key)=>selected.length>0&&selected.every(chat=>Boolean(getDialogMeta(chat)[key]));
+    const labels={pin:all("pinned")?"Открепить":"Закрепить",mute:all("muted")?"Включить звук":"Без звука",archive:all("archived")?"Из архива":"В архив",read:selected.length&&selected.every(chat=>{const meta=getDialogMeta(chat);return meta.unread===false||(!(meta.unread===true)&&!(Number(chat.unread)>0))})?"Непрочитано":"Прочитано"};
+    toolbar.querySelectorAll("[data-dialog-bulk]").forEach(button=>{const key=button.dataset.dialogBulk;if(labels[key])button.textContent=labels[key]});
+    document.body.classList.toggle("dialog-selection-active",dialogSelectionMode);
+  }
+  function applyDialogBulkAction(kind){
+    const selected=chats.filter(chat=>selectedDialogIds.has(String(chat.id)));
+    if(!selected.length){exitDialogSelection();return}
+    const all=readDialogMeta();
+    const every=(key)=>selected.every(chat=>Boolean(all[String(chat.id)]?.[key]));
+    let changes={};
+    if(kind==="pin")changes={pinned:!every("pinned")};
+    else if(kind==="mute")changes={muted:!every("muted")};
+    else if(kind==="archive")changes={archived:!every("archived")};
+    else if(kind==="read"){
+      const allRead=selected.every(chat=>{const meta=all[String(chat.id)]||{};return meta.unread===false||(meta.unread!==true&&!(Number(chat.unread)>0))});
+      changes={unread:!allRead};
+    }else return;
+    selected.forEach(chat=>{const key=String(chat.id);all[key]={...(all[key]||{}),...changes,updatedAt:new Date().toISOString()};if(kind==="read"&&!changes.unread)chat.unread=0});
+    if(!saveDialogMeta(all))return;
+    const count=selected.length;dialogSelectionMode=false;selectedDialogIds.clear();renderList();
+    toast("Обновлено чатов: "+count);
   }
   function renderList(){
     const query=$("searchInput").value.trim().toLocaleLowerCase("ru");
@@ -209,6 +243,7 @@
       if(Boolean(am.pinned)!==Boolean(bm.pinned))return am.pinned?-1:1;
       return chatLastActivity(b)-chatLastActivity(a);
     });
+    updateDialogSelectionToolbar(visible);
     const root=$("chatList");root.replaceChildren();closeDialogMenu();
     if(!visible.length){
       const empty=document.createElement("div");empty.className="empty-list";
@@ -218,7 +253,7 @@
     visible.forEach(chat=>{
       const meta=getDialogMeta(chat),last=chatLastMessage(chat),unread=meta.unread===false?0:(meta.unread===true?Math.max(1,Number(chat.unread)||0):(Number(chat.unread)||0));
       const item=document.createElement("article");
-      item.className="chat-item"+(chat.id===activeId?" active":"")+(meta.muted?" is-muted":"")+(meta.pinned?" is-pinned":"")+(meta.archived?" is-archived":"");
+      item.className="chat-item"+(chat.id===activeId?" active":"")+(meta.muted?" is-muted":"")+(meta.pinned?" is-pinned":"")+(meta.archived?" is-archived":"")+(selectedDialogIds.has(String(chat.id))?" is-selected":"");
       item.tabIndex=0;item.setAttribute("role","group");item.setAttribute("aria-label",chat.name);
       const avatar=document.createElement("div");avatar.className="avatar";avatar.style.background=chat.color||"#527f9f";avatar.textContent=initials(chat);
       const copy=document.createElement("div");copy.className="chat-copy";
@@ -239,18 +274,20 @@
       if(chat.username){
         const handle=document.createElement("small");handle.className="chat-username";renderHandle(handle,chat.username,chat.verified);copy.append(top,handle,preview);
       }else copy.append(top,preview);
+      if(dialogSelectionMode){const mark=document.createElement("span");mark.className="dialog-selection-check";mark.textContent=selectedDialogIds.has(String(chat.id))?"✓":"";mark.setAttribute("aria-hidden","true");item.append(mark)}
       item.append(avatar,copy);
       if(unread){const count=document.createElement("span");count.className="unread";count.textContent=unread>99?"99+":String(unread);count.setAttribute("aria-label",unread+" непрочитанных");item.append(count)}
       const more=document.createElement("button");more.type="button";more.className="dialog-more-button";more.textContent="⋮";more.title="Действия с чатом";more.setAttribute("aria-label","Действия с чатом");
       more.addEventListener("click",event=>{event.stopPropagation();const current=item.querySelector(".dialog-context-menu");if(current){closeDialogMenu();return}showDialogMenu(chat,item)});
       item.append(more);
-      item.addEventListener("click",()=>void openChat(chat.id));
-      item.addEventListener("keydown",event=>{if(event.target===item&&(event.key==="Enter"||event.key===" ")){event.preventDefault();void openChat(chat.id)}});
+      item.addEventListener("click",()=>{if(dialogSelectionMode){const key=String(chat.id);if(selectedDialogIds.has(key))selectedDialogIds.delete(key);else selectedDialogIds.add(key);renderList();return}void openChat(chat.id)});
+      item.addEventListener("keydown",event=>{if(event.target===item&&(event.key==="Enter"||event.key===" ")){event.preventDefault();if(dialogSelectionMode){const key=String(chat.id);if(selectedDialogIds.has(key))selectedDialogIds.delete(key);else selectedDialogIds.add(key);renderList()}else void openChat(chat.id)}});
       root.append(item);
     });
   }
   function mapMessage(message){return {...message,from:message.sender_id===user?.id?"out":"in",text:message.body||message.text,time:timeOf(message.created_at)}}
   async function openChat(id){
+    if(dialogSelectionMode){dialogSelectionMode=false;selectedDialogIds.clear();document.body.classList.remove("dialog-selection-active")}
     activeId=id;const chat=chats.find(c=>c.id===id);if(!chat)return;
     const allMeta=readDialogMeta();allMeta[String(id)]={...(allMeta[String(id)]||{}),unread:false};saveDialogMeta(allMeta);
     chat.unread=0;$("messageInput").value=getDialogMeta(chat).draft;
@@ -602,6 +639,19 @@
     }
   });
   $("searchInput").addEventListener("input",renderList);
+  $("cancelDialogSelection").addEventListener("click",exitDialogSelection);
+  $("dialogSelectionToolbar").addEventListener("click",event=>{
+    const bulk=event.target.closest("[data-dialog-bulk]");
+    if(bulk){applyDialogBulkAction(bulk.dataset.dialogBulk);return}
+    if(event.target.closest("[data-dialog-select-all]")){
+      const query=$("searchInput").value.trim().toLocaleLowerCase("ru");
+      const visible=chats.filter(chat=>{const meta=getDialogMeta(chat),last=chatLastMessage(chat),archived=meta.archived,unread=meta.unread===false?false:(meta.unread===true||Number(chat.unread)>0);const matches=filter==="archived"?archived:(!archived&&(filter==="all"||(filter==="unread"&&unread)||(filter==="groups"&&Boolean(chat.group))||(filter==="personal"&&!chat.group&&!chat.channel)));const text=[chat.name,chat.username,last?.body,last?.text,meta.draft].filter(Boolean).join(" ").toLocaleLowerCase("ru");return matches&&text.includes(query)});
+      const allSelected=visible.length>0&&visible.every(chat=>selectedDialogIds.has(String(chat.id)));
+      visible.forEach(chat=>allSelected?selectedDialogIds.delete(String(chat.id)):selectedDialogIds.add(String(chat.id)));
+      renderList();
+    }
+  });
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&dialogSelectionMode)exitDialogSelection()});
   $("messageInput").addEventListener("input",()=>{
     if(!activeId)return;
     const chat=chats.find(item=>item.id===activeId);if(!chat)return;

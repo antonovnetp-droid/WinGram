@@ -62,3 +62,8 @@ Implemented:
 - Latest message preview in remote conversations.
 
 Pin, mute, archive, manual unread and draft metadata are stored per account in local browser storage; they are not server-synchronized. Typing/online presence and true server-side read receipts are not represented.
+
+
+## Multi-select dialog management — 2026-12-04
+
+The dialog-selection pass extends the web adaptation of `DialogsActivity.java` and `DialogCell.java` with row selection and batch actions. It is implemented with accessible browser buttons and local account-scoped dialog metadata; it is not a verbatim Android Java port and is not server-synchronized.

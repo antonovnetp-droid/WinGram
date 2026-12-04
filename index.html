@@ -88,6 +88,16 @@
         <button class="filter-tab" type="button" data-filter="archived" aria-pressed="false">Архив</button>
         <button class="filter-tab friends-filter-tab" type="button" id="friendsButton">Друзья</button>
       </nav>
+      <section class="dialog-selection-toolbar hidden" id="dialogSelectionToolbar" aria-label="Действия с выбранными чатами">
+        <div class="dialog-selection-heading"><strong id="selectedDialogCount">Выбрано: 0</strong><button type="button" class="dialog-selection-action" data-dialog-select-all>Выбрать видимые</button></div>
+        <div class="dialog-selection-actions">
+          <button type="button" class="dialog-selection-action" data-dialog-bulk="pin">Закрепить</button>
+          <button type="button" class="dialog-selection-action" data-dialog-bulk="mute">Без звука</button>
+          <button type="button" class="dialog-selection-action" data-dialog-bulk="read">Прочитано</button>
+          <button type="button" class="dialog-selection-action" data-dialog-bulk="archive">В архив</button>
+          <button type="button" class="dialog-selection-action cancel" id="cancelDialogSelection">Отмена</button>
+        </div>
+      </section>
       <section class="chat-list" id="chatList" aria-label="Список чатов"></section>
       <footer class="side-footer">
         <span class="online-dot"></span><span id="connectionLabel">Подключение...</span>

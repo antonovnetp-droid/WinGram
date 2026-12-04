@@ -31,6 +31,7 @@ This file tracks the web adaptation of the user-supplied Telegram Android 11.4.2
 - [x] Dialog row states: pinned, muted, unread, draft, verified, group/channel labels.
 - [x] Search across chat names, usernames, latest message and local drafts.
 - [x] Personal/group/unread/archive filters, local archive and pin/mute/read actions, empty states.
+- [x] Multi-select mode with select-visible and bulk pin/mute/read/archive actions (browser-local).
 - [ ] Typing, online, delivery/read state and server-synced folders.
 - [x] Conversation day separators, grouped bubbles, timestamps, edited/deleted labels and existing reaction controls.
 - [x] Message context actions for copy, reactions, and own-message edit/delete.
@@ -72,4 +73,9 @@ This file tracks the web adaptation of the user-supplied Telegram Android 11.4.2
 
 ## Current status
 
-The shell/navigation, first conversation-cell and first dialog-list milestones are implemented. Dialog pin/mute/archive/read state and drafts are stored locally per account on this device; they are not yet synchronized to other devices. The current UI is still not a full Telegram Android interface port and does not claim pixel parity.
+The shell/navigation, first conversation-cell and dialog-list milestones are implemented, including local multi-select and bulk chat actions. Dialog pin/mute/archive/read state and drafts are stored locally per account on this device; they are not yet synchronized to other devices. The current UI is still not a full Telegram Android interface port and does not claim pixel parity.
+
+
+## Multi-select dialog management — 2026-12-04
+
+Adapted the dialog-list selection workflow as a browser-native interaction. A chat can enter selection mode from its overflow menu; rows then toggle selection, and a compact action bar supports selecting all currently visible rows plus bulk pin/unpin, mute/unmute, read/unread and archive/restore. Selection is transient; each bulk metadata change is stored in the active account's local browser storage and is not synchronized to the server.
