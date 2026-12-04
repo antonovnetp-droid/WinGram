@@ -92,6 +92,24 @@ Deno.serve(async (req) => {
       return json({ user: { id: created.user.id, display_name: displayName, virtual_number: number } });
     }
 
+    if (action === "login_username") {
+      const username = String(body?.username || "").trim().replace(/^@/, "").toLowerCase();
+      if (!/^[a-z0-9_]{3,24}$/.test(username)) return json({ error: "Введи корректный username." }, 400);
+      const { data: profile, error: profileError } = await admin
+        .from("profiles")
+        .select("virtual_number")
+        .eq("username", username)
+        .maybeSingle();
+      if (profileError || !profile?.virtual_number) return json({ error: "Username или пароль неверен." }, 401);
+      const email = await loginEmail(profile.virtual_number);
+      const publicClient = createClient(keys.url, keys.anon, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+      const { data: signedIn, error: signInError } = await publicClient.auth.signInWithPassword({ email, password });
+      if (signInError || !signedIn.session) return json({ error: "Username или пароль неверен." }, 401);
+      return json({ user: signedIn.user, session: signedIn.session });
+    }
+
     if (action === "register") {
       const forwardedFor = req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "unknown";
       const ip = forwardedFor.split(",")[0].trim();
