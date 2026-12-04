@@ -264,6 +264,7 @@
         filter==="all"||
         (filter==="unread"&&isUnread)||
         (filter==="groups"&&Boolean(chat.group))||
+        (filter==="channels"&&Boolean(chat.channel))||
         (filter==="personal"&&!chat.group&&!chat.channel)
       ));
       const searchable=[chat.name,chat.username,last?.body,last?.text,meta.draft].filter(Boolean).join(" ").toLocaleLowerCase("ru");
@@ -325,7 +326,12 @@
     const allMeta=readDialogMeta();allMeta[String(id)]={...(allMeta[String(id)]||{}),unread:false};saveDialogMeta(allMeta);
     chat.unread=0;$("messageInput").value=getDialogMeta(chat).draft;
     $("emptyState").classList.add("hidden");$("chatView").classList.remove("hidden");$("app").classList.add("chat-open");
-    $("headerName").textContent=chat.name;$("headerStatus").textContent=remote?(chat.group?"Группа":"Чат WinGram"):(chat.group?"Группа · демо":"Демо-режим");
+    $("headerName").textContent=chat.name;$("headerStatus").textContent=remote?(chat.channel?(chat.myRole==="owner"?"Канал · владелец":"Канал · подписчик"):(chat.group?"Группа":"Чат WinGram")):(chat.group?"Группа · демо":"Демо-режим");
+    const canPost=!chat.channel||chat.myRole==="owner";
+    $("messageInput").disabled=!canPost;
+    $("messageInput").placeholder=chat.channel&&!canPost?"Публиковать может только владелец канала":"Сообщение";
+    const sendButton=$("messageForm").querySelector('button[type="submit"]');if(sendButton)sendButton.disabled=!canPost;
+    $("attachButton").disabled=!canPost;
     $("headerAvatar").style.background=chat.color||"#527f9f";setAvatarElement($("headerAvatar"),chat.avatarUrl,initials(chat));
     if(remote){
       try{
@@ -577,13 +583,14 @@
     if (!remote || !user) { toast("Войди в аккаунт, чтобы создавать группы"); if (remote) showAuth(); return; }
     groupModalMode = mode;
     groupModalConversationId = chat?.id || null;
-    const isCreate = mode === "create";
-    $("groupModalTitle").textContent = isCreate ? "Новая группа" : "Добавить участников";
-    $("groupModalSubtitle").textContent = isCreate ? "Выбери друзей, которых хочешь пригласить" : "Выбери друзей для приглашения в группу";
+    const isChannelCreate = mode === "channel-create";
+    const isCreate = mode === "create" || isChannelCreate;
+    $("groupModalTitle").textContent = isChannelCreate ? "Новый канал" : (isCreate ? "Новая группа" : "Добавить участников");
+    $("groupModalSubtitle").textContent = isChannelCreate ? "Создай канал и пригласи друзей подписаться" : (isCreate ? "Выбери друзей, которых хочешь пригласить" : "Выбери друзей для приглашения в группу");
     $("groupNameField").classList.toggle("hidden", !isCreate);
     $("groupNameInput").required = isCreate;
     $("groupNameInput").value = "";
-    $("groupSaveButton").textContent = isCreate ? "Создать группу" : "Добавить";
+    $("groupSaveButton").textContent = isChannelCreate ? "Создать канал" : (isCreate ? "Создать группу" : "Добавить");
     const root = $("groupFriendPicker");
     root.replaceChildren();
     const loading = document.createElement("p"); loading.className = "friends-hint"; loading.textContent = "Загружаем список друзей…"; root.append(loading);
@@ -595,7 +602,7 @@
       const available = friendsData.friends.map(row => row.profile).filter(person => person?.id && !existing.has(person.id));
       if (!available.length) {
         const empty = document.createElement("p"); empty.className = "friends-hint";
-        empty.textContent = isCreate ? "Сначала добавь друзей — приглашать в группу можно только пользователей с принятой заявкой." : "Все твои друзья уже в этой группе.";
+        empty.textContent = isChannelCreate ? "Можно создать канал без подписчиков и пригласить их позже." : (isCreate ? "Сначала добавь друзей — приглашать в группу можно только пользователей с принятой заявкой." : "Все твои друзья уже в этой группе.");
         root.append(empty);
       } else {
         available.forEach(person => {
@@ -618,16 +625,18 @@
   $("groupModalForm").addEventListener("submit", async event => {
     event.preventDefault();
     const selected = [...$("groupFriendPicker").querySelectorAll('input[type="checkbox"]:checked')].map(input => input.dataset.memberId).filter(Boolean);
-    if (!selected.length) { toast("Выбери хотя бы одного друга"); return; }
+    if (!selected.length && groupModalMode !== "channel-create") { toast("Выбери хотя бы одного друга"); return; }
     const button = $("groupSaveButton"); button.disabled = true;
     try {
-      if (groupModalMode === "create") {
+      if (groupModalMode === "create" || groupModalMode === "channel-create") {
         const title = $("groupNameInput").value.trim();
-        const conversationId = await backend.createGroupConversation(title, selected);
+        const conversationId = groupModalMode === "channel-create"
+          ? await backend.createChannel(title, selected)
+          : await backend.createGroupConversation(title, selected);
         $("groupModal").classList.add("hidden");
         await refreshRemote();
         await openChat(conversationId);
-        toast("Группа создана");
+        toast(groupModalMode === "channel-create" ? "Канал создан" : "Группа создана");
       } else {
         const added = await backend.addGroupMembers(groupModalConversationId, selected);
         $("groupModal").classList.add("hidden");
@@ -753,6 +762,7 @@
   $("messageForm").addEventListener("submit",async event=>{
     event.preventDefault();const input=$("messageInput"),value=input.value.trim();if(!value||!activeId)return;
     const chat=chats.find(c=>c.id===activeId);if(!chat)return;
+    if(chat.channel&&chat.myRole!=="owner"){toast("Публиковать может только владелец канала");return;}
     if(remote){
       try{const saved=await backend.sendMessage(activeId,value);if(!chat.messages.some(m=>m.id===saved.id))chat.messages.push(mapMessage(saved));input.value="";updateDialogMeta(chat,{draft:""});renderMessages();renderList()}
       catch(error){toast("Сообщение не отправлено: "+error.message)}
@@ -847,6 +857,7 @@
     }
     else if(action==="support"){void openSupportChat();}
     else if(action==="newgroup"){closeMainMenu();void openGroupModal("create");}
+    else if(action==="newchannel"){closeMainMenu();void openGroupModal("channel-create");}
     else if(action==="invite")toast("Приглашения друзей пока в разработке");
     else if(action==="calls")toast("Звонки появятся после подключения аудио- и видеосвязи");
     else if(action==="saved")toast("Избранное пока не синхронизируется между устройствами");
@@ -1452,12 +1463,15 @@
     name.textContent=chat.name;subtitle.textContent=chat.group?"Групповой чат":"Личная переписка";copy.append(name,subtitle);summary.append(avatar,copy);
     const members=$("stormChatMembers");members.replaceChildren();
     const canManage = chat.group && ["owner","admin"].includes(chat.myRole);
-    $("stormChatGroupActions").classList.toggle("hidden", !chat.group);
-    $("groupRenameButton").classList.toggle("hidden", !canManage);
-    $("groupAddMembersButton").classList.toggle("hidden", !canManage);
+    const canManageChannel = chat.channel && chat.myRole === "owner";
+    $("stormChatGroupActions").classList.toggle("hidden", !chat.group && !chat.channel);
+    $("groupRenameButton").classList.toggle("hidden", !canManage && !canManageChannel);
+    $("groupAddMembersButton").classList.toggle("hidden", !canManage || chat.channel);
     $("groupLeaveButton").classList.toggle("hidden", !chat.group || chat.myRole === "owner");
     $("groupDeleteButton").classList.toggle("hidden", !chat.group || chat.myRole !== "owner");
-    $("stormChatInfoNote").textContent = chat.group ? (chat.myRole === "owner" ? "Ты владелец группы. Можешь назначать администраторов или передать владение участнику." : "Управлять участниками могут владелец и администраторы группы.") : "Личная переписка";
+    $("stormChatInfoNote").textContent = chat.channel
+      ? (chat.myRole === "owner" ? "Это канал вещания. Публиковать сообщения может только владелец; подписчики читают публикации." : "Это канал вещания. Публиковать сообщения может только владелец канала.")
+      : (chat.group ? (chat.myRole === "owner" ? "Ты владелец группы. Можешь назначать администраторов или передать владение участнику." : "Управлять участниками могут владелец и администраторы группы.") : "Личная переписка");
     (chat.members||[]).forEach(member=>{
       const row=document.createElement("div");row.className="storm-chat-member";
       const label=document.createElement("span");label.className="storm-member-avatar";label.textContent=(member.profile?.display_name||"?").slice(0,1).toUpperCase();
@@ -1498,10 +1512,13 @@
     stormChatInfoModal.classList.remove("hidden");
   }
   $("groupRenameButton").addEventListener("click",async()=>{
-    const chat=chats.find(item=>item.id===activeId);if(!chat?.group)return;
-    const value=window.prompt("Новое название группы",chat.name);if(value===null)return;
-    try{await backend.renameGroup(chat.id,value);await refreshRemote();openStormChatInfo();$("headerName").textContent=chats.find(item=>item.id===chat.id)?.name||value;toast("Название группы изменено")}
-    catch(error){toast("Не удалось переименовать группу: "+error.message)}
+    const chat=chats.find(item=>item.id===activeId);if(!chat?.group&&!chat?.channel)return;
+    const value=window.prompt(chat.channel?"Новое название канала":"Новое название группы",chat.name);if(value===null)return;
+    try{
+      if(chat.channel)await backend.renameChannel(chat.id,value);else await backend.renameGroup(chat.id,value);
+      await refreshRemote();openStormChatInfo();$("headerName").textContent=chats.find(item=>item.id===chat.id)?.name||value;
+      toast(chat.channel?"Название канала изменено":"Название группы изменено");
+    }catch(error){toast("Не удалось переименовать: "+error.message)}
   });
   $("groupAddMembersButton").addEventListener("click",()=>{
     const chat=chats.find(item=>item.id===activeId);if(chat?.group)void openGroupModal("add",chat);
