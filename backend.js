@@ -332,6 +332,16 @@
       if (error) throw error;
       return data === true;
     },
+    async setGroupMemberRole(conversationId, memberId, role) {
+      if (!["member", "admin", "owner"].includes(role)) throw new Error("Недопустимая роль участника.");
+      const { data, error } = await requireClient().rpc("set_group_member_role", {
+        p_conversation_id: conversationId,
+        p_member_id: memberId,
+        p_role: role
+      });
+      if (error) throw error;
+      return data === true;
+    },
     async listConversations() {
       const db = requireClient();
       const { data: memberships, error } = await db.from("conversation_members")
