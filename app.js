@@ -607,40 +607,42 @@
   }
   let groupModalMode = "create", groupModalConversationId = null;
   async function openGroupModal(mode = "create", chat = null) {
-    if (!remote || !user) { toast("Войди в аккаунт, чтобы создавать группы"); if (remote) showAuth(); return; }
-    groupModalMode = mode;
-    groupModalConversationId = chat?.id || null;
-    const isCreate = mode === "create";
-    $("groupModalTitle").textContent = isCreate ? "Новая группа" : "Добавить участников";
-    $("groupModalSubtitle").textContent = isCreate ? "Выбери друзей, которых хочешь пригласить" : "Выбери друзей для приглашения в группу";
-    $("groupNameField").classList.toggle("hidden", !isCreate);
-    $("groupNameInput").required = isCreate;
-    $("groupNameInput").value = "";
-    $("groupSaveButton").textContent = isCreate ? "Создать группу" : "Добавить";
-    const root = $("groupFriendPicker");
-    root.replaceChildren();
-    const loading = document.createElement("p"); loading.className = "friends-hint"; loading.textContent = "Загружаем список друзей…"; root.append(loading);
+    if (!remote || !user) { toast("Войди в аккаунт, чтобы управлять группой"); if (remote) showAuth(); return; }
+    groupModalMode = mode; groupModalConversationId = chat?.id || null;
+    const isCreate = mode === "create", isEdit = mode === "edit", showDetails = isCreate || isEdit;
+    $("groupModalTitle").textContent = isCreate ? "Новая группа" : isEdit ? "Настройки группы" : "Добавить участников";
+    $("groupModalSubtitle").textContent = isCreate ? "Название, описание и участники" : isEdit ? "Измени информацию о группе" : "Выбери друзей для приглашения в группу";
+    $("groupNameField").classList.toggle("hidden", !showDetails);
+    $("groupDescriptionField").classList.toggle("hidden", !showDetails);
+    $("groupAvatarField").classList.toggle("hidden", !showDetails);
+    $("groupAvatarRemoveField").classList.toggle("hidden", !isEdit);
+    $("groupPickerHeading").classList.toggle("hidden", showDetails);
+    $("groupFriendPicker").classList.toggle("hidden", showDetails);
+    $("groupNameInput").required = showDetails;
+    $("groupNameInput").value = isEdit ? (chat?.name || "") : "";
+    $("groupDescriptionInput").value = isEdit ? (chat?.description || "") : "";
+    $("groupAvatarInput").value = ""; $("groupAvatarRemove").checked = false;
+    $("groupSaveButton").textContent = isCreate ? "Создать группу" : isEdit ? "Сохранить" : "Добавить";
+    const root = $("groupFriendPicker"); root.replaceChildren();
     $("groupModal").classList.remove("hidden");
+    if (showDetails) return;
+    const loading = document.createElement("p"); loading.className = "friends-hint"; loading.textContent = "Загружаем список друзей…"; root.append(loading);
     try {
       friendsData = await backend.listFriendData();
       const existing = new Set((chat?.members || []).map(member => member.user_id));
       root.replaceChildren();
       const available = friendsData.friends.map(row => row.profile).filter(person => person?.id && !existing.has(person.id));
       if (!available.length) {
-        const empty = document.createElement("p"); empty.className = "friends-hint";
-        empty.textContent = isCreate ? "Сначала добавь друзей — приглашать в группу можно только пользователей с принятой заявкой." : "Все твои друзья уже в этой группе.";
-        root.append(empty);
-      } else {
-        available.forEach(person => {
-          const label = document.createElement("label"); label.className = "group-friend-option";
-          const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.value = person.id; checkbox.dataset.memberId = person.id;
-          const avatar = document.createElement("span"); avatar.className = "group-friend-avatar"; avatar.textContent = (person.display_name || person.username || "?").slice(0,1).toUpperCase();
-          const copy = document.createElement("span"); copy.className = "group-friend-copy";
-          const name = document.createElement("strong"); name.textContent = person.display_name || "Пользователь";
-          const username = document.createElement("small"); username.textContent = person.username ? "@" + person.username : (person.virtual_number || "Друг WinGram");
-          copy.append(name, username); label.append(checkbox, avatar, copy); root.append(label);
-        });
-      }
+        const empty = document.createElement("p"); empty.className = "friends-hint"; empty.textContent = "Все твои друзья уже в этой группе."; root.append(empty);
+      } else available.forEach(person => {
+        const label = document.createElement("label"); label.className = "group-friend-option";
+        const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.value = person.id; checkbox.dataset.memberId = person.id;
+        const avatar = document.createElement("span"); avatar.className = "group-friend-avatar"; avatar.textContent = (person.display_name || person.username || "?").slice(0,1).toUpperCase();
+        const copy = document.createElement("span"); copy.className = "group-friend-copy";
+        const name = document.createElement("strong"); name.textContent = person.display_name || "Пользователь";
+        const username = document.createElement("small"); username.textContent = person.username ? "@" + person.username : (person.virtual_number || "Друг WinGram");
+        copy.append(name, username); label.append(checkbox, avatar, copy); root.append(label);
+      });
     } catch (error) {
       root.replaceChildren(); const message = document.createElement("p"); message.className = "friends-hint"; message.textContent = "Не удалось загрузить друзей: " + error.message; root.append(message);
     }
@@ -650,21 +652,36 @@
   $("groupModal").addEventListener("click", event => { if (event.target === $("groupModal")) $("groupModal").classList.add("hidden"); });
   $("groupModalForm").addEventListener("submit", async event => {
     event.preventDefault();
-    const selected = [...$("groupFriendPicker").querySelectorAll('input[type="checkbox"]:checked')].map(input => input.dataset.memberId).filter(Boolean);
-    if (!selected.length) { toast("Выбери хотя бы одного друга"); return; }
     const button = $("groupSaveButton"); button.disabled = true;
     try {
-      if (groupModalMode === "create") {
-        const title = $("groupNameInput").value.trim();
-        const conversationId = await backend.createGroupConversation(title, selected);
-        $("groupModal").classList.add("hidden");
-        await refreshRemote();
-        await openChat(conversationId);
-        toast("Группа создана");
+      if (groupModalMode === "create" || groupModalMode === "edit") {
+        const title = $("groupNameInput").value.trim(), description = $("groupDescriptionInput").value.trim();
+        if (!title || title.length > 80 || description.length > 500) throw new Error("Проверь название и описание группы.");
+        if (groupModalMode === "create") {
+          const selected = [...$("groupFriendPicker").querySelectorAll('input[type="checkbox"]:checked')].map(input => input.dataset.memberId).filter(Boolean);
+          if (!selected.length) throw new Error("Выбери хотя бы одного друга.");
+          const conversationId = await backend.createGroupConversation(title, selected);
+          let avatarPath = null;
+          const avatarFile = $("groupAvatarInput").files?.[0];
+          if (avatarFile) avatarPath = await backend.uploadGroupAvatar(conversationId, avatarFile);
+          await backend.updateGroupDetails(conversationId, title, description, avatarPath);
+          $("groupModal").classList.add("hidden"); await refreshRemote(); await openChat(conversationId); toast("Группа создана");
+        } else {
+          const chat = chats.find(item => item.id === groupModalConversationId);
+          if (!chat?.group || !["owner","admin"].includes(chat.myRole)) throw new Error("Недостаточно прав.");
+          const oldPath = chat.avatarPath || null; let avatarPath = oldPath;
+          const avatarFile = $("groupAvatarInput").files?.[0];
+          if (avatarFile) avatarPath = await backend.uploadGroupAvatar(chat.id, avatarFile);
+          if ($("groupAvatarRemove").checked) avatarPath = null;
+          await backend.updateGroupDetails(chat.id, title, description, avatarPath);
+          if (oldPath && oldPath !== avatarPath) await backend.removeGroupAvatar(oldPath).catch(() => {});
+          $("groupModal").classList.add("hidden"); await refreshRemote(); openStormChatInfo(); toast("Настройки группы сохранены");
+        }
       } else {
+        const selected = [...$("groupFriendPicker").querySelectorAll('input[type="checkbox"]:checked')].map(input => input.dataset.memberId).filter(Boolean);
+        if (!selected.length) throw new Error("Выбери хотя бы одного друга.");
         const added = await backend.addGroupMembers(groupModalConversationId, selected);
-        $("groupModal").classList.add("hidden");
-        await refreshRemote();
+        $("groupModal").classList.add("hidden"); await refreshRemote();
         if (activeId === groupModalConversationId) openStormChatInfo();
         toast(added ? "Участники добавлены" : "Эти пользователи уже в группе");
       }
@@ -693,7 +710,7 @@
         const other=row.members.filter(m=>m.user_id!==user.id);
         const first=other[0]?.profile;
         const name=row.kind==="group"?(row.title||"Группа"):((first?.display_name||first?.username||"Новый чат"));
-        return {id:row.id,name,username:row.kind==="group"?"":(first?.username||""),verified:Boolean(first?.verified),avatarUrl:row.kind==="group"?"":(first?.avatar_url||""),group:row.kind==="group",myRole:row.myRole,avatar:name.slice(0,1).toUpperCase(),color:"#527f9f",messages:row.lastMessage?[mapMessage(row.lastMessage)]:[],lastMessage:row.lastMessage?mapMessage(row.lastMessage):null,members:row.members,channel:row.kind==="channel"};
+        return {id:row.id,name,description:row.description||"",avatarPath:row.avatar_path||null,username:row.kind==="group"?"":(first?.username||""),verified:Boolean(first?.verified),avatarUrl:row.kind==="group"?(row.avatar_path?backend.getGroupAvatarUrl(row.avatar_path):""):(first?.avatar_url||""),group:row.kind==="group",myRole:row.myRole,avatar:name.slice(0,1).toUpperCase(),color:"#527f9f",messages:row.lastMessage?[mapMessage(row.lastMessage)]:[],lastMessage:row.lastMessage?mapMessage(row.lastMessage):null,members:row.members,channel:row.kind==="channel"};
       });
       renderList();
       if(activeId&&!chats.some(c=>c.id===activeId)){activeId=null;$("chatView").classList.add("hidden");$("emptyState").classList.remove("hidden")}
@@ -716,6 +733,16 @@
       renderAccountSwitcher();showAuth();$("connectionLabel").textContent="Не выполнен вход";$("accountButton").textContent="Войти";renderList();return
     }
     hideAuth();await refreshRemote();
+    const inviteUrl = new URL(window.location.href);
+    const inviteToken = inviteUrl.searchParams.get("join");
+    if(inviteToken){
+      inviteUrl.searchParams.delete("join");
+      window.history.replaceState(null,"",inviteUrl.pathname+inviteUrl.search+inviteUrl.hash);
+      try{
+        const conversationId=await backend.joinGroupByInvite(inviteToken);
+        await refreshRemote(); await openChat(conversationId); toast("Ты вступил в группу");
+      }catch(error){toast("Не удалось вступить по ссылке: "+error.message)}
+    }
     if(friendChannel)await backend.unsubscribe(friendChannel);
     friendChannel=backend.subscribeToFriendRequests(()=>{if(!friendsModal.classList.contains("hidden"))void refreshFriendPanel();});
     if(membershipChannel)await backend.unsubscribe(membershipChannel);
@@ -1457,13 +1484,15 @@
     const chat=chats.find(item=>item.id===activeId);if(!chat)return;
     $("stormChatInfoTitle").textContent=chat.name;
     const summary=$("stormChatInfoSummary");summary.replaceChildren();
-    const avatar=document.createElement("span");avatar.className="storm-info-avatar";avatar.textContent=initials(chat);avatar.style.background=chat.color||"#366caf";
+    const avatar=document.createElement("span");avatar.className="storm-info-avatar";avatar.style.background=chat.color||"#366caf";setAvatarElement(avatar,chat.avatarUrl,initials(chat));
     const copy=document.createElement("div"),name=document.createElement("strong"),subtitle=document.createElement("small");
-    name.textContent=chat.name;subtitle.textContent=chat.group?"Групповой чат":"Личная переписка";copy.append(name,subtitle);summary.append(avatar,copy);
+    name.textContent=chat.name;subtitle.textContent=chat.group?(chat.description||"Групповой чат"):"Личная переписка";copy.append(name,subtitle);summary.append(avatar,copy);
     const members=$("stormChatMembers");members.replaceChildren();
     const canManage = chat.group && ["owner","admin"].includes(chat.myRole);
     $("stormChatGroupActions").classList.toggle("hidden", !chat.group);
-    $("groupRenameButton").classList.toggle("hidden", !canManage);
+    $("groupRenameButton").classList.add("hidden");
+    $("groupEditDetailsButton").classList.toggle("hidden", !canManage);
+    $("groupInviteButton").classList.toggle("hidden", !canManage);
     $("groupAddMembersButton").classList.toggle("hidden", !canManage);
     $("groupLeaveButton").classList.toggle("hidden", !chat.group || chat.myRole === "owner");
     $("groupDeleteButton").classList.toggle("hidden", !chat.group || chat.myRole !== "owner");
@@ -1507,11 +1536,22 @@
     if(!members.children.length){const empty=document.createElement("p");empty.className="settings-description";empty.textContent="Данные об участниках недоступны в демо-режиме.";members.append(empty)}
     stormChatInfoModal.classList.remove("hidden");
   }
-  $("groupRenameButton").addEventListener("click",async()=>{
-    const chat=chats.find(item=>item.id===activeId);if(!chat?.group)return;
-    const value=window.prompt("Новое название группы",chat.name);if(value===null)return;
-    try{await backend.renameGroup(chat.id,value);await refreshRemote();openStormChatInfo();$("headerName").textContent=chats.find(item=>item.id===chat.id)?.name||value;toast("Название группы изменено")}
-    catch(error){toast("Не удалось переименовать группу: "+error.message)}
+  $("groupEditDetailsButton").addEventListener("click",()=>{
+    const chat=chats.find(item=>item.id===activeId);
+    if(chat?.group && ["owner","admin"].includes(chat.myRole)) void openGroupModal("edit",chat);
+  });
+  $("groupInviteButton").addEventListener("click",async()=>{
+    const chat=chats.find(item=>item.id===activeId);
+    if(!chat?.group || !["owner","admin"].includes(chat.myRole))return;
+    const button=$("groupInviteButton");button.disabled=true;
+    try{
+      const token=await backend.createGroupInvite(chat.id,168,null);
+      const url=new URL(window.location.href);url.searchParams.set("join",token);url.hash="";
+      const inviteUrl=url.toString();
+      try{await navigator.clipboard.writeText(inviteUrl);toast("Ссылка-приглашение скопирована (действует 7 дней)")}
+      catch{window.prompt("Скопируй ссылку-приглашение (действует 7 дней)",inviteUrl)}
+    }catch(error){toast("Не удалось создать ссылку: "+error.message)}
+    finally{button.disabled=false}
   });
   $("groupAddMembersButton").addEventListener("click",()=>{
     const chat=chats.find(item=>item.id===activeId);if(chat?.group)void openGroupModal("add",chat);
@@ -1527,6 +1567,7 @@
     if(!window.confirm("Удалить группу «"+chat.name+"» навсегда? Все участники потеряют доступ к переписке."))return;
     const button=$("groupDeleteButton");button.disabled=true;
     try{
+      if(chat.avatarPath) await backend.removeGroupAvatar(chat.avatarPath).catch(()=>{});
       await backend.deleteGroupConversation(chat.id);
       stormChatInfoModal.classList.add("hidden");activeId=null;
       $("chatView").classList.add("hidden");$("emptyState").classList.remove("hidden");$("app").classList.remove("chat-open");
