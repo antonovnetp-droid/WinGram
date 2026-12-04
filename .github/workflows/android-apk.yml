@@ -4,9 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "package.json"
-      - "capacitor.config.ts"
-      - ".github/workflows/android-apk.yml"
+      - "**"
 
 permissions:
   contents: write
@@ -31,11 +29,7 @@ jobs:
       - name: Prepare Capacitor web directory
         run: |
           mkdir -p www
-          cat > www/index.html <<'EOF'
-          <!doctype html>
-          <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WinGram</title></head>
-          <body><p>Откройте WinGram через подключение к интернету.</p></body></html>
-          EOF
+          rsync -a --exclude='/.git/' --exclude='/node_modules/' --exclude='/android/' --exclude='/www/' --exclude='/dist/' ./ www/
       - name: Add Android platform
         run: npx cap add android
       - name: Sync Android project
