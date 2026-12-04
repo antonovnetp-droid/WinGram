@@ -1214,6 +1214,7 @@
         ()=>reject(new Error("Supabase не ответил при проверке сессии за 8 секунд.")),8000
       ));
       Promise.race([backend.getSession(),fallbackTimeout]).then(handleInitialSession).catch(error=>{
+        if(initialSessionHandled)return;
         $("connectionLabel").textContent="Нет подключения";
         authNotice((error.message||"Не удалось проверить подключение.")+" Проверь интернет и попробуй обновить страницу.",true);
         showAuth();
