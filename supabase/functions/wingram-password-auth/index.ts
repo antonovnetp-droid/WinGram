@@ -95,15 +95,23 @@ Deno.serve(async (req) => {
     }
 
     if (action === "login_username") {
-      const username = String(body?.username || "").trim().replace(/^@/, "").toLowerCase();
-      if (!/^[a-z0-9_]{3,24}$/.test(username)) return json({ error: "Введи корректный username." }, 400);
-      const { data: profile, error: profileError } = await admin
-        .from("profiles")
-        .select("virtual_number")
-        .eq("username", username)
-        .maybeSingle();
-      if (profileError || !profile?.virtual_number) return json({ error: "Username или пароль неверен." }, 401);
-      const email = await loginEmail(profile.virtual_number);
+      const login = String(body?.username || "").trim().replace(/^@/, "");
+      let number = "";
+      if (login.startsWith("+")) {
+        // Compatibility for accounts created before username login was introduced.
+        number = normalizeNumber(login);
+      } else {
+        const username = login.toLowerCase();
+        if (!/^[a-z0-9_]{3,24}$/.test(username)) return json({ error: "Введи корректный username." }, 400);
+        const { data: profile, error: profileError } = await admin
+          .from("profiles")
+          .select("virtual_number")
+          .eq("username", username)
+          .maybeSingle();
+        if (profileError || !profile?.virtual_number) return json({ error: "Username или пароль неверен." }, 401);
+        number = profile.virtual_number;
+      }
+      const email = await loginEmail(number);
       const publicClient = createClient(keys.url, keys.anon, {
         auth: { autoRefreshToken: false, persistSession: false },
       });
