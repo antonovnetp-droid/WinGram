@@ -48,6 +48,6 @@ test("conversation previews use a single invoker RPC rather than per-chat querie
 });
 
 test("group avatar updates validate an existing object independently of uploader identity", () => {
-  assert.match(avatarMigration, /storage\\.objects where bucket_id='wingram-group-avatars' and name=p_avatar_path/);
+  assert.match(avatarMigration, /storage[.]objects where bucket_id='wingram-group-avatars' and name=p_avatar_path/);
   assert.doesNotMatch(avatarMigration, /v_user_id/);
 });
