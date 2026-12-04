@@ -654,6 +654,13 @@
         }, payload => onMessage(payload.new || payload.old, payload.eventType))
         .subscribe();
     },
+    subscribeToGroupMembership(onChange) {
+      return requireClient().channel("wingram-group-members")
+        .on("postgres_changes", {
+          event: "*", schema: "public", table: "conversation_members"
+        }, payload => onChange(payload))
+        .subscribe();
+    },
     subscribeToSupportMessages(threadId, onMessage) {
       return requireClient().channel("wingram-support-" + threadId)
         .on("postgres_changes", {
