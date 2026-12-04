@@ -234,7 +234,7 @@ button { -webkit-tap-highlight-color:transparent; }
 .menu-admin-tag { color:var(--sg-blue); }
 
 /* Authentication and country selector */
-.auth-screen { background:#181819eF; backdrop-filter:blur(8px); }
+.auth-screen { background:#181819eF; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; }
 .auth-card { max-height:calc(100dvh - 28px); overflow:auto; padding:27px 25px; border:1px solid #36363b; border-radius:12px; background:#232326; color:var(--sg-text); box-shadow:0 18px 55px #0009; }
 .auth-card h1 { color:var(--sg-text); font-size:23px; font-weight:600; }
 .auth-subtitle,.auth-notice { color:var(--sg-muted); }
@@ -544,3 +544,23 @@ button { -webkit-tap-highlight-color:transparent; }
 .storm-chat-member{display:flex;align-items:center;gap:10px}
 .storm-member-avatar{width:34px;height:34px;background:#366caf}
 @media(max-width:520px){.storm-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.storm-settings-card,.storm-chat-info-card{padding:16px}}
+
+/* Verified-account mark: crisp vector check with a clear, accessible meaning. */
+.verified-badge {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+  display: inline-grid !important;
+  place-items: center !important;
+  margin-left: 5px !important;
+  vertical-align: -3px !important;
+  border: 1.5px solid rgba(255,255,255,.82) !important;
+  border-radius: 50% !important;
+  background: linear-gradient(145deg,#54b8ff,#1677d2) !important;
+  color: #fff !important;
+  box-shadow: 0 1px 5px rgba(24,128,220,.35), 0 0 0 2px color-mix(in srgb, #2997ed 13%, transparent) !important;
+  font-size: 0 !important;
+  line-height: 1 !important;
+}
+.verified-badge svg { width: 12px; height: 12px; display:block; overflow:visible; }
+.verified-badge svg path { fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
