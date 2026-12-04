@@ -161,15 +161,16 @@
     $("passwordIdentifierLabel").classList.toggle("hidden",!passwordMode);
     $("passwordIdentifierInput").required=passwordMode;
     $("passwordLabel").classList.toggle("hidden",!passwordMode);
-    $("passwordConfirmLabel").classList.toggle("hidden",!(passwordMode&&signup));
+    $("passwordConfirmLabel").classList.add("hidden");
     $("passwordInput").required=passwordMode;
-    $("passwordConfirmInput").required=passwordMode&&signup;
-    $("passwordResetButton").classList.toggle("hidden",!(passwordMode&&!signup));
-    $("authSubmit").textContent=anonymous?"Создать анонимный аккаунт":(passwordMode?(signup?"Создать аккаунт":"Войти"):(otpPending?"Подтвердить код":"Получить код"));
-    $("authSwitch").classList.toggle("hidden",anonymous||passwordMode);
-    $("authSwitch").textContent=signup?"Уже есть аккаунт? Войти":"Создать аккаунт";
-    $("authSubtitle").textContent=anonymous?"Создай аккаунт без телефона и SMS":(passwordMode?"Вход по номеру телефона и паролю":(otpPending?"Введи код подтверждения из SMS":(signup?"Регистрация в WinGram":"Войди в свой аккаунт WinGram")));
+    $("passwordConfirmInput").required=false;
+    $("passwordResetButton").classList.add("hidden");
+    $("authSubmit").textContent=anonymous?"Создать анонимный аккаунт":(passwordMode?(authMode==="signup"?"Создать аккаунт":"Войти"):(otpPending?"Подтвердить код":"Получить код"));
+    $("authSwitch").classList.toggle("hidden",anonymous);
+    $("authSwitch").textContent=authMode==="signup"?"Уже есть аккаунт? Войти":"Создать аккаунт";
+    $("authSubtitle").textContent=anonymous?"Создай аккаунт без телефона и SMS":(passwordMode?(authMode==="signup"?"Регистрация по виртуальному номеру и паролю":"Вход по виртуальному номеру и паролю"):(otpPending?"Введи код подтверждения из SMS":(signup?"Регистрация в WinGram":"Войди в свой аккаунт WinGram")));
     if(anonymous)authNotice("WinGram выдаст внутренний номер +888. Это не телефон и на него нельзя получать SMS.");
+    else if(passwordMode)authNotice("Номер используется как логин. SMS и подтверждение номера не требуются.");
     else authNotice("");
   }
   function setAuthMethod(method){
@@ -178,10 +179,13 @@
     $("otpInput").required=false;$("otpInput").value="";
     $("passwordIdentifierInput").value="";$("passwordInput").value="";$("passwordConfirmInput").value="";
     $("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");
-    $("phoneLabel").classList.toggle("hidden",method!=="phone");
-    $("countryPicker").classList.toggle("hidden",method!=="phone");
-    $("phoneInput").classList.toggle("hidden",method!=="phone");
-    $("phoneInput").required=method==="phone";
+    const numberMode=method==="phone"||method==="password";
+    $("phoneLabel").classList.toggle("hidden",!numberMode);
+    $("countryPicker").classList.toggle("hidden",!numberMode);
+    $("phoneInput").classList.toggle("hidden",!numberMode);
+    $("phoneInput").required=numberMode;
+    $("passwordIdentifierLabel").classList.add("hidden");
+    $("passwordIdentifierInput").required=false;
     $("passwordMethodButton").classList.toggle("active",method==="password");
     $("phoneMethodButton").classList.toggle("active",method==="phone");
     $("anonymousMethodButton").classList.toggle("active",method==="anonymous");
@@ -725,10 +729,15 @@
     event.preventDefault();$("authSubmit").disabled=true;authNotice(otpPending?"Проверяем код...":"Отправляем запрос...");
     try{
       if(authMethod==="password"){
-        const phone=$("passwordIdentifierInput").value.trim();
+        const phone=getInternationalPhone();
         const password=$("passwordInput").value;
-        const data=await backend.signInPassword(phone,password);
-        await applySession(data.session);toast("Вход выполнен");
+        if(authMode==="signup"){
+          const data=await backend.registerPasswordAccount(phone,password);
+          await applySession(data.session);toast("Аккаунт создан");
+        }else{
+          const data=await backend.signInPassword(phone,password);
+          await applySession(data.session);toast("Вход выполнен");
+        }
       }else if(authMethod==="anonymous"){
         const displayName=$("displayNameInput").value.trim();
         const username=$("usernameInput").value.trim();
@@ -1444,11 +1453,12 @@
   $("accountPasswordForm").addEventListener("submit",async event=>{
     event.preventDefault();const password=$("accountNewPassword").value;
     const status=$("accountPasswordStatus");status.textContent="";
-    if(user?.is_anonymous){status.textContent="Анонимный аккаунт нельзя восстановить через телефон. Не выходи из него, если не привязал номер.";return}
     const button=$("accountPasswordSave");button.disabled=true;
     try{
-      await backend.updatePassword(password);$("accountNewPassword").value="";
-      status.textContent="Пароль сохранён. Теперь можно входить по номеру телефона и паролю.";
+      if(user?.is_anonymous)await backend.setAnonymousPassword(password);
+      else await backend.updatePassword(password);
+      $("accountNewPassword").value="";
+      status.textContent="Пароль сохранён. Теперь можно входить по номеру "+(profile?.virtual_number||"WinGram")+" и паролю.";
     }catch(error){status.textContent=error.message||"Не удалось сохранить пароль."}
     finally{button.disabled=false}
   });
@@ -1563,7 +1573,7 @@
   renderList();
   if(remote){
     $("connectionLabel").textContent="Подключаемся…";
-    setAuthMethod("phone");setAuthMode("login");
+    setAuthMethod("password");setAuthMode("login");
     let initialSessionHandled=false;
     let initialSessionTimer=0;
     const handleInitialSession=session=>{
