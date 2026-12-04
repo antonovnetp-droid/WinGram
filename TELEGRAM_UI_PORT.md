@@ -29,7 +29,8 @@ This file tracks the web adaptation of the user-supplied Telegram Android 11.4.2
 
 ### Phase 2 — dialogs list and conversation
 - [ ] Dialog row states: pinned, muted, unread, draft, typing, online, verified, group/channel, delivery/read state.
-- [ ] Search and chat folders, archived dialogs, empty/loading states.
+- [x] Search by chat name, username, and latest message text; All/Unread/Groups/Personal filters.
+- [ ] Chat folders, archived dialogs, and polished empty/loading states.
 - [x] Conversation day separators, grouped bubbles, timestamps, edited/deleted labels and existing reaction controls.
 - [x] Message context actions for copy, reactions, and own-message edit/delete.
 - [x] Image, video, audio and document attachment presentation; image lightbox.
