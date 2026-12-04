@@ -628,7 +628,7 @@ button { -webkit-tap-highlight-color:transparent; }
 .menu-collectible-copy em { margin-top: 5px; color: #d8c5ff; font-size: 10px; font-style: normal; font-weight: 700; }
 .menu-collectible-copy em b { padding-left: 3px; font-size: 14px; }
 .menu-collectible-spark { position: absolute; right: 12px; top: -15px; color: #ffffff1b; font-size: 82px; line-height: 1; pointer-events: none; }
-.menu-quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.menu-quick-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .menu-quick-actions button {
   min-height: 39px;
   display: flex;
