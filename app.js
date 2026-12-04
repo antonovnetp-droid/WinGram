@@ -141,6 +141,7 @@
     $("displayNameInput").required=signup;
     $("usernameInput").required=signup&&!anonymous;
     $("passwordIdentifierLabel").classList.toggle("hidden",!passwordMode);
+    $("passwordIdentifierInput").required=passwordMode;
     $("passwordLabel").classList.toggle("hidden",!passwordMode);
     $("passwordConfirmLabel").classList.toggle("hidden",!(passwordMode&&signup));
     $("passwordInput").required=passwordMode;
