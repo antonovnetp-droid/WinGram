@@ -233,10 +233,10 @@
         <div class="profile-balance-history" id="profileTonHistory"></div>
       </section>
       <section class="profile-panel hidden" id="profilePremium">
-        <div class="premium-hero"><div>✦</div><strong>WinGram Premium</strong><span>Больше возможностей для общения</span></div>
-        <ul class="premium-list"><li>✦ Эксклюзивные значки профиля</li><li>✦ Дополнительные темы оформления</li><li>✦ Расширенные стикеры и реакции</li><li>✦ Особое оформление подарков</li></ul>
-        <button class="premium-action" type="button" id="premiumInfoButton">Узнать о Premium</button>
-        <p class="profile-footnote">Premium пока демонстрационный: подписка и оплата не подключены.</p>
+        <div class="premium-hero" id="premiumHero"><div>✦</div><strong>WinGram Premium</strong><span>Особый статус профиля WinGram</span><b class="premium-status" id="premiumStatus">НЕ АКТИВЕН</b></div>
+        <ul class="premium-list"><li>✦ Отдельный Premium-статус в этом профиле</li><li>✦ Сохранение статуса на этом устройстве</li><li>✦ Демо-переключатель без оплаты и списаний</li><li>✦ Отдельное оформление активного статуса</li></ul>
+        <button class="premium-action" type="button" id="premiumInfoButton">Активировать Premium Demo</button>
+        <p class="profile-footnote" id="premiumFootnote">Тестовый режим бесплатный: он меняет только визуальный статус и ничего не списывает.</p>
       </section>
     </div>
   </section>
@@ -272,7 +272,7 @@
         <button type="button" class="send-gift-category active" data-gift-category="all">Все</button>
         <button type="button" class="send-gift-category" data-gift-category="Обычный">Обычные</button>
         <button type="button" class="send-gift-category" data-gift-category="Редкий">Редкие</button>
-        <button type="button" class="send-gift-category" data-gift-category="Эпический">Коллекционные</button>
+        <button type="button" class="send-gift-category" data-gift-category="Эпический">Эпические</button>\n        <button type="button" class="send-gift-category" data-gift-category="Легендарный">Легендарные</button>
       </div>
       <div class="send-gift-grid" id="sendGiftGrid"></div>
       <div class="send-gift-selected" id="sendGiftSelected"><span>🎁</span><div><strong>Подарок не выбран</strong><small>Нажми на карточку, чтобы посмотреть подарок</small></div><b>Бесплатно</b></div>
