@@ -103,5 +103,5 @@ The dialog list now supports personal/group/unread/archive filters, search by ti
 
 - Create groups from the main menu using **New group**; only accepted friends can be invited.
 - Group conversations and messages are stored in Supabase and are shared across signed-in devices.
-- Owners and group admins can rename groups, add accepted friends, and remove eligible members. Non-owners can leave a group; ownership transfer is required before the owner can leave.
+- Owners can rename groups, add accepted friends, appoint admins, remove members, and transfer ownership. Group admins can add accepted friends and remove regular members. Non-owners can leave a group.
 - Group membership and message access are enforced by database-side authorization. Groups are limited to 100 members.
