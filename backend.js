@@ -90,7 +90,7 @@
     async addAdditionalPasswordAccount(number,password,displayName,username){
       const normalized=normalizeVirtualNumber(number);
       const name=String(displayName||"").trim().slice(0,60);
-      const handle=String(username||"").trim().replace(/^@/,"");
+      const handle=String(username||"").trim().replace(/^@/,"").toLowerCase();
       if(!name)throw new Error("Укажи имя нового аккаунта.");
       if(!/^[A-Za-z0-9_]{3,24}$/.test(handle))throw new Error("Username должен содержать 3–24 символа: латинские буквы, цифры или _.");
       if(String(password||"").length<10)throw new Error("Пароль должен содержать не менее 10 символов.");
