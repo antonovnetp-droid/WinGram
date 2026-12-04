@@ -31,6 +31,8 @@ This file tracks the web adaptation of the user-supplied Telegram Android 11.4.2
 - [x] Dialog row states: pinned, muted, unread, draft, verified, group/channel labels.
 - [x] Search across chat names, usernames, latest message and local drafts.
 - [x] Personal/group/unread/archive filters, local archive and pin/mute/read actions, empty states.
+- [x] Dialog context menu via action button/right-click, bulk selection mode and bulk pin/mute/archive/read actions.
+- [x] Unread and archive folder counters; local drafts restored when reopening a conversation.
 - [x] Multi-select mode with select-visible and bulk pin/mute/read/archive actions (browser-local).
 - [ ] Typing, online, delivery/read state and server-synced folders.
 - [x] Conversation day separators, grouped bubbles, timestamps, edited/deleted labels and existing reaction controls.
