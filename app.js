@@ -856,7 +856,6 @@
       const password=window.prompt("Пароль нового аккаунта (не менее 10 символов):");
       if(password===null)return;
       try{
-        await clearAccountChannels();
         await backend.addAdditionalPasswordAccount(number,password,displayName,username);
         renderAccountSwitcher();
         closeMainMenu();toast("Второй аккаунт добавлен. Первый аккаунт остался активным.");
