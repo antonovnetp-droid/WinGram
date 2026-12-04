@@ -8,7 +8,7 @@
   <meta name="description" content="WinGram — независимый веб-мессенджер.">
   <title>WinGram</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=admin-console-1">
+  <link rel="stylesheet" href="./styles.css?v=profile-editor-1">
   <link rel="stylesheet" href="./telegram-inspired.css">
   <link rel="stylesheet" href="./stormgram-theme.css">
   <link rel="stylesheet" href="./menu-modern.css">
@@ -214,8 +214,17 @@
   <section class="gift-modal profile-modal hidden" id="giftModal" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
     <div class="gift-card profile-card">
       <button class="gift-close" id="giftClose" type="button" aria-label="Закрыть">×</button>
-      <div class="profile-cover"><div class="profile-big-avatar">W</div><span class="profile-premium-tag">✦ WinGram</span></div>
+      <div class="profile-cover"><div class="profile-big-avatar" id="profileBigAvatar">W</div><span class="profile-premium-tag">✦ WinGram</span></div>
       <h2 id="giftTitle">Мой профиль</h2><p id="profileIdentity">Профиль WinGram</p>
+      <div class="profile-edit-toolbar"><button type="button" id="profileEditToggle">✎ Редактировать профиль</button></div>
+      <section class="profile-editor hidden" id="profileEditor">
+        <label class="profile-avatar-picker">Аватар профиля<input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"><small>JPG, PNG, WebP, GIF или AVIF · до 5 МБ</small></label>
+        <label>Имя<input id="profileNameInput" type="text" maxlength="60" autocomplete="nickname" placeholder="Твоё имя"></label>
+        <label>Username<input id="profileUsernameInput" type="text" maxlength="24" autocomplete="off" placeholder="username"></label>
+        <small class="profile-editor-hint">3–24 символа: латинские буквы, цифры и _. Username должен быть уникальным.</small>
+        <p id="profileEditStatus" role="status" aria-live="polite"></p>
+        <div class="profile-editor-actions"><button type="button" id="profileSaveButton">Сохранить</button><button type="button" id="profileCancelButton">Отмена</button></div>
+      </section>
       <div class="profile-tabs profile-bottom-nav" role="tablist" aria-label="Разделы профиля">
         <button class="profile-tab" type="button" data-profile-tab="stars"><span>⭐</span><small>Stars</small></button>
         <button class="profile-tab" type="button" data-profile-tab="ton"><span>💎</span><small>TON</small></button>
@@ -525,7 +534,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./backend-config.js"></script>
-  <script src="./backend.js?v=admin-console-1"></script>
-  <script src="./app.js?v=app-refresh-1"></script>
+  <script src="./backend.js?v=profile-editor-1"></script>
+  <script src="./app.js?v=profile-editor-1"></script>
 </body>
 </html>
