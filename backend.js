@@ -199,6 +199,14 @@
       if(error)throw error;
       return data||null;
     },
+    async adminCreateAccount(number,password,displayName) {
+      if(!(await this.isAdmin()))throw new Error("Нет доступа к административной консоли.");
+      const role=await this.getAdminRole();
+      const creator=await this.isCreator();
+      if(!creator&&role!=="admin")throw new Error("Создавать аккаунты может только Creator или Admin.");
+      const result=await invokePasswordAuth({action:"admin_create",number:String(number||""),password:String(password||""),display_name:String(displayName||"")});
+      return result?.user||result;
+    },
     async adminCommand(command) {
       if(!(await this.isAdmin()))throw new Error("Нет доступа к административной консоли.");
       const {data,error}=await requireClient().rpc("wingram_admin_command",{p_command:String(command||"").slice(0,300)});
