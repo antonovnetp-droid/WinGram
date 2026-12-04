@@ -662,9 +662,15 @@
           if (!selected.length) throw new Error("Выбери хотя бы одного друга.");
           const conversationId = await backend.createGroupConversation(title, selected);
           let avatarPath = null;
-          const avatarFile = $("groupAvatarInput").files?.[0];
-          if (avatarFile) avatarPath = await backend.uploadGroupAvatar(conversationId, avatarFile);
-          await backend.updateGroupDetails(conversationId, title, description, avatarPath);
+          try {
+            const avatarFile = $("groupAvatarInput").files?.[0];
+            if (avatarFile) avatarPath = await backend.uploadGroupAvatar(conversationId, avatarFile);
+            await backend.updateGroupDetails(conversationId, title, description, avatarPath);
+          } catch (error) {
+            if (avatarPath) await backend.removeGroupAvatar(avatarPath).catch(() => {});
+            await backend.deleteGroupConversation(conversationId).catch(() => {});
+            throw error;
+          }
           $("groupModal").classList.add("hidden"); await refreshRemote(); await openChat(conversationId); toast("Группа создана");
         } else {
           const chat = chats.find(item => item.id === groupModalConversationId);
@@ -673,7 +679,11 @@
           const avatarFile = $("groupAvatarInput").files?.[0];
           if (avatarFile) avatarPath = await backend.uploadGroupAvatar(chat.id, avatarFile);
           if ($("groupAvatarRemove").checked) avatarPath = null;
-          await backend.updateGroupDetails(chat.id, title, description, avatarPath);
+          try { await backend.updateGroupDetails(chat.id, title, description, avatarPath); }
+          catch (error) {
+            if (avatarPath && avatarPath !== oldPath) await backend.removeGroupAvatar(avatarPath).catch(() => {});
+            throw error;
+          }
           if (oldPath && oldPath !== avatarPath) await backend.removeGroupAvatar(oldPath).catch(() => {});
           $("groupModal").classList.add("hidden"); await refreshRemote(); openStormChatInfo(); toast("Настройки группы сохранены");
         }
@@ -1490,7 +1500,6 @@
     const members=$("stormChatMembers");members.replaceChildren();
     const canManage = chat.group && ["owner","admin"].includes(chat.myRole);
     $("stormChatGroupActions").classList.toggle("hidden", !chat.group);
-    $("groupRenameButton").classList.add("hidden");
     $("groupEditDetailsButton").classList.toggle("hidden", !canManage);
     $("groupInviteButton").classList.toggle("hidden", !canManage);
     $("groupAddMembersButton").classList.toggle("hidden", !canManage);
