@@ -1281,9 +1281,11 @@
     }else{
       document.documentElement.style.removeProperty("--accent");document.documentElement.style.removeProperty("--out");
     }
-    const conversation=document.querySelector(".conversation"),empty=$("emptyState");
-    if(conversation)conversation.style.backgroundColor=/^#[0-9a-f]{6}$/i.test(stormSettings.chatBackground||"")?stormSettings.chatBackground:"";
-    if(empty)empty.style.backgroundColor=/^#[0-9a-f]{6}$/i.test(stormSettings.chatBackground||"")?stormSettings.chatBackground:"";
+    const conversation=document.querySelector(".conversation"),messages=document.querySelector(".messages"),empty=$("emptyState");
+    const chatBackground=/^#[0-9a-f]{6}$/i.test(stormSettings.chatBackground||"")?stormSettings.chatBackground:"";
+    if(conversation)conversation.style.backgroundColor=chatBackground;
+    if(messages)messages.style.backgroundColor=chatBackground;
+    if(empty)empty.style.backgroundColor=chatBackground;
     document.body.classList.toggle("compact-chats",Boolean(stormSettings.compact));
     $("settingsFontSize").value=String(stormSettings.fontSize);$("settingsFontSizeValue").textContent=stormSettings.fontSize+" px";
     $("settingsCompactMode").checked=Boolean(stormSettings.compact);$("settingsEnterSend").checked=stormSettings.enterSend!==false;
