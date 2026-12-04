@@ -591,6 +591,7 @@
     else if(action==="archive")toast("Архив чатов пока не реализован");
     else if(action==="stories")toast("Истории пока не реализованы");
     else if(action==="gifts"){openProfileTab("gifts");}
+    else if(action==="premium"){openProfileTab("premium");}
     else if(action==="wallet"){openWallet("overview");}
     else if(action==="nft"){void openNftCollection();}
     else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Creator Console");return;}try{creatorAccess=await backend.isCreator();if(!creatorAccess){toast("У этого аккаунта нет прав Creator");return;}$("creatorModal").classList.remove("hidden");void refreshCreatorConsole();}catch(error){toast("Не удалось проверить права Creator: "+error.message);}}
