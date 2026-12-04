@@ -1372,13 +1372,12 @@
   $("settingsChatBackground").addEventListener("input",event=>{stormSettings.chatBackground=event.target.value;saveStormSettings();applyStormSettings()});
   $("settingsResetColors").addEventListener("click",()=>{stormSettings.accentColor="";stormSettings.chatBackground="";saveStormSettings();applyStormSettings()});
   $("accountPasswordForm").addEventListener("submit",async event=>{
-    event.preventDefault();const password=$("accountNewPassword").value,confirm=$("accountConfirmPassword").value;
+    event.preventDefault();const password=$("accountNewPassword").value;
     const status=$("accountPasswordStatus");status.textContent="";
-    if(password!==confirm){status.textContent="Пароли не совпадают.";return}
     if(user?.is_anonymous){status.textContent="Анонимный аккаунт нельзя восстановить через телефон. Не выходи из него, если не привязал номер.";return}
     const button=$("accountPasswordSave");button.disabled=true;
     try{
-      await backend.updatePassword(password);$("accountNewPassword").value="";$("accountConfirmPassword").value="";
+      await backend.updatePassword(password);$("accountNewPassword").value="";
       status.textContent="Пароль сохранён. Теперь можно входить по номеру телефона и паролю.";
     }catch(error){status.textContent=error.message||"Не удалось сохранить пароль."}
     finally{button.disabled=false}
