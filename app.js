@@ -880,7 +880,14 @@
     }
     else if(action==="calls")toast("Звонки появятся после подключения аудио- и видеосвязи");
     else if(action==="saved")toast("Избранное пока не синхронизируется между устройствами");
-    else if(action==="archive")toast("Архив чатов пока не реализован");
+    else if(action==="archive"){
+      filter="archived";
+      document.querySelectorAll(".filter-tab[data-filter]").forEach(item=>{
+        item.classList.toggle("active",item.dataset.filter==="archived");
+        item.setAttribute("aria-pressed",String(item.dataset.filter==="archived"));
+      });
+      renderList();
+    }
     else if(action==="stories")toast("Истории пока не реализованы");
     else if(action==="gifts"){openProfileTab("gifts");}
     else if(action==="wallet"){openWallet("overview");}
