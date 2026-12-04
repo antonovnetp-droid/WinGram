@@ -198,7 +198,7 @@
     const toolbar=$("dialogSelectionToolbar");
     toolbar.classList.toggle("hidden",!dialogSelectionMode);
     $("selectedDialogCount").textContent="Выбрано: "+selectedDialogIds.size;
-    const selectAll=$("[data-dialog-select-all]");
+    const selectAll=toolbar.querySelector("[data-dialog-select-all]");
     if(selectAll)selectAll.textContent=visible.length&&visible.every(chat=>selectedDialogIds.has(String(chat.id)))?"Снять видимые":"Выбрать видимые";
     const selected=chats.filter(chat=>selectedDialogIds.has(String(chat.id)));
     const all=(key)=>selected.length>0&&selected.every(chat=>Boolean(getDialogMeta(chat)[key]));
@@ -309,7 +309,7 @@
   function mapMessage(message){return {...message,from:message.sender_id===user?.id?"out":"in",text:message.body||message.text,time:timeOf(message.created_at)}}
   async function openChat(id){
     if(dialogSelectionMode){dialogSelectionMode=false;selectedDialogIds.clear();document.body.classList.remove("dialog-selection-active")}
-    activeId=id;const chat=chats.find(c=>c.id===id);if(!chat)return;
+    activeId=id;const chat=chats.find(c=>c.id===id);if(!chat)return;renderList();
     const allMeta=readDialogMeta();allMeta[String(id)]={...(allMeta[String(id)]||{}),unread:false};saveDialogMeta(allMeta);
     chat.unread=0;$("messageInput").value=getDialogMeta(chat).draft;
     $("emptyState").classList.add("hidden");$("chatView").classList.remove("hidden");$("app").classList.add("chat-open");
