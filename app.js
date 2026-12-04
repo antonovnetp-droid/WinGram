@@ -111,24 +111,30 @@
     authMode=mode;
     const anonymous=authMethod==="anonymous";
     const passwordMode=authMethod==="password";
-    const signup=anonymous||(authMethod!=="password"&&authMode==="signup");
+    const signup=anonymous||authMode==="signup";
     $("displayNameLabel").classList.toggle("hidden",!signup);
     $("usernameLabel").classList.toggle("hidden",!signup);
     $("displayNameInput").required=signup;
     $("usernameInput").required=signup&&!anonymous;
-    $("passwordIdentifierLabel").classList.add("hidden");
-    $("passwordIdentifierInput").required=false;
+    $("passwordIdentifierLabel").classList.toggle("hidden",!passwordMode||signup);
+    $("passwordIdentifierInput").required=passwordMode&&!signup;
     $("passwordLabel").classList.toggle("hidden",!passwordMode);
     $("passwordConfirmLabel").classList.add("hidden");
     $("passwordInput").required=passwordMode;
     $("passwordConfirmInput").required=false;
     $("passwordResetButton").classList.add("hidden");
+    $("phoneLabel").classList.toggle("hidden",!signup&&passwordMode);
+    $("phoneInput").classList.toggle("hidden",!signup&&passwordMode);
+    $("phoneInput").required=signup||authMethod==="phone";
+    $("passwordIdentifierInput").placeholder="@username";
+    $("passwordIdentifierInput").type="text";
+    $("passwordIdentifierInput").autocomplete="username";
     $("authSubmit").textContent=anonymous?"Создать анонимный аккаунт":(passwordMode?(authMode==="signup"?"Создать аккаунт":"Войти"):(otpPending?"Подтвердить код":"Получить код"));
     $("authSwitch").classList.toggle("hidden",anonymous);
     $("authSwitch").textContent=authMode==="signup"?"Уже есть аккаунт? Войти":"Создать аккаунт";
-    $("authSubtitle").textContent=anonymous?"Создай аккаунт без телефона и SMS":(passwordMode?(authMode==="signup"?"Регистрация по виртуальному номеру и паролю":"Вход по виртуальному номеру и паролю"):(otpPending?"Введи код подтверждения из SMS":(signup?"Регистрация в WinGram":"Войди в свой аккаунт WinGram")));
+    $("authSubtitle").textContent=anonymous?"Создай аккаунт без телефона и SMS":(passwordMode?(authMode==="signup"?"Регистрация по виртуальному номеру и паролю":"Вход по username и паролю"):(otpPending?"Введи код подтверждения из SMS":(signup?"Регистрация в WinGram":"Войди в свой аккаунт WinGram")));
     if(anonymous)authNotice("WinGram выдаст внутренний номер +888. Это не телефон и на него нельзя получать SMS.");
-    else if(passwordMode)authNotice("Номер используется как логин. SMS и подтверждение номера не требуются.");
+    else if(passwordMode)authNotice(signup?"Для регистрации нужен виртуальный номер. Для входа используй username и пароль.":"Введи свой username и пароль. Номер телефона не нужен.");
     else authNotice("");
   }
   function setAuthMethod(method){
@@ -137,7 +143,7 @@
     $("otpInput").required=false;$("otpInput").value="";
     $("passwordIdentifierInput").value="";$("passwordInput").value="";$("passwordConfirmInput").value="";
     $("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");
-    const numberMode=method==="phone"||method==="password";
+    const numberMode=method==="phone";
     $("phoneLabel").classList.toggle("hidden",!numberMode);
     $("phoneInput").classList.toggle("hidden",!numberMode);
     $("phoneInput").required=numberMode;
@@ -686,13 +692,14 @@
     event.preventDefault();$("authSubmit").disabled=true;authNotice(otpPending?"Проверяем код...":"Отправляем запрос...");
     try{
       if(authMethod==="password"){
-        const phone=getInternationalPhone();
         const password=$("passwordInput").value;
         if(authMode==="signup"){
+          const phone=getInternationalPhone();
           const data=await backend.registerPasswordAccount(phone,password);
           await applySession(data.session);toast("Аккаунт создан");
         }else{
-          const data=await backend.signInPassword(phone,password);
+          const username=$("passwordIdentifierInput").value.trim().replace(/^@/,"");
+          const data=await backend.signInPasswordByUsername(username,password);
           await applySession(data.session);toast("Вход выполнен");
         }
       }else if(authMethod==="anonymous"){
