@@ -1518,7 +1518,7 @@
   $("groupLeaveButton").addEventListener("click",async()=>{
     const chat=chats.find(item=>item.id===activeId);if(!chat?.group||chat.myRole==="owner")return;
     if(!window.confirm("Покинуть группу «"+chat.name+"»?"))return;
-    try{await backend.leaveGroup(chat.id);stormChatInfoModal.classList.add("hidden");activeId=null;await refreshRemote();toast("Ты покинул группу")}
+    try{await backend.leaveGroup(chat.id);stormChatInfoModal.classList.add("hidden");activeId=null;$("chatView").classList.add("hidden");$("emptyState").classList.remove("hidden");$("app").classList.remove("chat-open");await refreshRemote();toast("Ты покинул группу")}
     catch(error){toast("Не удалось покинуть группу: "+error.message)}
   });
   $("stormChatInfoClose").addEventListener("click",()=>stormChatInfoModal.classList.add("hidden"));
