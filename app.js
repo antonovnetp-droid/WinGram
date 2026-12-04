@@ -1,6 +1,14 @@
 /* Modified 2026-12-03: WinGram interaction layer adapted for the Telegram Android 11.4.2 UI port. See SOURCE_ORIGIN.md. Licensed under GPL-2.0-or-later. */
 (() => {
   const $ = id => document.getElementById(id);
+  // Remove the one-time cache-busting marker after the refreshed document has loaded.
+  try {
+    const loadedUrl = new URL(window.location.href);
+    if (loadedUrl.searchParams.has("wg_refresh")) {
+      loadedUrl.searchParams.delete("wg_refresh");
+      window.history.replaceState(window.history.state, "", loadedUrl.toString());
+    }
+  } catch {}
   const seed = [
     {id:"team",name:"Команда WinGram",group:true,avatar:"W",color:"#347fae",unread:2,messages:[{text:"Добро пожаловать в рабочее пространство WinGram.",from:"in",time:"12:40"},{text:"Здесь можно проверить интерфейс чатов.",from:"in",time:"12:42"}]},
     {id:"alex",name:"Алексей",avatar:"А",color:"#9873b9",messages:[{text:"Привет! Как продвигается проект?",from:"in",time:"11:16"},{text:"Собираю первую версию интерфейса.",from:"out",time:"11:18"}]},
@@ -783,6 +791,12 @@
       if(!displayName.trim()){toast("Имя аккаунта не может быть пустым");return}
       try{await clearAccountChannels();const data=await backend.addAdditionalAnonymousAccount(displayName);await applySession(data.session);closeMainMenu();toast("Дополнительный аккаунт создан")}
       catch(error){toast("Не удалось создать аккаунт: "+error.message)}
+    }
+    else if(action==="refresh"){
+      const refreshUrl=new URL(window.location.href);
+      refreshUrl.searchParams.set("wg_refresh",String(Date.now()));
+      window.location.replace(refreshUrl.toString());
+      return;
     }
     else if(action==="support"){void openSupportChat();}
     else if(action==="newgroup")toast("Создание групп пока не подключено");
