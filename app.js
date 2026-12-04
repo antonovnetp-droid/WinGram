@@ -1466,6 +1466,7 @@
     $("groupRenameButton").classList.toggle("hidden", !canManage);
     $("groupAddMembersButton").classList.toggle("hidden", !canManage);
     $("groupLeaveButton").classList.toggle("hidden", !chat.group || chat.myRole === "owner");
+    $("groupDeleteButton").classList.toggle("hidden", !chat.group || chat.myRole !== "owner");
     $("stormChatInfoNote").textContent = chat.group ? (chat.myRole === "owner" ? "Ты владелец группы. Можешь назначать администраторов или передать владение участнику." : "Управлять участниками могут владелец и администраторы группы.") : "Личная переписка";
     (chat.members||[]).forEach(member=>{
       const row=document.createElement("div");row.className="storm-chat-member";
@@ -1520,6 +1521,18 @@
     if(!window.confirm("Покинуть группу «"+chat.name+"»?"))return;
     try{await backend.leaveGroup(chat.id);stormChatInfoModal.classList.add("hidden");activeId=null;$("chatView").classList.add("hidden");$("emptyState").classList.remove("hidden");$("app").classList.remove("chat-open");await refreshRemote();toast("Ты покинул группу")}
     catch(error){toast("Не удалось покинуть группу: "+error.message)}
+  });
+  $("groupDeleteButton").addEventListener("click",async()=>{
+    const chat=chats.find(item=>item.id===activeId);if(!chat?.group||chat.myRole!=="owner")return;
+    if(!window.confirm("Удалить группу «"+chat.name+"» навсегда? Все участники потеряют доступ к переписке."))return;
+    const button=$("groupDeleteButton");button.disabled=true;
+    try{
+      await backend.deleteGroupConversation(chat.id);
+      stormChatInfoModal.classList.add("hidden");activeId=null;
+      $("chatView").classList.add("hidden");$("emptyState").classList.remove("hidden");$("app").classList.remove("chat-open");
+      await refreshRemote();toast("Группа удалена");
+    }catch(error){toast("Не удалось удалить группу: "+error.message)}
+    finally{button.disabled=false}
   });
   $("stormChatInfoClose").addEventListener("click",()=>stormChatInfoModal.classList.add("hidden"));
   stormChatInfoModal.addEventListener("click",event=>{if(event.target===stormChatInfoModal)stormChatInfoModal.classList.add("hidden")});
