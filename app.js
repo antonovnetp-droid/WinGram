@@ -1466,7 +1466,7 @@
     $("groupRenameButton").classList.toggle("hidden", !canManage);
     $("groupAddMembersButton").classList.toggle("hidden", !canManage);
     $("groupLeaveButton").classList.toggle("hidden", !chat.group || chat.myRole === "owner");
-    $("stormChatInfoNote").textContent = chat.group ? (chat.myRole === "owner" ? "Ты владелец группы. Перед выходом сначала потребуется передать владение." : "Управлять участниками могут владелец и администраторы группы.") : "Личная переписка";
+    $("stormChatInfoNote").textContent = chat.group ? (chat.myRole === "owner" ? "Ты владелец группы. Можешь назначать администраторов или передать владение участнику." : "Управлять участниками могут владелец и администраторы группы.") : "Личная переписка";
     (chat.members||[]).forEach(member=>{
       const row=document.createElement("div");row.className="storm-chat-member";
       const label=document.createElement("span");label.className="storm-member-avatar";label.textContent=(member.profile?.display_name||"?").slice(0,1).toUpperCase();
@@ -1482,6 +1482,23 @@
           catch(error){remove.disabled=false;toast("Не удалось удалить участника: "+error.message)}
         });
         row.append(remove);
+      }
+      if(chat.myRole==="owner" && member.user_id!==user?.id && member.role!=="owner"){
+        const roleButton=document.createElement("button");roleButton.type="button";roleButton.className="friend-action";
+        roleButton.textContent=member.role==="admin"?"Снять админа":"Сделать админом";
+        roleButton.addEventListener("click",async()=>{
+          roleButton.disabled=true;
+          try{await backend.setGroupMemberRole(chat.id,member.user_id,member.role==="admin"?"member":"admin");await refreshRemote();openStormChatInfo();toast(member.role==="admin"?"Права администратора сняты":"Администратор назначен")}
+          catch(error){roleButton.disabled=false;toast("Не удалось изменить роль: "+error.message)}
+        });
+        const transfer=document.createElement("button");transfer.type="button";transfer.className="friend-action";transfer.textContent="Передать владельца";
+        transfer.addEventListener("click",async()=>{
+          if(!window.confirm("Передать владение группой пользователю «"+(member.profile?.display_name||"Участник")+"»? Ты станешь администратором."))return;
+          transfer.disabled=true;
+          try{await backend.setGroupMemberRole(chat.id,member.user_id,"owner");await refreshRemote();openStormChatInfo();toast("Владение группой передано")}
+          catch(error){transfer.disabled=false;toast("Не удалось передать владение: "+error.message)}
+        });
+        row.append(roleButton,transfer);
       }
       members.append(row);
     });
