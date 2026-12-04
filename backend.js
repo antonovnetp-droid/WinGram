@@ -124,23 +124,6 @@
       if (error) throw error;
       return data;
     },
-    async signUp(email, password, displayName, username) {
-      const cleanUsername = String(username || "").trim();
-      if (!/^[A-Za-z0-9_]{3,24}$/.test(cleanUsername)) throw new Error("Username: 3–24 символа, только латинские буквы, цифры и _.");
-      if (!email || !password || password.length < 10) throw new Error("Укажи email и пароль длиной не менее 10 символов.");
-      const { data, error } = await requireClient().auth.signUp({
-        email: email.trim(),
-        password,
-        options: { data: { display_name: String(displayName || "WinGram user").trim().slice(0, 60), username: cleanUsername } }
-      });
-      if (error) throw error;
-      return data;
-    },
-    async signIn(email, password) {
-      const { data, error } = await requireClient().auth.signInWithPassword({ email: email.trim(), password });
-      if (error) throw error;
-      return data;
-    },
     async signInPassword(phone, password) {
       const normalized=String(phone||"").replace(/[\s().-]/g,"");
       if(!normalized||!password)throw new Error("Укажи номер телефона и пароль.");
@@ -153,13 +136,6 @@
       const value=String(password||"");
       if(value.length<10)throw new Error("Пароль должен содержать не менее 10 символов.");
       const {data,error}=await requireClient().auth.updateUser({password:value});
-      if(error)throw error;
-      return data;
-    },
-    async resetPassword(email) {
-      const clean=String(email||"").trim().toLowerCase();
-      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(clean))throw new Error("Для восстановления пароля нужен корректный email.");
-      const {data,error}=await requireClient().auth.resetPasswordForEmail(clean,{redirectTo:window.location.origin+window.location.pathname});
       if(error)throw error;
       return data;
     },
