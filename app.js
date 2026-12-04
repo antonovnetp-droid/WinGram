@@ -856,9 +856,9 @@
       if(password===null)return;
       try{
         await clearAccountChannels();
-        const data=await backend.addAdditionalPasswordAccount(number,password,displayName,username);
-        await applySession(data);
-        closeMainMenu();toast("Второй аккаунт создан. Первый аккаунт сохранён в переключателе.");
+        await backend.addAdditionalPasswordAccount(number,password,displayName,username);
+        renderAccountSwitcher();
+        closeMainMenu();toast("Второй аккаунт добавлен. Первый аккаунт остался активным.");
       }catch(error){toast("Не удалось создать аккаунт: "+error.message)}
     }
     else if(action==="refresh"){
