@@ -216,6 +216,7 @@ body:has(#mainMenu:not(.hidden))::before {
   position: fixed;
   inset: 0;
   z-index: 29;
+  pointer-events: none;
   background: rgba(5, 12, 20, .48);
   backdrop-filter: blur(3px);
   animation: wg-backdrop-in .18s ease-out;
