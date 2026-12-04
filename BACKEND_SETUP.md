@@ -8,7 +8,7 @@ The base schema is in [supabase/schema.sql](./supabase/schema.sql). The connecte
 
 ## Authentication
 
-WinGram now offers phone-number authentication by SMS OTP. Users choose a country calling code (North Korea is +850), enter a number in international E.164 format, receive a real SMS code, and verify it before a session is created. The +888 WinGram account option is shown as a separate authentication method, not as a country calling code. New phone accounts choose a display name and unique username. Email/password remains available as a fallback for existing email accounts. Phone numbers are verified by Supabase Auth; the app never accepts a number as owned merely because it was typed. In Supabase Authentication URL Configuration, set the Site URL to:
+WinGram uses virtual-number + password authentication. The number is a login identifier only; the app does not send SMS or verify ownership of a real-world phone number. The frontend calls the `wingram-password-auth` Edge Function for registration; the function creates a confirmed synthetic email identity server-side, while login uses Supabase email/password with a deterministic alias derived from the number. The service-role key remains server-side and must never be added to browser code. In Supabase Authentication URL Configuration, set the Site URL to:
 
 `https://antonovnetp-droid.github.io/WinGram/`
 
@@ -18,17 +18,13 @@ Add that exact URL to the allowed redirect URLs. Keep email confirmation enabled
 
 In Supabase Dashboard open Authentication → Sign In / Providers and enable **Anonymous Sign-Ins**. The app then calls Supabase Auth to create an anonymous user. A database trigger allocates a unique internal WinGram number in the `+888` namespace and creates the profile. The number is not a real telephone number and cannot receive SMS. The username is optional during anonymous registration and can be set later.
 
-Anonymous sessions are stored in the browser. Signing out, clearing site data, or using another device loses access to that anonymous account; the +888 number alone is not a login credential and cannot restore it. Supabase recommends CAPTCHA/Turnstile and rate limiting to reduce automated account creation; configure those before public launch.
-
-## Enable SMS phone authentication
-
-In Supabase Dashboard open Authentication → Sign In / Providers → Phone and enable Phone provider. Configure a supported SMS provider and its credentials in Supabase Auth settings. These provider credentials are secrets: enter them only in the Supabase Dashboard, never in GitHub or browser code. Check the provider's sender/region requirements and SMS costs before enabling it. The app can call Supabase phone OTP APIs, but SMS delivery will not work until this provider setup is complete.
+Existing anonymous sessions are stored in the browser. From account settings, a signed-in anonymous user can set a password for their server-assigned +888 number. Once that succeeds, the number and password can be used to sign in again. Clearing site data before setting a password still loses access to an anonymous account.
 
 ## Current frontend functionality
 
-- Phone-number sign-up/sign-in with SMS OTP verification (requires configured SMS provider).
-- Anonymous registration with server-generated unique +888 account numbers (requires Anonymous Sign-Ins enabled in Supabase).
-- Email/password fallback for existing accounts.
+- Virtual-number sign-up/sign-in with a password (requires the `wingram-password-auth` Edge Function and its database migration).
+- Password setup for existing anonymous +888 sessions from account settings.
+- No Phone Auth provider or SMS provider is required.
 - Profile display after login.
 - Load conversations, members and message history for the signed-in user.
 - Create a direct chat by entering another user's exact username.
@@ -42,6 +38,6 @@ Apply the group migrations in `supabase/migrations/` in timestamp order, includi
 
 ## Important limitations
 
-This is an early connected prototype, not a production-ready service. Voice/video calls, push notifications, paid gifts/payments, and production-grade account recovery are not implemented. Phone ownership is verified by Supabase SMS OTP before login. Do not share verification codes with anyone. The UI does not impersonate Telegram and uses original WinGram branding.
+This is an early connected prototype, not a production-ready service. Voice/video calls, push notifications, paid gifts/payments, and production-grade account recovery are not implemented. Virtual numbers are not proof of real-world phone ownership. Anyone who knows an available login number can attempt to register it first; users should treat the number as a username and protect the password. The UI does not impersonate Telegram and uses original WinGram branding.
 
 Never add a service-role or secret key to frontend code. Do not share passwords or verification codes. Review security and abuse controls before inviting other people.
