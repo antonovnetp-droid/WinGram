@@ -321,3 +321,44 @@ body{background:#e7ebef;color:#222f3a}
 .send-gift-option:has(.gift-rarity-легендарный){border-color:#725d3b;background:linear-gradient(145deg,#302b22,#202a35)}
 .send-gift-option:has(.gift-rarity-легендарный).selected{border:2px solid #d5ad61;background:linear-gradient(145deg,#493a25,#263342)}
 @media(max-width:430px){.send-gift-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+/* Private developer-support chat and Creator inbox */
+.support-modal{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:14px;background:#17212b99;backdrop-filter:blur(5px)}
+.support-modal.hidden{display:none!important}
+.support-card{display:flex;flex-direction:column;width:min(100%,560px);max-height:min(90dvh,780px);padding:18px;background:var(--panel,#17212b);border:1px solid var(--border,#344655);border-radius:18px;box-shadow:0 20px 70px #0009;color:var(--text,#f4f7f9)}
+.support-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.support-header h2{margin:0;font-size:19px}
+.support-header p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.support-ai-note{margin:14px 0 10px;padding:10px 12px;border:1px solid #31516b;border-radius:10px;background:#20384a;color:#c9dce9;font-size:11px;line-height:1.5}
+.support-messages{display:flex;flex:1;min-height:180px;max-height:48dvh;flex-direction:column;gap:8px;overflow:auto;padding:6px 2px}
+.support-bubble{max-width:88%;padding:9px 11px;border-radius:13px;background:#263b4a;color:#edf4f8;align-self:flex-start;overflow-wrap:anywhere}
+.support-bubble-user{background:#245d87;align-self:flex-end}
+.support-bubble-developer{background:#31543f;align-self:flex-start}
+.support-bubble-label{display:block;margin-bottom:4px;color:#b9d1df;font-size:10px;font-weight:700}
+.support-bubble-body{font-size:13px;line-height:1.45;white-space:pre-wrap}
+.support-bubble-time{display:block;margin-top:5px;color:#a8bac6;font-size:9px;text-align:right}
+.support-spam-label{display:inline-block;margin-top:5px;color:#ffd18b;font-size:9px}
+.support-composer,.creator-support-reply{display:flex;gap:8px;margin-top:10px}
+.support-composer input,.creator-support-reply input{flex:1;min-width:0;height:40px;padding:0 11px;border:1px solid #506170;border-radius:10px;background:#101a22;color:inherit;outline:none}
+.support-composer button,.creator-support-reply button,.creator-support-refresh{padding:0 14px;border:0;border-radius:10px;background:#2585cf;color:white;font-size:12px;font-weight:700;cursor:pointer}
+.support-composer button:disabled,.creator-support-reply button:disabled{opacity:.55;cursor:not-allowed}
+.support-footnote{margin:9px 0 0;color:var(--muted);font-size:10px;line-height:1.4}
+.creator-support-tools{margin-top:16px}
+.creator-support-layout{display:grid;grid-template-columns:minmax(125px,.8fr) minmax(0,1.4fr);gap:10px}
+.creator-support-threads{display:flex;max-height:300px;flex-direction:column;gap:6px;overflow:auto}
+.creator-support-thread{padding:9px;border:1px solid #e3eaf0;border-radius:9px;background:#fff;color:#344653;text-align:left;cursor:pointer}
+.creator-support-thread.active{border-color:#3390ec;background:#edf7ff}
+.creator-support-thread strong,.creator-support-thread small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.creator-support-thread strong{font-size:11px}
+.creator-support-thread small{margin-top:3px;color:#82919d;font-size:9px}
+.creator-support-chat{min-width:0}
+.creator-support-messages{display:flex;min-height:140px;max-height:250px;flex-direction:column;gap:6px;overflow:auto;padding:7px;border:1px solid #e3eaf0;border-radius:10px;background:#f7fafc}
+.creator-support-messages .support-bubble{max-width:100%;padding:7px 9px;background:#e8eef3;color:#344653}
+.creator-support-messages .support-bubble-user{background:#dceeff}
+.creator-support-messages .support-bubble-developer{background:#e2f4e8}
+.creator-support-messages .support-bubble-label,.creator-support-messages .support-bubble-time{color:#71818d}
+.creator-support-reply input{background:#fff;color:#263746;border-color:#dbe4eb}
+.creator-support-reply button{min-width:76px}
+.creator-support-refresh{height:34px;margin-top:9px}
+@media(max-width:560px){.support-card{padding:14px}.creator-support-layout{grid-template-columns:1fr}.creator-support-threads{max-height:150px}.creator-support-messages{max-height:220px}}
