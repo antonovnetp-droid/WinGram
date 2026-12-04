@@ -255,7 +255,7 @@
         members: memberMap.get(row.conversation_id) || [],
         lastMessage: latestByConversation.get(row.conversation_id) || null
       }));
-
+      return conversations;
     },
     async listMessages(conversationId, limit = 100) {
       const { data, error } = await requireClient().from("messages")
