@@ -12,6 +12,7 @@ test("adding another account asks for its own virtual number and credentials", (
   assert.ok(backend.includes("const previousClient=client,previousStorageKey=activeStorageKey"));
   assert.ok(backend.includes("client=previousClient;activeStorageKey=previousStorageKey"));
   assert.ok(app.includes("Второй аккаунт добавлен. Первый аккаунт остался активным."));
+  assert.ok(!app.includes("await clearAccountChannels();\n        await backend.addAdditionalPasswordAccount"));
   assert.ok(!app.includes("await applySession(data);"));
   assert.ok(backend.includes("normalizeVirtualNumber(number)"));
 });
