@@ -408,3 +408,20 @@ body{background:#e7ebef;color:#222f3a}
   .admin-console-form{gap:5px;padding-left:8px}
   .admin-console-form button{min-width:70px;padding:0 8px}
 }
+
+
+/* Profile editor and uploaded avatar rendering */
+.profile-big-avatar img,.menu-avatar img,.account-switcher-avatar img,.avatar img,.friend-avatar img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+.profile-edit-toolbar{display:flex;justify-content:flex-end;margin:-5px 0 12px}
+.profile-edit-toolbar button{padding:7px 11px;border:1px solid #dce8f1;border-radius:9px;background:#f4f9fd;color:#267db7;font-size:11px;font-weight:700;cursor:pointer}
+.profile-editor{display:flex;flex-direction:column;gap:10px;margin:0 0 15px;padding:13px;border:1px solid #e4ebf0;border-radius:12px;background:#f8fafc}
+.profile-editor.hidden{display:none!important}
+.profile-editor>label{display:flex;flex-direction:column;gap:5px;color:#52616d;font-size:11px;font-weight:700}
+.profile-editor>label input:not([type=file]){width:100%;height:39px;padding:0 10px;border:1px solid #dce5eb;border-radius:8px;background:#fff;color:#263746;font:inherit;font-size:12px}
+.profile-avatar-picker input{font-size:11px}
+.profile-avatar-picker small,.profile-editor-hint{color:#8796a3;font-size:10px;font-weight:400;line-height:1.4}
+#profileEditStatus{min-height:15px;margin:0;color:#b24a3b;font-size:11px;overflow-wrap:anywhere}
+.profile-editor-actions{display:flex;gap:8px}
+.profile-editor-actions button{flex:1;min-height:38px;border:0;border-radius:8px;background:#2585cf;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.profile-editor-actions button:last-child{border:1px solid #dce5eb;background:#fff;color:#52616d}
+.profile-editor-actions button:disabled{opacity:.55;cursor:wait}
