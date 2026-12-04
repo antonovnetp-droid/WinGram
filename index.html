@@ -81,10 +81,12 @@
       </section>
       <div class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Поиск чатов" autocomplete="off" aria-label="Поиск чатов"></div>
       <nav class="filter-tabs" aria-label="Фильтр чатов">
-        <button class="filter-tab active" data-filter="all">Все</button>
-        <button class="filter-tab" data-filter="unread">Непрочитанные</button>
-        <button class="filter-tab" data-filter="groups">Группы</button>
-        <button class="filter-tab" type="button" id="friendsButton">Друзья</button>
+        <button class="filter-tab active" type="button" data-filter="all" aria-pressed="true">Все</button>
+        <button class="filter-tab" type="button" data-filter="personal" aria-pressed="false">Личные</button>
+        <button class="filter-tab" type="button" data-filter="groups" aria-pressed="false">Группы</button>
+        <button class="filter-tab" type="button" data-filter="unread" aria-pressed="false">Непрочитанные</button>
+        <button class="filter-tab" type="button" data-filter="archived" aria-pressed="false">Архив</button>
+        <button class="filter-tab friends-filter-tab" type="button" id="friendsButton">Друзья</button>
       </nav>
       <section class="chat-list" id="chatList" aria-label="Список чатов"></section>
       <footer class="side-footer">
