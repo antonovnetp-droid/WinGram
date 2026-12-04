@@ -96,7 +96,7 @@ The dialog list also supports selecting multiple chats and applying local batch 
 
 ## Dialog list and folders
 
-The dialog list now supports personal/group/unread/archive filters, search by title, username, last message and draft, pinned-first ordering, mute indicators, unread badges, latest-message previews, and per-chat actions for pinning, muting, read state and archiving. Drafts and these dialog preferences are stored locally per account in the current browser; they do not sync across devices. The remote conversation list fetches each conversation's latest message in bounded batches to populate previews.
+The dialog list now supports personal/group/unread/archive filters, search by title, username, last message and draft, pinned-first ordering, mute indicators, unread badges, latest-message previews, and per-chat actions for pinning, muting, read state and archiving. Drafts and these dialog preferences are stored locally per account in the current browser; they do not sync across devices. The remote conversation list fetches the latest message for all visible conversations in one server-side batch query.
 
 
 ## Group chats
