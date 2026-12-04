@@ -14,9 +14,27 @@
   let activeStorageKey = (()=>{try{return localStorage.getItem(ACTIVE_ACCOUNT_KEY)||DEFAULT_STORAGE_KEY}catch{return DEFAULT_STORAGE_KEY}})();
   const accountClients = new Map();
   let client=null,authCallback=null,authSubscription=null;
+  const fetchWithTimeout = (input, init = {}) => {
+    const controller = new AbortController();
+    let timedOut = false;
+    const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, 15000);
+    const forwardAbort = () => controller.abort(init.signal?.reason);
+    if (init.signal?.aborted) forwardAbort();
+    else init.signal?.addEventListener("abort", forwardAbort, { once: true });
+    return fetch(input, { ...init, signal: controller.signal }).catch(error => {
+      if (timedOut) throw new Error("Сервер не ответил за 15 секунд. Проверь интернет и доступность Supabase.");
+      throw error;
+    }).finally(() => {
+      clearTimeout(timeout);
+      init.signal?.removeEventListener("abort", forwardAbort);
+    });
+  };
   const makeClient = storageKey => {
     if(!configured||!window.supabase?.createClient)return null;
-    if(!accountClients.has(storageKey))accountClients.set(storageKey,window.supabase.createClient(config.supabaseUrl,config.supabaseAnonKey,{auth:{storageKey,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
+    if(!accountClients.has(storageKey))accountClients.set(storageKey,window.supabase.createClient(
+      config.supabaseUrl,config.supabaseAnonKey,
+      {auth:{storageKey,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:fetchWithTimeout}}
+    ));
     return accountClients.get(storageKey);
   };
   if(configured&&window.supabase?.createClient)client=makeClient(activeStorageKey);
