@@ -446,3 +446,6 @@ body{background:#e7ebef;color:#222f3a}
 .storm-chat-member{display:flex;align-items:center;gap:9px}
 .storm-chat-member>div{flex:1;min-width:0}
 @media(max-width:520px){.group-card{padding:17px 14px}.group-footer .friend-action{flex:1}}
+
+.group-delete-action{border-color:#b94a4a!important;color:#e56b6b!important}
+.group-delete-action:hover{background:#a8323220!important}
