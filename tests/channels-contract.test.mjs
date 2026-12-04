@@ -19,6 +19,10 @@ test("channels can be created from the menu and filtered separately", () => {
   assert.ok(backend.includes('"leave_channel"'));
   assert.ok(backend.includes('"delete_channel"'));
   assert.ok(app.includes('openGroupModal("channel-add",chat)'));
+  assert.ok(app.includes('const isRoom=row.kind==="group"||row.kind==="channel"'));
+  assert.ok(app.includes('(filter==="channels"&&Boolean(chat.channel))'));
+  assert.ok(app.includes('chat.channel?"Канал вещания"'));
+  assert.ok(app.includes("navigator.share({title:\"WinGram\""));
 });
 
 test("only channel owners can publish", () => {
