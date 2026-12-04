@@ -60,6 +60,38 @@ Deno.serve(async (req) => {
       return json({ error: "Пароль должен содержать от 10 до 72 символов." }, 400);
     }
 
+    if (action === "admin_create") {
+      const authorization = req.headers.get("Authorization") || "";
+      const token = authorization.replace(/^Bearer\\s+/i, "");
+      if (!token || token === keys.anon) return json({ error: "Войди в аккаунт администратора." }, 401);
+      const { data: authData, error: authError } = await admin.auth.getUser(token);
+      const actor = authData?.user;
+      if (authError || !actor) return json({ error: "Сессия администратора недействительна." }, 401);
+      const { data: allowed, error: permissionError } = await admin.rpc(
+        "wingram_admin_can_create_account",
+        { actor_id: actor.id },
+      );
+      if (permissionError || allowed !== true) return json({ error: "Создавать аккаунты может только Creator или Admin." }, 403);
+
+      const number = normalizeNumber(body?.number);
+      const displayName = String(body?.display_name || "").trim().slice(0, 60);
+      if (!displayName) return json({ error: "Укажи имя нового аккаунта." }, 400);
+      const email = await loginEmail(number);
+      const { data: created, error: createError } = await admin.auth.admin.createUser({
+        email,
+        password,
+        email_confirm: true,
+        user_metadata: { virtual_number: number, display_name: displayName },
+      });
+      if (createError) {
+        const message = String(createError.message || "");
+        if (/already|duplicate|unique|registered/i.test(message)) return json({ error: "Этот виртуальный номер уже занят." }, 409);
+        console.error("Admin account creation failed:", message);
+        return json({ error: "Не удалось создать аккаунт." }, 400);
+      }
+      return json({ user: { id: created.user.id, display_name: displayName, virtual_number: number } });
+    }
+
     if (action === "register") {
       const forwardedFor = req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "unknown";
       const ip = forwardedFor.split(",")[0].trim();
