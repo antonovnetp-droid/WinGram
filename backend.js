@@ -237,11 +237,21 @@
         if (!memberMap.has(member.conversation_id)) memberMap.set(member.conversation_id, []);
         memberMap.get(member.conversation_id).push({ ...member, profile: profileMap.get(member.user_id) || null });
       });
-      return rows.map(row => ({
-        ...row.conversations,
-        myRole: row.role,
-        members: memberMap.get(row.conversation_id) || []
+      const conversations = await Promise.all(rows.map(async row => {
+        const conversation = row.conversations;
+        const { data: lastMessage, error: messageError } = await db.from("messages")
+          .select("id, conversation_id, sender_id, body, created_at, edited_at")
+          .eq("conversation_id", row.conversation_id)
+          .order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (messageError) throw messageError;
+        return {
+          ...conversation,
+          myRole: row.role,
+          members: memberMap.get(row.conversation_id) || [],
+          lastMessage: lastMessage || null
+        };
       }));
+      return conversations;
     },
     async listMessages(conversationId, limit = 100) {
       const { data, error } = await requireClient().from("messages")
