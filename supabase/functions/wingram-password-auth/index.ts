@@ -37,6 +37,11 @@ async function loginEmail(number) {
   return "wg-" + hash + "@login.wingram.invalid";
 }
 
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(value)));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
@@ -56,6 +61,18 @@ Deno.serve(async (req) => {
     }
 
     if (action === "register") {
+      const forwardedFor = req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "unknown";
+      const ip = forwardedFor.split(",")[0].trim();
+      const { data: signupAllowed, error: limitError } = await admin.rpc(
+        "wingram_consume_password_signup_limit",
+        { p_ip_hash: await sha256(ip) },
+      );
+      if (limitError) {
+        console.error("Password signup rate limit failed:", limitError.message);
+        return json({ error: "Регистрация временно недоступна. Попробуй позже." }, 503);
+      }
+      if (signupAllowed !== true) return json({ error: "Слишком много попыток регистрации. Попробуй через час." }, 429);
+
       const number = normalizeNumber(body?.number);
       const email = await loginEmail(number);
       const { data: created, error: createError } = await admin.auth.admin.createUser({
