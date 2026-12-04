@@ -34,3 +34,11 @@ The web app optionally loads Supabase JS v2 from jsDelivr. Supabase JS is a sepa
 - `TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java` — conversation-screen structure and message timeline behavior.
 
 The browser adaptation was modified on 2026-12-03. It is not a verbatim copy of the Android Java implementation.
+
+
+## Additional adapted dialog-list components
+
+- `TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java` — dialog row hierarchy, status and unread/time alignment.
+- `TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java` — dialog-list filtering, search and navigation patterns.
+
+The browser adaptation was modified on 2026-12-04. Pin/mute/archive/read/draft metadata currently persists locally per account and is not server-synchronized.
