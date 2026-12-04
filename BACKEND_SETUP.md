@@ -44,6 +44,7 @@ The connected database includes the historical group migrations `20261204132742`
 - `20261204134355_wingram_group_details_and_invites.sql`
 - `20261204134856_wingram_group_invite_serialization.sql`
 - `20261204135144_wingram_group_membership_locking.sql`
+- `20261204135246_wingram_group_avatar_path_validation.sql`
 
 These provide owner-only deletion, group descriptions and avatars, hashed expiring invitation tokens, atomic invite rotation and authenticated joining. Group avatar objects are public; only group owners/admins may upload or remove them. Do not grant browser clients direct writes to group tables.
 
