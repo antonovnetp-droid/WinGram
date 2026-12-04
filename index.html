@@ -281,6 +281,24 @@
     </div>
   </section>
 
+  <section class="group-modal hidden" id="groupModal" role="dialog" aria-modal="true" aria-labelledby="groupModalTitle">
+    <form class="group-card" id="groupModalForm">
+      <header class="group-header">
+        <div><h2 id="groupModalTitle">Новая группа</h2><p id="groupModalSubtitle">Выбери друзей, которых хочешь пригласить</p></div>
+        <button class="gift-close" id="groupModalClose" type="button" aria-label="Закрыть">×</button>
+      </header>
+      <label class="group-name-field" id="groupNameField" for="groupNameInput">Название группы
+        <input id="groupNameInput" type="text" maxlength="80" placeholder="Например, Команда" required>
+      </label>
+      <div class="group-picker-heading">Друзья</div>
+      <div class="group-friend-picker" id="groupFriendPicker"><p class="friends-hint">Загружаем друзей…</p></div>
+      <footer class="group-footer">
+        <button class="friend-action" id="groupCancelButton" type="button">Отмена</button>
+        <button class="friend-action primary" id="groupSaveButton" type="submit">Создать группу</button>
+      </footer>
+    </form>
+  </section>
+
   <section class="send-gift-modal hidden" id="sendGiftModal" role="dialog" aria-modal="true" aria-labelledby="sendGiftTitle">
     <div class="send-gift-card">
       <button class="gift-close" id="sendGiftClose" type="button" aria-label="Закрыть">×</button>
@@ -477,7 +495,7 @@
     </div>
   </section>
   <section class="storm-chat-info-modal hidden" id="stormChatInfoModal" role="dialog" aria-modal="true" aria-labelledby="stormChatInfoTitle">
-    <div class="storm-chat-info-card"><header><div><p class="settings-eyebrow">CHAT DETAILS</p><h2 id="stormChatInfoTitle">Информация о чате</h2></div><button class="gift-close" id="stormChatInfoClose" type="button" aria-label="Закрыть">×</button></header><div class="storm-chat-info-summary" id="stormChatInfoSummary"></div><h3>Участники</h3><div id="stormChatMembers" class="storm-chat-members"></div><p class="settings-save-note">Групповые инструменты администратора и звонки пока не подключены.</p></div>
+    <div class="storm-chat-info-card"><header><div><p class="settings-eyebrow">CHAT DETAILS</p><h2 id="stormChatInfoTitle">Информация о чате</h2></div><button class="gift-close" id="stormChatInfoClose" type="button" aria-label="Закрыть">×</button></header><div class="storm-chat-info-summary" id="stormChatInfoSummary"></div><h3>Участники</h3><div id="stormChatMembers" class="storm-chat-members"></div><div class="storm-group-actions hidden" id="stormChatGroupActions"><button type="button" class="friend-action" id="groupRenameButton">Переименовать</button><button type="button" class="friend-action primary" id="groupAddMembersButton">Добавить участников</button><button type="button" class="friend-action" id="groupLeaveButton">Покинуть группу</button></div><p class="settings-save-note" id="stormChatInfoNote">В группах можно общаться и управлять участниками.</p></div>
   </section>
 
   <section class="about-modal hidden" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
@@ -533,7 +551,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./backend-config.js"></script>
-  <script src="./backend.js?v=phone-login-2026-12-04"></script>
-  <script src="./app.js?v=simple-password-2026-12-04"></script>
+  <script src="./backend.js?v=groups-2026-12-04"></script>
+  <script src="./app.js?v=groups-2026-12-04"></script>
 </body>
 </html>
