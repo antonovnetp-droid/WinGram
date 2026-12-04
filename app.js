@@ -101,9 +101,9 @@
   function authNotice(message,error=false){$("authNotice").textContent=message;$("authNotice").classList.toggle("error",error)}
   let authMethod="password", otpPending=false, pendingPhone="";
   function getInternationalPhone(){
-    let raw=$("phoneInput").value.trim().replace(/[^\\d+]/g,"");
+    let raw=$("phoneInput").value.trim().replace(/[^\d+]/g,"");
     if(raw.startsWith("00"))raw="+"+raw.slice(2);
-    if(!/^\\+[1-9]\\d{7,14}$/.test(raw))throw new Error("Введи номер в международном формате с + и кодом страны, например +31612345678.");
+    if(!/^\+[1-9]\d{7,14}$/.test(raw))throw new Error("Введи номер в международном формате с + и кодом страны, например +31612345678.");
     return raw;
   }
 
@@ -139,7 +139,6 @@
     $("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");
     const numberMode=method==="phone"||method==="password";
     $("phoneLabel").classList.toggle("hidden",!numberMode);
-    $("countryPicker").classList.toggle("hidden",!numberMode);
     $("phoneInput").classList.toggle("hidden",!numberMode);
     $("phoneInput").required=numberMode;
     $("passwordIdentifierLabel").classList.add("hidden");
