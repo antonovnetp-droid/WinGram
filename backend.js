@@ -156,6 +156,19 @@
       }
       return data;
     },
+    async signInPasswordByUsername(username, password) {
+      const cleanUsername=String(username||"").trim().replace(/^@/,"").toLowerCase();
+      if(!/^[a-z0-9_]{3,24}$/.test(cleanUsername))throw new Error("Введи корректный username.");
+      if(!password)throw new Error("Укажи пароль.");
+      const result=await invokePasswordAuth({action:"login_username",username:cleanUsername,password:String(password)});
+      if(!result?.session?.access_token||!result?.session?.refresh_token)throw new Error("Сервер не вернул сессию. Попробуй войти ещё раз.");
+      const {data,error}=await requireClient().auth.setSession({
+        access_token:result.session.access_token,
+        refresh_token:result.session.refresh_token
+      });
+      if(error)throw error;
+      return data;
+    },
     async registerPasswordAccount(number,password) {
       const normalized=normalizeVirtualNumber(number);
       if(String(password||"").length<10)throw new Error("Пароль должен содержать не менее 10 символов.");
