@@ -182,7 +182,7 @@
     };
     action(meta.pinned?"Открепить":"Закрепить",()=>updateDialogMeta(chat,{pinned:!meta.pinned}));
     action(meta.muted?"Включить уведомления":"Отключить уведомления",()=>updateDialogMeta(chat,{muted:!meta.muted}));
-    action(meta.unread===true||chat.unread>0?"Отметить прочитанным":"Отметить непрочитанным",()=>updateDialogMeta(chat,{unread:!(meta.unread===true||chat.unread>0)}));
+    action(meta.unread===true||(meta.unread!==false&&Number(chat.unread)>0)?"Отметить прочитанным":"Отметить непрочитанным",()=>updateDialogMeta(chat,{unread:!(meta.unread===true||(meta.unread!==false&&Number(chat.unread)>0))}));
     action(meta.archived?"Вернуть из архива":"В архив",()=>updateDialogMeta(chat,{archived:!meta.archived}));
     anchor.append(menu);
     const dismiss=event=>{if(!menu.contains(event.target)&&!anchor.contains(event.target)){menu.remove();document.removeEventListener("pointerdown",dismiss,true)}};
@@ -251,7 +251,7 @@
   async function openChat(id){
     activeId=id;const chat=chats.find(c=>c.id===id);if(!chat)return;
     const allMeta=readDialogMeta();allMeta[String(id)]={...(allMeta[String(id)]||{}),unread:false};saveDialogMeta(allMeta);
-    chat.unread=0;
+    chat.unread=0;$("messageInput").value=getDialogMeta(chat).draft;
     $("emptyState").classList.add("hidden");$("chatView").classList.remove("hidden");$("app").classList.add("chat-open");
     $("headerName").textContent=chat.name;$("headerStatus").textContent=remote?(chat.group?"Группа":"Чат WinGram"):(chat.group?"Группа · демо":"Демо-режим");
     $("headerAvatar").textContent=initials(chat);$("headerAvatar").style.background=chat.color||"#527f9f";
