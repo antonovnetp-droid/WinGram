@@ -7,7 +7,7 @@
   "scripts": {
     "android:sync": "cap sync android",
     "android:open": "cap open android",
-    "desktop:build": "electron-builder --win nsis"
+    "desktop:build": "electron-builder --win nsis --publish never"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
@@ -16,7 +16,8 @@
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
     "electron": "^40.0.0",
-    "electron-builder": "^26.0.12"
+    "electron-builder": "^26.0.12",
+    "typescript": "^5.9.3"
   },
   "build": {
     "appId": "com.antonovnetp.wingram.desktop",
