@@ -43,6 +43,27 @@
     if(client&&authCallback){const result=client.auth.onAuthStateChange(authCallback);authSubscription=result.data?.subscription||null}
   };
   const requireClient=()=>{if(!client)throw new Error("Supabase не настроен. Доступен только демонстрационный режим.");return client};
+  const normalizeVirtualNumber=value=>{
+    const normalized=String(value||"").replace(/[\s().-]/g,"");
+    if(!/^\+[1-9]\d{7,14}$/.test(normalized))throw new Error("Введи виртуальный номер в международном формате, например +31612345678.");
+    return normalized;
+  };
+  const virtualLoginEmail=async value=>{
+    const number=normalizeVirtualNumber(value);
+    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(number));
+    const hash=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+    return "wg-"+hash+"@login.wingram.invalid";
+  };
+  const invokePasswordAuth=async body=>{
+    const {data,error}=await requireClient().functions.invoke("wingram-password-auth",{body});
+    if(error){
+      let message=error.message||"Не удалось выполнить запрос авторизации.";
+      try{const response=error.context;if(response?.json){const payload=await response.json();if(payload?.error)message=payload.error;}}catch{}
+      throw new Error(message);
+    }
+    if(data?.error)throw new Error(data.error);
+    return data;
+  };
   const storeAccount=(user,profile=null)=>{
     if(!user?.id)return;
     const rows=readAccountIndex(),meta=user.user_metadata||{};
@@ -124,13 +145,25 @@
       if (error) throw error;
       return data;
     },
-    async signInPassword(phone, password) {
-      const normalized=String(phone||"").replace(/[\s().-]/g,"");
-      if(!normalized||!password)throw new Error("Укажи номер телефона и пароль.");
-      if(!/^\+[1-9]\d{7,14}$/.test(normalized))throw new Error("Введи номер в международном формате, например +37060000000.");
-      const {data,error}=await requireClient().auth.signInWithPassword({phone:normalized,password});
-      if(error)throw error;
+    async signInPassword(number, password) {
+      const normalized=normalizeVirtualNumber(number);
+      if(!password)throw new Error("Укажи пароль.");
+      const email=await virtualLoginEmail(normalized);
+      const {data,error}=await requireClient().auth.signInWithPassword({email,password});
+      if(error){
+        if(/invalid login credentials/i.test(error.message||""))throw new Error("Номер или пароль неверен. Если аккаунт новый, нажми «Создать аккаунт».");
+        throw error;
+      }
       return data;
+    },
+    async registerPasswordAccount(number,password) {
+      const normalized=normalizeVirtualNumber(number);
+      if(String(password||"").length<10)throw new Error("Пароль должен содержать не менее 10 символов.");
+      return invokePasswordAuth({action:"register",number:normalized,password:String(password)});
+    },
+    async setAnonymousPassword(password) {
+      if(String(password||"").length<10)throw new Error("Пароль должен содержать не менее 10 символов.");
+      return invokePasswordAuth({action:"upgrade",password:String(password)});
     },
     async updatePassword(password) {
       const value=String(password||"");
