@@ -4,6 +4,7 @@
   "private": true,
   "description": "WinGram Android wrapper (username/password login and responsive UI)",
   "scripts": {
+    "test": "node --test",
     "android:sync": "cap sync android",
     "android:open": "cap open android",
     "desktop:start": "electron .",
