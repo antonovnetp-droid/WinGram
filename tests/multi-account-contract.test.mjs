@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const backend = readFileSync(new URL("../backend.js", import.meta.url), "utf8");
+
+test("adding another account asks for its own virtual number and credentials", () => {
+  assert.ok(app.includes('const number=window.prompt("Введи отдельный виртуальный номер'));
+  assert.ok(app.includes("backend.addAdditionalPasswordAccount(number,password,displayName,username)"));
+  assert.ok(backend.includes("async addAdditionalPasswordAccount(number,password,displayName,username)"));
+  assert.ok(backend.includes("const previousClient=client,previousStorageKey=activeStorageKey"));
+  assert.ok(backend.includes("client=previousClient;activeStorageKey=previousStorageKey"));
+  assert.ok(backend.includes("normalizeVirtualNumber(number)"));
+});
