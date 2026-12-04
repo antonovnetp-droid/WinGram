@@ -87,6 +87,33 @@
       client=nextClient;activeStorageKey=storageKey;try{localStorage.setItem(ACTIVE_ACCOUNT_KEY,storageKey)}catch{}
       storeAccount(data.user,{display_name:name});attachAuthListener();return data;
     },
+    async addAdditionalPasswordAccount(number,password,displayName,username){
+      const normalized=normalizeVirtualNumber(number);
+      const name=String(displayName||"").trim().slice(0,60);
+      const handle=String(username||"").trim().replace(/^@/,"");
+      if(!name)throw new Error("Укажи имя нового аккаунта.");
+      if(!/^[A-Za-z0-9_]{3,24}$/.test(handle))throw new Error("Username должен содержать 3–24 символа: латинские буквы, цифры или _.");
+      if(String(password||"").length<10)throw new Error("Пароль должен содержать не менее 10 символов.");
+      const previousClient=client,previousStorageKey=activeStorageKey;
+      const storageKey="wingram-auth-"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+      const nextClient=makeClient(storageKey);if(!nextClient)throw new Error("Supabase не настроен.");
+      client=nextClient;activeStorageKey=storageKey;
+      try{
+        const result=await invokePasswordAuth({action:"register",number:normalized,password:String(password),display_name:name,username:handle});
+        if(!result?.session?.access_token||!result?.session?.refresh_token)throw new Error("Сервер не вернул сессию нового аккаунта.");
+        const {data,error}=await client.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});
+        if(error)throw error;
+        try{localStorage.setItem(ACTIVE_ACCOUNT_KEY,storageKey)}catch{}
+        storeAccount(data.user,{display_name:name,username:handle,virtual_number:normalized});
+        attachAuthListener();
+        return data;
+      }catch(error){
+        client=previousClient;activeStorageKey=previousStorageKey;
+        try{localStorage.setItem(ACTIVE_ACCOUNT_KEY,previousStorageKey)}catch{}
+        attachAuthListener();
+        throw error;
+      }
+    },
     async switchAccount(storageKey){
       if(!readAccountIndex().some(row=>row.storageKey===storageKey))throw new Error("Этот аккаунт не найден в списке устройства.");
       const nextClient=makeClient(storageKey);if(!nextClient)throw new Error("Supabase не настроен.");
