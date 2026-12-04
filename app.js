@@ -1482,12 +1482,6 @@
       members.append(row);
     });
 
-      const row=document.createElement("div");row.className="storm-chat-member";
-      const label=document.createElement("span");label.className="storm-member-avatar";label.textContent=(member.profile?.display_name||"?").slice(0,1).toUpperCase();
-      const info=document.createElement("div"),memberName=document.createElement("strong"),role=document.createElement("small");
-      memberName.textContent=member.profile?.display_name||"Участник";role.textContent=member.user_id===user?.id?"Это вы":member.role==="owner"?"Владелец":member.role==="admin"?"Администратор":"Участник";
-      info.append(memberName,role);row.append(label,info);members.append(row);
-    });
     if(!members.children.length){const empty=document.createElement("p");empty.className="settings-description";empty.textContent="Данные об участниках недоступны в демо-режиме.";members.append(empty)}
     stormChatInfoModal.classList.remove("hidden");
   }
