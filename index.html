@@ -8,7 +8,7 @@
   <meta name="description" content="WinGram — независимый веб-мессенджер.">
   <title>WinGram</title>
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=support-ai-2">
+  <link rel="stylesheet" href="./styles.css?v=admin-console-1">
   <link rel="stylesheet" href="./telegram-inspired.css">
   <link rel="stylesheet" href="./stormgram-theme.css">
   <link rel="stylesheet" href="./menu-modern.css">
@@ -117,7 +117,7 @@
             <button class="menu-item" type="button" data-menu-action="gifts"><span class="menu-icon">🎁</span><span>Подарки и Premium</span></button>
           <button class="menu-item" type="button" data-menu-action="nft"><span class="menu-icon">◇</span><span>NFT-коллекция</span></button>
           <button class="menu-item" type="button" data-menu-action="wallet"><span class="menu-icon">▣</span><span>Wallet</span><small class="menu-admin-tag">DEMO</small></button>
-            <button class="menu-item" type="button" data-menu-action="creator"><span class="menu-icon">✦</span><span>Creator Console</span><small class="menu-admin-tag">ADMIN</small></button>
+            <button class="menu-item" type="button" data-menu-action="creator"><span class="menu-icon">✦</span><span>Admin Console</span><small class="menu-admin-tag">ADMIN</small></button>
             <button class="menu-item" type="button" data-menu-action="about"><span class="menu-icon">ⓘ</span><span>О WinGram</span></button>
           </div>
           <div class="menu-footer"><strong>WinGram</strong><span>Дополнительные возможности</span></div>
@@ -176,7 +176,7 @@
       <div class="empty-logo auth-logo">W</div>
       <h1>WinGram</h1>
       <p class="auth-subtitle" id="authSubtitle">Войди или создай аккаунт</p>
-      <div class="auth-methods"><button class="auth-method active" id="phoneMethodButton" type="button" aria-pressed="true">По телефону</button><button class="auth-method" id="anonymousMethodButton" type="button" aria-pressed="false">Анонимно · +888</button></div>
+      <div class="auth-methods"><button class="auth-method active" id="phoneMethodButton" type="button" aria-pressed="true">По SMS</button><button class="auth-method" id="passwordMethodButton" type="button" aria-pressed="false">По паролю</button><button class="auth-method" id="anonymousMethodButton" type="button" aria-pressed="false">Анонимно · +888</button></div>
       <form id="authForm">
         <div id="phoneLabel" class="phone-field">
           <span class="field-caption">Номер телефона</span>
@@ -193,12 +193,16 @@
             <input id="phoneInput" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="6 12345678" required>
           </div>
         </div>
+        <label id="passwordIdentifierLabel" class="hidden">Email или телефон<input id="passwordIdentifierInput" type="text" autocomplete="username" placeholder="name@example.com или +37060000000"></label>
+        <label id="passwordLabel" class="hidden">Пароль<input id="passwordInput" type="password" minlength="10" autocomplete="current-password" placeholder="Не менее 10 символов"></label>
+        <label id="passwordConfirmLabel" class="hidden">Повтори пароль<input id="passwordConfirmInput" type="password" minlength="10" autocomplete="new-password" placeholder="Повтори пароль"></label>
         <label id="displayNameLabel" class="hidden">Имя в WinGram<input id="displayNameInput" type="text" maxlength="60" autocomplete="nickname" placeholder="Как тебя называть"></label>
         <label id="usernameLabel" class="hidden">Username<input id="usernameInput" type="text" maxlength="24" autocomplete="username" placeholder="например wingram_user"></label>
         <label id="otpLabel" class="hidden">Код из SMS<input id="otpInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6 цифр"></label>
         <button class="auth-submit" id="authSubmit" type="submit">Получить код</button>
       </form>
       <div class="auth-account-list hidden" id="authAccountList" aria-label="Сохранённые аккаунты"></div>
+      <button class="auth-switch hidden" id="passwordResetButton" type="button">Забыли пароль?</button>
       <button class="auth-switch hidden" id="changePhoneButton" type="button">Изменить номер</button>
       <p class="auth-notice" id="authNotice" role="status" aria-live="polite"></p>
       <button class="auth-switch" id="authSwitch" type="button">Создать аккаунт</button>
@@ -359,7 +363,7 @@
   <section class="creator-modal hidden" id="creatorModal" role="dialog" aria-modal="true" aria-labelledby="creatorTitle">
     <div class="creator-card">
       <header class="creator-header"><div><h2 id="creatorTitle">✦ Creator Console</h2><p>Панель создателя WinGram</p></div><button class="gift-close" id="creatorClose" type="button" aria-label="Закрыть">×</button></header>
-      <div class="creator-access"><span class="creator-access-dot"></span><div><strong>Доступ подтверждён</strong><small>Инструменты управления WinGram</small></div></div>
+      <div class="creator-access"><span class="creator-access-dot"></span><div><strong id="creatorAccessTitle">Доступ подтверждён</strong><small>Роли проверяются на сервере</small></div></div>
       <div class="creator-stats" aria-live="polite">
         <div><strong id="creatorStatUsers">—</strong><small>Аккаунтов</small></div>
         <div><strong id="creatorStatVerified">—</strong><small>С галочкой</small></div>
@@ -372,11 +376,37 @@
         <input id="creatorUserSearch" type="search" maxlength="40" placeholder="@username или +88812345678" autocomplete="off">
         <div id="creatorUserResults" class="creator-user-results"><p class="creator-note">Загружаем аккаунты…</p></div>
       </section>
-      <section class="creator-tools creator-balance-tools">
+      <section class="creator-tools hidden" id="creatorRoleTools">
+        <h3>Выдача доступа к панели</h3>
+        <p>Только Creator может выдавать и отзывать роли Admin и Moderator. Права хранятся на сервере и не редактируются из профиля.</p>
+        <form class="admin-role-form" id="adminRoleGrantForm">
+          <input id="adminRoleTarget" type="text" maxlength="64" placeholder="@username или номер +888" autocomplete="off" required>
+          <select id="adminRoleSelect" aria-label="Роль"><option value="admin">Admin</option><option value="moderator">Moderator</option></select>
+          <button type="submit">Выдать доступ</button>
+          <button type="button" id="adminRoleRevokeButton" class="admin-role-revoke">Отозвать</button>
+        </form>
+      </section>
+      <section class="creator-tools admin-console-tools" id="adminConsoleTools">
+        <h3>Командная консоль</h3>
+        <p>Команды выполняются сервером. Опасные SQL-запросы и произвольный код не исполняются.</p>
+        <div class="admin-console-shortcuts">
+          <button type="button" data-admin-command="/help">/help</button>
+          <button type="button" data-admin-command="/stats">/stats</button>
+          <button type="button" data-admin-command="/roles">/roles</button>
+          <button type="button" data-admin-command="/audit">/audit</button>
+        </div>
+        <div class="admin-console-output" id="adminConsoleOutput" role="log" aria-live="polite"></div>
+        <form class="admin-console-form" id="adminCommandForm">
+          <span aria-hidden="true">&gt;</span>
+          <input id="adminCommandInput" type="text" maxlength="300" placeholder="/help" autocomplete="off" required>
+          <button type="submit">Выполнить</button>
+        </form>
+      </section>
+      <section class="creator-tools creator-balance-tools" id="creatorBalanceTools">
         <h3>Демо-балансы Stars и TON</h3>
         <p>Выдача и списание внутренних единиц WinGram. Это не настоящие Stars, TON или деньги.</p>
       </section>
-      <section class="creator-tools creator-support-tools">
+      <section class="creator-tools creator-support-tools" id="creatorSupportTools">
         <h3>Обращения пользователей</h3>
         <p>Личные обращения. Ответы ИИ отправляются автоматически; здесь ты можешь ответить вручную.</p>
         <div class="creator-support-layout">
@@ -398,7 +428,7 @@
   <section class="storm-settings-modal hidden" id="stormSettingsModal" role="dialog" aria-modal="true" aria-labelledby="stormSettingsTitle">
     <div class="storm-settings-card">
       <header class="storm-settings-header"><div><p class="settings-eyebrow">STORMGRAM STYLE</p><h2 id="stormSettingsTitle">Настройки</h2></div><button class="gift-close" id="stormSettingsClose" type="button" aria-label="Закрыть">×</button></header>
-      <nav class="storm-settings-tabs"><button type="button" class="storm-settings-tab active" data-settings-tab="appearance">Оформление</button><button type="button" class="storm-settings-tab" data-settings-tab="chat">Чаты</button></nav>
+      <nav class="storm-settings-tabs"><button type="button" class="storm-settings-tab active" data-settings-tab="appearance">Оформление</button><button type="button" class="storm-settings-tab" data-settings-tab="chat">Чаты</button><button type="button" class="storm-settings-tab" data-settings-tab="security">Аккаунт</button></nav>
       <section class="storm-settings-panel" id="settingsAppearance">
         <h3>Тема оформления</h3><p class="settings-description">Палитры взяты из файлов тем внутри присланного StormGrams APK и воспроизведены отдельно.</p>
         <div class="storm-theme-grid">
@@ -408,6 +438,11 @@
           <button type="button" class="storm-theme-option" data-storm-theme="arctic"><span class="theme-preview theme-arctic"><i></i><i></i><b></b></span><strong>Arctic</strong></button>
           <button type="button" class="storm-theme-option" data-storm-theme="bluebubbles"><span class="theme-preview theme-bluebubbles"><i></i><i></i><b></b></span><strong>Blue Bubbles</strong></button>
         </div>
+        <div class="settings-color-grid">
+          <label>Цвет акцента<input id="settingsAccentColor" type="color" value="#64b5ef"></label>
+          <label>Фон переписки<input id="settingsChatBackground" type="color" value="#181819"></label>
+          <button type="button" id="settingsResetColors">Сбросить цвета</button>
+        </div>
       </section>
       <section class="storm-settings-panel hidden" id="settingsChat">
         <h3>Поведение чатов</h3>
@@ -416,7 +451,18 @@
         <label class="settings-switch"><span><strong>Компактный список чатов</strong><small>Уменьшает высоту строк в списке</small></span><input id="settingsCompactMode" type="checkbox"></label>
         <label class="settings-switch"><span><strong>Enter отправляет сообщение</strong><small>Отключи, чтобы Enter добавлял перенос строки</small></span><input id="settingsEnterSend" type="checkbox" checked></label>
       </section>
-      <p class="settings-save-note">Настройки сохраняются только в этом браузере и не меняют данные аккаунта.</p>
+      <section class="storm-settings-panel hidden" id="settingsSecurity">
+        <h3>Пароль и восстановление доступа</h3>
+        <p class="settings-description">У телефонного аккаунта пароль будет привязан к номеру. Анонимному аккаунту нужно добавить email, чтобы его можно было восстановить.</p>
+        <form id="accountPasswordForm" class="account-password-form">
+          <label>Email для входа (необязательно для аккаунтов по телефону)<input id="accountSecurityEmail" type="email" autocomplete="email" placeholder="name@example.com"></label>
+          <label>Новый пароль<input id="accountNewPassword" type="password" minlength="10" autocomplete="new-password" required placeholder="Не менее 10 символов"></label>
+          <label>Повтори пароль<input id="accountConfirmPassword" type="password" minlength="10" autocomplete="new-password" required placeholder="Повтори пароль"></label>
+          <button id="accountPasswordSave" type="submit">Сохранить пароль</button>
+          <p id="accountPasswordStatus" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+      <p class="settings-save-note">Настройки интерфейса сохраняются в аккаунте и на устройстве.</p>
     </div>
   </section>
   <section class="storm-chat-info-modal hidden" id="stormChatInfoModal" role="dialog" aria-modal="true" aria-labelledby="stormChatInfoTitle">
@@ -476,7 +522,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./backend-config.js"></script>
-  <script src="./backend.js?v=support-ai-2"></script>
-  <script src="./app.js?v=support-ai-2"></script>
+  <script src="./backend.js?v=admin-console-1"></script>
+  <script src="./app.js?v=admin-console-1"></script>
 </body>
 </html>
