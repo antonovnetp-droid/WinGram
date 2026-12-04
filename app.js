@@ -618,7 +618,7 @@
     if(!remote)return;
     const nextUser=session?.user||null;
     if(user?.id&&nextUser?.id&&user.id!==nextUser.id){
-      preferencesLoadedForUser=null;adminAccess=false;adminRole=null;creatorAccess=false;
+      window.clearTimeout(preferencesSaveTimer);preferencesLoadedForUser=null;adminAccess=false;adminRole=null;creatorAccess=false;
       activeId=null;chats=[];$("chatView").classList.add("hidden");$("emptyState").classList.remove("hidden");$("app").classList.remove("chat-open");
     }
     user=nextUser;
@@ -1291,6 +1291,7 @@
     document.querySelectorAll("[data-storm-theme]").forEach(button=>button.classList.toggle("active",button.dataset.stormTheme===theme));
   }
   function openStormSettings(tab="appearance"){
+    if(tab==="security"&&user?.email)$("accountSecurityEmail").value=user.email;
     stormSettingsModal.classList.remove("hidden");
     document.querySelectorAll("[data-settings-tab]").forEach(button=>button.classList.toggle("active",button.dataset.settingsTab===tab));
     $("settingsAppearance").classList.toggle("hidden",tab!=="appearance");
