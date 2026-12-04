@@ -1179,12 +1179,14 @@
   });
   renderList();
   if(remote){
-    $("connectionLabel").textContent="Supabase";
+    $("connectionLabel").textContent="Подключаемся…";
     setAuthMethod("phone");setAuthMode("login");
-    // Не вызываем Supabase-запросы прямо внутри onAuthStateChange:
-    // callback Auth держит внутреннюю блокировку, из-за чего запросы могут зависнуть.
-    // INITIAL_SESSION приходит от подписки и заменяет отдельный параллельный getSession().
-    backend.onAuthStateChange((_event,session)=>{
+    let initialSessionHandled=false;
+    let initialSessionTimer=0;
+    const handleInitialSession=session=>{
+      if(initialSessionHandled)return;
+      initialSessionHandled=true;
+      window.clearTimeout(initialSessionTimer);
       window.setTimeout(()=>{
         void applySession(session).catch(error=>{
           $("connectionLabel").textContent="Ошибка подключения";
@@ -1192,7 +1194,31 @@
           authNotice(error.message||"Не удалось подключиться к серверу.",true);
         });
       },0);
+    };
+    // Normally INITIAL_SESSION supplies the saved session. If it does not arrive,
+    // ask Auth for the current session once instead of leaving the UI waiting forever.
+    backend.onAuthStateChange((event,session)=>{
+      if(event==="INITIAL_SESSION")handleInitialSession(session);
+      else if(initialSessionHandled){
+        window.setTimeout(()=>{
+          void applySession(session).catch(error=>{
+            $("connectionLabel").textContent="Ошибка подключения";
+            toast(error.message||"Потеряно подключение к серверу.");
+          });
+        },0);
+      }
     });
+    initialSessionTimer=window.setTimeout(()=>{
+      if(initialSessionHandled)return;
+      const fallbackTimeout=new Promise((_,reject)=>window.setTimeout(
+        ()=>reject(new Error("Supabase не ответил при проверке сессии за 8 секунд.")),8000
+      ));
+      Promise.race([backend.getSession(),fallbackTimeout]).then(handleInitialSession).catch(error=>{
+        $("connectionLabel").textContent="Нет подключения";
+        authNotice((error.message||"Не удалось проверить подключение.")+" Проверь интернет и попробуй обновить страницу.",true);
+        showAuth();
+      });
+    },8000);
   }else{
     $("connectionLabel").textContent="ДЕМО";
     $("accountButton").textContent="Демо";
