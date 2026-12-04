@@ -152,7 +152,7 @@
     authMode=mode;
     const anonymous=authMethod==="anonymous";
     const passwordMode=authMethod==="password";
-    const signup=anonymous||authMode==="signup";
+    const signup=anonymous||(authMethod!=="password"&&authMode==="signup");
     $("displayNameLabel").classList.toggle("hidden",!signup);
     $("usernameLabel").classList.toggle("hidden",!signup);
     $("displayNameInput").required=signup;
@@ -165,9 +165,9 @@
     $("passwordConfirmInput").required=passwordMode&&signup;
     $("passwordResetButton").classList.toggle("hidden",!(passwordMode&&!signup));
     $("authSubmit").textContent=anonymous?"Создать анонимный аккаунт":(passwordMode?(signup?"Создать аккаунт":"Войти"):(otpPending?"Подтвердить код":"Получить код"));
-    $("authSwitch").classList.toggle("hidden",anonymous);
+    $("authSwitch").classList.toggle("hidden",anonymous||passwordMode);
     $("authSwitch").textContent=signup?"Уже есть аккаунт? Войти":"Создать аккаунт";
-    $("authSubtitle").textContent=anonymous?"Создай аккаунт без телефона и SMS":(passwordMode?(signup?"Регистрация по email и паролю":"Вход по email или телефону и паролю"):(otpPending?"Введи код подтверждения из SMS":(signup?"Регистрация в WinGram":"Войди в свой аккаунт WinGram")));
+    $("authSubtitle").textContent=anonymous?"Создай аккаунт без телефона и SMS":(passwordMode?"Вход по номеру телефона и паролю":(otpPending?"Введи код подтверждения из SMS":(signup?"Регистрация в WinGram":"Войди в свой аккаунт WinGram")));
     if(anonymous)authNotice("WinGram выдаст внутренний номер +888. Это не телефон и на него нельзя получать SMS.");
     else authNotice("");
   }
@@ -655,18 +655,10 @@
     event.preventDefault();$("authSubmit").disabled=true;authNotice(otpPending?"Проверяем код...":"Отправляем запрос...");
     try{
       if(authMethod==="password"){
-        const identifier=$("passwordIdentifierInput").value.trim();
+        const phone=$("passwordIdentifierInput").value.trim();
         const password=$("passwordInput").value;
-        if(authMode==="signup"){
-          if(!identifier.includes("@"))throw new Error("Новая регистрация по паролю сейчас доступна по email. Для телефона выбери SMS-регистрацию, затем задай пароль в настройках.");
-          if(password!==$("passwordConfirmInput").value)throw new Error("Пароли не совпадают.");
-          const data=await backend.signUp(identifier,password,$("displayNameInput").value,$("usernameInput").value);
-          if(data.session){await applySession(data.session);toast("Аккаунт создан")}
-          else authNotice("Аккаунт создан. Подтверди email по ссылке из письма, затем войди.");
-        }else{
-          const data=await backend.signInPassword(identifier,password);
-          await applySession(data.session);toast("Вход выполнен");
-        }
+        const data=await backend.signInPassword(phone,password);
+        await applySession(data.session);toast("Вход выполнен");
       }else if(authMethod==="anonymous"){
         const displayName=$("displayNameInput").value.trim();
         const username=$("usernameInput").value.trim();
@@ -700,7 +692,10 @@
   });
   $("authSwitch").addEventListener("click",()=>{otpPending=false;$("phoneInput").readOnly=false;$("otpInput").required=false;$("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");setAuthMode(authMode==="login"?"signup":"login")});
   $("passwordMethodButton").addEventListener("click",()=>setAuthMethod("password"));
-  $("passwordResetButton").addEventListener("click",async()=>{const email=$("passwordIdentifierInput").value.trim();if(!email.includes("@")){authNotice("Для восстановления укажи email.",true);return}try{await backend.resetPassword(email);authNotice("Письмо для восстановления отправлено. Проверь почту.")}catch(error){authNotice(error.message,true)}});
+  $("passwordResetButton").addEventListener("click",()=>{
+    setAuthMethod("phone");
+    authNotice("Войди по SMS на свой номер, затем открой Настройки → Пароль и задай новый пароль.");
+  });
   $("phoneMethodButton").addEventListener("click",()=>setAuthMethod("phone"));
   $("anonymousMethodButton").addEventListener("click",()=>setAuthMethod("anonymous"));
   $("changePhoneButton").addEventListener("click",()=>{otpPending=false;pendingPhone="";$("phoneInput").readOnly=false;$("otpInput").required=false;$("otpInput").value="";$("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");setAuthMode(authMode)});
