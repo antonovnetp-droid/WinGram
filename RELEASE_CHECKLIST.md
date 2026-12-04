@@ -10,7 +10,8 @@ Status: **Not ready for public 1.0 yet.** This branch adds group details, avatar
 - Invitation links expire after seven days by default. Creating a replacement revokes the previous link.
 - Invite redemption requires a signed-in WinGram session and enforces the 100-member group limit.
 - Owner-only group deletion migration is applied to the connected Supabase project.
-- CI checks JavaScript syntax and a small set of group-feature contracts.
+- Batched conversation previews replace the former per-conversation request loop.
+- CI checks JavaScript syntax and group-feature contracts, including invite hashing, membership locking, avatar path validation and preview batching.
 
 ## Release blockers
 
