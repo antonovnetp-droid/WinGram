@@ -362,3 +362,49 @@ body{background:#e7ebef;color:#222f3a}
 .creator-support-reply button{min-width:76px}
 .creator-support-refresh{height:34px;margin-top:9px}
 @media(max-width:560px){.support-card{padding:14px}.creator-support-layout{grid-template-columns:1fr}.creator-support-threads{max-height:150px}.creator-support-messages{max-height:220px}}
+
+
+/* WinGram admin console, password security and appearance controls */
+.auth-methods{flex-wrap:wrap}
+.auth-method{min-width:0;font-size:12px}
+.admin-role-form{display:grid;grid-template-columns:minmax(0,1fr) 120px auto auto;gap:7px;align-items:center}
+.admin-role-form input,.admin-role-form select,.admin-console-form input{
+  min-width:0;height:39px;padding:0 10px;border:1px solid #dce5eb;border-radius:9px;background:#fff;color:#263746;font:inherit;font-size:12px;outline:none
+}
+.admin-role-form button,.admin-console-form button{
+  min-height:38px;padding:0 12px;border:0;border-radius:9px;background:#2585cf;color:#fff;font-size:11px;font-weight:750;cursor:pointer
+}
+.admin-role-form .admin-role-revoke{background:#fbeeee;color:#b33d3d;border:1px solid #f1d4d4}
+.admin-console-shortcuts{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.admin-console-shortcuts button{padding:6px 10px;border:1px solid #dce7ef;border-radius:7px;background:#f4f8fb;color:#2e6e9d;font:600 11px ui-monospace,monospace;cursor:pointer}
+.admin-console-output{
+  min-height:145px;max-height:270px;overflow:auto;padding:12px;border:1px solid #2c3d4b;border-radius:10px;background:#101820;color:#d9e7f0;
+  font:11px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere
+}
+.admin-console-line{margin:0 0 7px;white-space:pre-wrap;overflow-wrap:anywhere}
+.admin-console-command{color:#8bc9ff}
+.admin-console-success{color:#9fe0b0}
+.admin-console-error{color:#ffaaaa}
+.admin-console-data{color:#c3d1dc;padding-left:9px;border-left:2px solid #354c5d}
+.admin-console-form{display:flex;align-items:center;gap:8px;margin-top:8px;padding:5px 6px 5px 11px;border:1px solid #dce5eb;border-radius:10px;background:#fff;color:#2585cf}
+.admin-console-form>span{font:700 14px ui-monospace,monospace}
+.admin-console-form input{flex:1;border:0;background:transparent}
+.admin-console-form button{min-width:86px}
+.settings-color-grid{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:10px;margin-top:16px}
+.settings-color-grid label,.account-password-form label{display:flex;flex-direction:column;gap:6px;color:#52616d;font-size:11px;font-weight:650}
+.settings-color-grid input[type=color]{width:100%;height:38px;padding:3px;border:1px solid #dfe6eb;border-radius:8px;background:#fff;cursor:pointer}
+.settings-color-grid button{height:38px;padding:0 11px;border:1px solid #dce5eb;border-radius:8px;background:#f5f8fa;color:#52616d;font-size:11px;font-weight:650;cursor:pointer}
+.account-password-form{display:flex;flex-direction:column;gap:11px;margin-top:12px}
+.account-password-form input{width:100%;height:40px;padding:0 11px;border:1px solid #dfe6eb;border-radius:9px;background:#f8fafb;color:#263746;outline:none}
+.account-password-form button{height:40px;border:0;border-radius:9px;background:#3390ec;color:#fff;font-size:12px;font-weight:750;cursor:pointer}
+.account-password-form button:disabled{opacity:.55;cursor:wait}
+#accountPasswordStatus{min-height:17px;margin:0;color:#26834d;font-size:11px}
+@media(max-width:620px){
+  .admin-role-form{grid-template-columns:1fr 1fr}
+  .admin-role-form input{grid-column:1/-1}
+  .admin-role-form button{width:100%}
+  .settings-color-grid{grid-template-columns:1fr 1fr}
+  .settings-color-grid button{grid-column:1/-1}
+  .admin-console-form{gap:5px;padding-left:8px}
+  .admin-console-form button{min-width:70px;padding:0 8px}
+}
