@@ -87,6 +87,9 @@
             <button class="menu-item" type="button" data-menu-action="contacts">
               <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.5 2.5-5.3 6-5.3s5.5 1.8 6 5.3"/><path d="M17 5.5a3 3 0 0 1 0 5.8M18 15c2 .7 3 2.2 3.3 4.5"/></svg></span><span>Контакты</span>
             </button>
+            <button class="menu-item" type="button" data-menu-action="support">
+              <span class="menu-icon" aria-hidden="true">✉</span><span>Команда разработчиков</span>
+            </button>
             <button class="menu-item" type="button" data-menu-action="calls">
               <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h3l2 5-2.2 1.7a15 15 0 0 0 4.5 4.5L16 12l5 2v3c0 1.1-.9 2-2 2C10.7 19 5 13.3 5 6c0-1.7.7-3 2-3Z"/></svg></span><span>Звонки</span>
             </button>
@@ -341,6 +344,18 @@
       <p class="wallet-footnote">Коллекционные предметы хранятся только в этом браузере и не являются блокчейн-NFT. Покупки не имеют денежной стоимости и не переносятся между устройствами.</p>
     </div>
   </section>
+  <section class="support-modal hidden" id="supportModal" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+    <div class="support-card">
+      <header class="support-header"><div><h2 id="supportTitle">✉ Команда разработчиков</h2><p>Личный чат поддержки WinGram</p></div><button class="gift-close" id="supportClose" type="button" aria-label="Закрыть">×</button></header>
+      <div class="support-ai-note">ИИ WinGram отвечает автоматически. SpamBlock фильтрует повторные и слишком частые сообщения. Не отправляй пароли, SMS-коды и ключи.</div>
+      <div class="support-messages" id="supportMessages" aria-live="polite"><p class="creator-note">Загружаем переписку…</p></div>
+      <form class="support-composer" id="supportMessageForm">
+        <input id="supportMessageInput" type="text" maxlength="4000" placeholder="Напиши вопрос команде…" autocomplete="off" required>
+        <button type="submit" id="supportSendButton">Отправить</button>
+      </form>
+      <p class="support-footnote">Каждый пользователь видит только своё обращение. Ответы ИИ могут ошибаться.</p>
+    </div>
+  </section>
   <section class="creator-modal hidden" id="creatorModal" role="dialog" aria-modal="true" aria-labelledby="creatorTitle">
     <div class="creator-card">
       <header class="creator-header"><div><h2 id="creatorTitle">✦ Creator Console</h2><p>Панель создателя WinGram</p></div><button class="gift-close" id="creatorClose" type="button" aria-label="Закрыть">×</button></header>
@@ -360,6 +375,21 @@
       <section class="creator-tools creator-balance-tools">
         <h3>Демо-балансы Stars и TON</h3>
         <p>Выдача и списание внутренних единиц WinGram. Это не настоящие Stars, TON или деньги.</p>
+      </section>
+      <section class="creator-tools creator-support-tools">
+        <h3>Обращения пользователей</h3>
+        <p>Личные обращения. Ответы ИИ отправляются автоматически; здесь ты можешь ответить вручную.</p>
+        <div class="creator-support-layout">
+          <div class="creator-support-threads" id="creatorSupportThreads"><p class="creator-note">Загружаем обращения…</p></div>
+          <div class="creator-support-chat">
+            <div class="creator-support-messages" id="creatorSupportMessages"><p class="creator-note">Выбери обращение слева.</p></div>
+            <form class="creator-support-reply" id="creatorSupportReplyForm">
+              <input id="creatorSupportReplyInput" type="text" maxlength="4000" placeholder="Ответ от команды…" autocomplete="off" disabled required>
+              <button id="creatorSupportReplyButton" type="submit" disabled>Ответить</button>
+            </form>
+          </div>
+        </div>
+        <button class="creator-support-refresh" id="creatorSupportRefresh" type="button">Обновить обращения</button>
       </section>
       <p class="creator-note">Все изменения баланса выполняются сервером и попадают в журнал. Настоящие платежи и криптооперации не подключены.</p>
     </div>
@@ -446,7 +476,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./backend-config.js"></script>
-  <script src="./backend.js"></script>
-  <script src="./app.js?v=7f2dfcbc"></script>
+  <script src="./backend.js?v=support-ai-1"></script>
+  <script src="./app.js?v=support-ai-1"></script>
 </body>
 </html>
