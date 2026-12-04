@@ -103,10 +103,10 @@
         if(!result?.session?.access_token||!result?.session?.refresh_token)throw new Error("Сервер не вернул сессию нового аккаунта.");
         const {data,error}=await client.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});
         if(error)throw error;
-        try{localStorage.setItem(ACTIVE_ACCOUNT_KEY,storageKey)}catch{}
         storeAccount(data.user,{display_name:name,username:handle,virtual_number:normalized});
+        client=previousClient;activeStorageKey=previousStorageKey;
         attachAuthListener();
-        return data;
+        return {user:data.user,session:data.session,storageKey};
       }catch(error){
         client=previousClient;activeStorageKey=previousStorageKey;
         try{localStorage.setItem(ACTIVE_ACCOUNT_KEY,previousStorageKey)}catch{}
