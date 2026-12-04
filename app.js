@@ -48,6 +48,15 @@
   function loadDemo(){try{return JSON.parse(localStorage.getItem("wingram-demo-chats")) || seed}catch{return seed}}
   function persistDemo(){try{localStorage.setItem("wingram-demo-chats",JSON.stringify(chats))}catch{}}
   function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600)}
+  function setAvatarElement(target, url, fallback){
+    if(!target)return;
+    target.replaceChildren();
+    if(url){
+      const image=document.createElement("img");image.src=url;image.alt="";image.loading="lazy";image.referrerPolicy="no-referrer";
+      image.onerror=()=>{image.remove();target.textContent=fallback||"W"};
+      target.append(image);
+    }else target.textContent=fallback||"W";
+  }
   function renderHandle(target, username, verified){
     target.replaceChildren();
     if(!username)return;
@@ -70,7 +79,7 @@
       accounts.forEach(account=>{
         const button=document.createElement("button");button.type="button";
         button.className="account-switcher-item"+(account.id===user?.id?" active":"");
-        const avatar=document.createElement("span");avatar.className="account-switcher-avatar";avatar.textContent=(account.name||"W").slice(0,1).toUpperCase();
+        const avatar=document.createElement("span");avatar.className="account-switcher-avatar";setAvatarElement(avatar,account.avatarUrl,(account.name||"W").slice(0,1).toUpperCase());
         const copy=document.createElement("span");copy.className="account-switcher-copy";
         const name=document.createElement("strong");name.textContent=account.name||"WinGram";
         const sub=document.createElement("small");sub.textContent=account.username?"@"+account.username:(account.virtualNumber||"Аккаунт WinGram");
@@ -308,7 +317,7 @@
       const item=document.createElement("article");
       item.className="chat-item"+(chat.id===activeId?" active":"")+(meta.muted?" is-muted":"")+(meta.pinned?" is-pinned":"")+(meta.archived?" is-archived":"")+(selectedDialogIds.has(String(chat.id))?" is-selected":"");
       item.tabIndex=0;item.setAttribute("role","group");item.setAttribute("aria-label",chat.name);
-      const avatar=document.createElement("div");avatar.className="avatar";avatar.style.background=chat.color||"#527f9f";avatar.textContent=initials(chat);
+      const avatar=document.createElement("div");avatar.className="avatar";avatar.style.background=chat.color||"#527f9f";setAvatarElement(avatar,chat.avatarUrl,initials(chat));
       const copy=document.createElement("div");copy.className="chat-copy";
       const top=document.createElement("div");top.className="chat-top";
       const name=document.createElement("strong");name.className="chat-name";name.textContent=chat.name;
@@ -349,7 +358,7 @@
     chat.unread=0;$("messageInput").value=getDialogMeta(chat).draft;
     $("emptyState").classList.add("hidden");$("chatView").classList.remove("hidden");$("app").classList.add("chat-open");
     $("headerName").textContent=chat.name;$("headerStatus").textContent=remote?(chat.group?"Группа":"Чат WinGram"):(chat.group?"Группа · демо":"Демо-режим");
-    $("headerAvatar").textContent=initials(chat);$("headerAvatar").style.background=chat.color||"#527f9f";
+    $("headerAvatar").style.background=chat.color||"#527f9f";setAvatarElement($("headerAvatar"),chat.avatarUrl,initials(chat));
     if(remote){
       try{
         const rows=await backend.listMessages(id);if(activeId!==id)return;
@@ -498,7 +507,7 @@
   function friendPersonRow(person, subtitle) {
     const row = document.createElement("div"); row.className = "friend-row";
     const avatar = document.createElement("div"); avatar.className = "friend-avatar";
-    avatar.textContent = (person.display_name || person.username || "?").slice(0,1).toUpperCase();
+    setAvatarElement(avatar,person.avatar_url,(person.display_name || person.username || "?").slice(0,1).toUpperCase());
     const copy = document.createElement("div"); copy.className = "friend-copy";
     const name = document.createElement("strong"); name.textContent = person.display_name || person.username || "Пользователь";
     const detail = document.createElement("small");
@@ -617,7 +626,7 @@
         const other=row.members.filter(m=>m.user_id!==user.id);
         const first=other[0]?.profile;
         const name=row.kind==="group"?(row.title||"Группа"):((first?.display_name||first?.username||"Новый чат"));
-        return {id:row.id,name,username:first?.username||"",verified:Boolean(first?.verified),group:row.kind==="group",avatar:name.slice(0,1).toUpperCase(),color:"#527f9f",messages:row.lastMessage?[mapMessage(row.lastMessage)]:[],lastMessage:row.lastMessage?mapMessage(row.lastMessage):null,members:row.members,channel:row.kind==="channel"};
+        return {id:row.id,name,username:first?.username||"",verified:Boolean(first?.verified),avatarUrl:first?.avatar_url||"",group:row.kind==="group",avatar:name.slice(0,1).toUpperCase(),color:"#527f9f",messages:row.lastMessage?[mapMessage(row.lastMessage)]:[],lastMessage:row.lastMessage?mapMessage(row.lastMessage):null,members:row.members,channel:row.kind==="channel"};
       });
       renderList();
       if(activeId&&!chats.some(c=>c.id===activeId)){activeId=null;$("chatView").classList.add("hidden");$("emptyState").classList.remove("hidden")}
@@ -759,7 +768,7 @@
     mainMenu.classList.remove("more-open");$("menuPrimary").classList.remove("hidden");$("menuMore").classList.add("hidden");
     const menuName=profile?.display_name||"WinGram";
     $("menuProfileName").textContent=menuName;
-    $("menuAvatar").textContent=menuName.trim().slice(0,1).toUpperCase()||"W";
+    setAvatarElement($("menuAvatar"),profile?.avatar_url,menuName.trim().slice(0,1).toUpperCase()||"W");
     $("menuProfileNumber").textContent=profile?.virtual_number||user?.phone||"Мессенджер";
     renderHandle($("menuProfileUsername"),profile?.username,profile?.verified);
     renderAccountSwitcher();
@@ -1166,6 +1175,10 @@
     if(tab==="premium")renderPremiumStatus();
     if(tab==="stars"||tab==="ton")void refreshMyDemoBalance();
     $("profileIdentity").replaceChildren(document.createTextNode((profile?.display_name||"Гость")+" · "+(profile?.virtual_number||"аккаунт WinGram")));
+    setAvatarElement($("profileBigAvatar"),profile?.avatar_url,(profile?.display_name||"W").trim().slice(0,1).toUpperCase());
+    $("profileNameInput").value=profile?.display_name||"";
+    $("profileUsernameInput").value=profile?.username||"";
+    $("profileEditor").classList.add("hidden");$("profileEditStatus").textContent="";$("profileAvatarInput").value="";
     if(profile?.username){const handle=document.createElement("span");handle.className="profile-handle";renderHandle(handle,profile.username,profile.verified);$("profileIdentity").append(handle)}
     document.querySelectorAll("[data-profile-tab]").forEach(button=>button.classList.toggle("active",button.dataset.profileTab===tab));
     ["gifts","premium","stars","ton"].forEach(name=>$("profile"+name[0].toUpperCase()+name.slice(1)).classList.toggle("hidden",name!==tab));
@@ -1271,6 +1284,43 @@
   $("creatorModal").addEventListener("click",event=>{if(event.target===$("creatorModal"))$("creatorModal").classList.add("hidden")});
   giftModal.addEventListener("click",event=>{if(event.target===giftModal)giftModal.classList.add("hidden")});
   document.querySelectorAll("[data-profile-tab]").forEach(button=>button.addEventListener("click",()=>openProfileTab(button.dataset.profileTab)));
+  $("profileEditToggle").addEventListener("click",()=>{
+    $("profileEditor").classList.toggle("hidden");
+    if(!$("profileEditor").classList.contains("hidden"))$("profileNameInput").focus();
+  });
+  $("profileCancelButton").addEventListener("click",()=>{
+    $("profileEditor").classList.add("hidden");$("profileEditStatus").textContent="";$("profileAvatarInput").value="";
+    $("profileNameInput").value=profile?.display_name||"";$("profileUsernameInput").value=profile?.username||"";
+    setAvatarElement($("profileBigAvatar"),profile?.avatar_url,(profile?.display_name||"W").slice(0,1).toUpperCase());
+  });
+  $("profileAvatarInput").addEventListener("change",()=>{
+    const file=$("profileAvatarInput").files?.[0];if(!file)return;
+    if(file.size>5*1024*1024){$("profileEditStatus").textContent="Файл больше 5 МБ.";return}
+    const reader=new FileReader();reader.onload=()=>setAvatarElement($("profileBigAvatar"),String(reader.result),(profile?.display_name||"W").slice(0,1).toUpperCase());reader.readAsDataURL(file);
+  });
+  $("profileSaveButton").addEventListener("click",async()=>{
+    if(!remote||!user||!profile)return;
+    const button=$("profileSaveButton"),status=$("profileEditStatus");
+    const display_name=$("profileNameInput").value.trim();
+    const username=$("profileUsernameInput").value.trim().replace(/^@/,"").toLowerCase();
+    if(!display_name||display_name.length>60){status.textContent="Имя должно содержать от 1 до 60 символов.";return}
+    if(!/^[a-z0-9_]{3,24}$/.test(username)){status.textContent="Username: 3–24 символа, латинские буквы, цифры и _.";return}
+    button.disabled=true;status.textContent="Сохраняем профиль…";
+    try{
+      const avatarFile=$("profileAvatarInput").files?.[0];
+      if(avatarFile){const avatar_url=await backend.uploadProfileAvatar(avatarFile);profile=await backend.updateProfile({avatar_url});}
+      profile=await backend.updateProfile({display_name,username});
+      backend.rememberAccount(user,profile);renderAccountSwitcher();
+      $("menuProfileName").textContent=profile.display_name;setAvatarElement($("menuAvatar"),profile.avatar_url,profile.display_name.slice(0,1).toUpperCase());
+      $("menuProfileNumber").textContent=profile.virtual_number||user.phone||"Мессенджер";renderHandle($("menuProfileUsername"),profile.username,profile.verified);
+      $("connectionLabel").textContent=(profile.display_name||user.phone||"WinGram")+" · "+(profile.virtual_number||"");
+      $("profileIdentity").replaceChildren(document.createTextNode((profile.display_name||"Гость")+" · "+(profile.virtual_number||"аккаунт WinGram")));
+      const handle=document.createElement("span");handle.className="profile-handle";renderHandle(handle,profile.username,profile.verified);$("profileIdentity").append(handle);
+      setAvatarElement($("profileBigAvatar"),profile.avatar_url,profile.display_name.slice(0,1).toUpperCase());
+      $("profileEditor").classList.add("hidden");status.textContent="";toast("Профиль обновлён");await refreshRemote();
+    }catch(error){status.textContent=error.message||"Не удалось сохранить профиль."}
+    finally{button.disabled=false}
+  });
 
 
   const stormSettingsModal=$("stormSettingsModal"),stormChatInfoModal=$("stormChatInfoModal");
