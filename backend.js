@@ -51,7 +51,7 @@
   const virtualLoginEmail=async value=>{
     const number=normalizeVirtualNumber(value);
     const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(number));
-    const hash=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+    const hash=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("").slice(0,48);
     return "wg-"+hash+"@login.wingram.invalid";
   };
   const invokePasswordAuth=async body=>{
