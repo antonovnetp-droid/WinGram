@@ -33,7 +33,7 @@
   ];
   const backend = window.WinGramBackend;
   const remote = Boolean(backend?.isConfigured());
-  let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, reactionChannel = null, friendChannel = null, friendsData = { friends: [], incoming: [], outgoing: [] }, friendSearchSequence = 0, authMode = "login", creatorAccess = false, giftRecipient = null, selectedGiftCode = "";
+  let chats = loadDemo(), activeId = null, filter = "all", user = null, profile = null, channel = null, reactionChannel = null, friendChannel = null, friendsData = { friends: [], incoming: [], outgoing: [] }, friendSearchSequence = 0, authMode = "login", creatorAccess = false, adminAccess = false, adminRole = null, giftRecipient = null, selectedGiftCode = "";
   let dialogSelectionMode=false;
   let supportThreadId=null,supportChannel=null,creatorSupportSelectedId=null,creatorSupportSelectedUserId=null;
   const selectedDialogIds=new Set();
@@ -134,15 +134,22 @@
   function setAuthMode(mode){
     authMode=mode;
     const anonymous=authMethod==="anonymous";
+    const passwordMode=authMethod==="password";
     const signup=anonymous||authMode==="signup";
     $("displayNameLabel").classList.toggle("hidden",!signup);
     $("usernameLabel").classList.toggle("hidden",!signup);
     $("displayNameInput").required=signup;
     $("usernameInput").required=signup&&!anonymous;
-    $("authSubmit").textContent=anonymous?"Создать анонимный аккаунт":(otpPending?"Подтвердить код":"Получить код");
+    $("passwordIdentifierLabel").classList.toggle("hidden",!passwordMode);
+    $("passwordLabel").classList.toggle("hidden",!passwordMode);
+    $("passwordConfirmLabel").classList.toggle("hidden",!(passwordMode&&signup));
+    $("passwordInput").required=passwordMode;
+    $("passwordConfirmInput").required=passwordMode&&signup;
+    $("passwordResetButton").classList.toggle("hidden",!(passwordMode&&!signup));
+    $("authSubmit").textContent=anonymous?"Создать анонимный аккаунт":(passwordMode?(signup?"Создать аккаунт":"Войти"):(otpPending?"Подтвердить код":"Получить код"));
     $("authSwitch").classList.toggle("hidden",anonymous);
     $("authSwitch").textContent=signup?"Уже есть аккаунт? Войти":"Создать аккаунт";
-    $("authSubtitle").textContent=anonymous?"Создай аккаунт без телефона и SMS":(otpPending?"Введи код подтверждения из SMS":(signup?"Регистрация в WinGram":"Войди в свой аккаунт WinGram"));
+    $("authSubtitle").textContent=anonymous?"Создай аккаунт без телефона и SMS":(passwordMode?(signup?"Регистрация по email и паролю":"Вход по email или телефону и паролю"):(otpPending?"Введи код подтверждения из SMS":(signup?"Регистрация в WinGram":"Войди в свой аккаунт WinGram")));
     if(anonymous)authNotice("WinGram выдаст внутренний номер +888. Это не телефон и на него нельзя получать SMS.");
     else authNotice("");
   }
@@ -150,13 +157,16 @@
     authMethod=method;otpPending=false;pendingPhone="";
     $("phoneInput").readOnly=false;$("phoneInput").value="";
     $("otpInput").required=false;$("otpInput").value="";
+    $("passwordIdentifierInput").value="";$("passwordInput").value="";$("passwordConfirmInput").value="";
     $("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");
     $("phoneLabel").classList.toggle("hidden",method!=="phone");
     $("countryPicker").classList.toggle("hidden",method!=="phone");
-    $("phoneInput").classList.toggle("hidden",method==="anonymous");
+    $("phoneInput").classList.toggle("hidden",method!=="phone");
     $("phoneInput").required=method==="phone";
+    $("passwordMethodButton").classList.toggle("active",method==="password");
     $("phoneMethodButton").classList.toggle("active",method==="phone");
     $("anonymousMethodButton").classList.toggle("active",method==="anonymous");
+    $("passwordMethodButton").setAttribute("aria-pressed",String(method==="password"));
     $("phoneMethodButton").setAttribute("aria-pressed",String(method==="phone"));
     $("anonymousMethodButton").setAttribute("aria-pressed",String(method==="anonymous"));
     authMode=method==="anonymous"?"signup":"login";
@@ -584,8 +594,12 @@
     try{
       profile=await backend.getProfile(user.id);
       backend.rememberAccount(user,profile);
+      if(preferencesLoadedForUser!==user.id){
+        try{const savedPreferences=await backend.getPreferences();if(savedPreferences&&typeof savedPreferences==="object"){stormSettings={...stormSettings,...savedPreferences};applyStormSettings()}preferencesLoadedForUser=user.id}catch{}
+      }
       renderAccountSwitcher();
       try{creatorAccess=await backend.isCreator()}catch{creatorAccess=false}
+      try{adminAccess=await backend.isAdmin();adminRole=adminAccess?await backend.getAdminRole():null}catch{adminAccess=false;adminRole=null}
       if(!profile)throw new Error("Профиль ещё создаётся. Обнови страницу через несколько секунд.");
       $("connectionLabel").textContent=(profile.display_name||user.phone||"WinGram")+" · "+(profile.virtual_number||"");
       $("accountButton").textContent="Выйти";
@@ -604,11 +618,12 @@
     if(!remote)return;
     const nextUser=session?.user||null;
     if(user?.id&&nextUser?.id&&user.id!==nextUser.id){
+      preferencesLoadedForUser=null;adminAccess=false;adminRole=null;creatorAccess=false;
       activeId=null;chats=[];$("chatView").classList.add("hidden");$("emptyState").classList.remove("hidden");$("app").classList.remove("chat-open");
     }
     user=nextUser;
     if(!user){
-      profile=null;creatorAccess=false;chats=[];activeId=null;friendsData={friends:[],incoming:[],outgoing:[]};
+      profile=null;creatorAccess=false;adminAccess=false;adminRole=null;preferencesLoadedForUser=null;chats=[];activeId=null;friendsData={friends:[],incoming:[],outgoing:[]};
       if(channel){void backend.unsubscribe(channel);channel=null}
       if(reactionChannel){void backend.unsubscribe(reactionChannel);reactionChannel=null}
       if(friendChannel){void backend.unsubscribe(friendChannel);friendChannel=null}
@@ -621,7 +636,20 @@
   $("authForm").addEventListener("submit",async event=>{
     event.preventDefault();$("authSubmit").disabled=true;authNotice(otpPending?"Проверяем код...":"Отправляем запрос...");
     try{
-      if(authMethod==="anonymous"){
+      if(authMethod==="password"){
+        const identifier=$("passwordIdentifierInput").value.trim();
+        const password=$("passwordInput").value;
+        if(authMode==="signup"){
+          if(!identifier.includes("@"))throw new Error("Новая регистрация по паролю сейчас доступна по email. Для телефона выбери SMS-регистрацию, затем задай пароль в настройках.");
+          if(password!==$("passwordConfirmInput").value)throw new Error("Пароли не совпадают.");
+          const data=await backend.signUp(identifier,password,$("displayNameInput").value,$("usernameInput").value);
+          if(data.session){await applySession(data.session);toast("Аккаунт создан")}
+          else authNotice("Аккаунт создан. Подтверди email по ссылке из письма, затем войди.");
+        }else{
+          const data=await backend.signInPassword(identifier,password);
+          await applySession(data.session);toast("Вход выполнен");
+        }
+      }else if(authMethod==="anonymous"){
         const displayName=$("displayNameInput").value.trim();
         const username=$("usernameInput").value.trim();
         if(!displayName)throw new Error("Укажи имя для профиля.");
@@ -653,6 +681,8 @@
     finally{$("authSubmit").disabled=false}
   });
   $("authSwitch").addEventListener("click",()=>{otpPending=false;$("phoneInput").readOnly=false;$("otpInput").required=false;$("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");setAuthMode(authMode==="login"?"signup":"login")});
+  $("passwordMethodButton").addEventListener("click",()=>setAuthMethod("password"));
+  $("passwordResetButton").addEventListener("click",async()=>{const email=$("passwordIdentifierInput").value.trim();if(!email.includes("@")){authNotice("Для восстановления укажи email.",true);return}try{await backend.resetPassword(email);authNotice("Письмо для восстановления отправлено. Проверь почту.")}catch(error){authNotice(error.message,true)}});
   $("phoneMethodButton").addEventListener("click",()=>setAuthMethod("phone"));
   $("anonymousMethodButton").addEventListener("click",()=>setAuthMethod("anonymous"));
   $("changePhoneButton").addEventListener("click",()=>{otpPending=false;pendingPhone="";$("phoneInput").readOnly=false;$("otpInput").required=false;$("otpInput").value="";$("otpLabel").classList.add("hidden");$("changePhoneButton").classList.add("hidden");setAuthMode(authMode)});
@@ -763,7 +793,7 @@
     else if(action==="gifts"){openProfileTab("gifts");}
     else if(action==="wallet"){openWallet("overview");}
     else if(action==="nft"){void openNftCollection();}
-    else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Creator Console");return;}try{creatorAccess=await backend.isCreator();if(!creatorAccess){toast("У этого аккаунта нет прав Creator");return;}$("creatorModal").classList.remove("hidden");void refreshCreatorConsole();void refreshCreatorSupportInbox();}catch(error){toast("Не удалось проверить права Creator: "+error.message);}}
+    else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Admin Console");return;}try{adminAccess=await backend.isAdmin();if(!adminAccess){toast("У этого аккаунта нет прав администратора");return;}creatorAccess=await backend.isCreator();adminRole=await backend.getAdminRole();$("creatorTitle").textContent="WinGram Admin Console";$("creatorAccessTitle").textContent=creatorAccess?"Creator — полный доступ":(adminRole==="admin"?"Admin — управление":"Moderator — модерация");$("creatorRoleTools").classList.toggle("hidden",!creatorAccess);$("creatorBalanceTools").classList.toggle("hidden",!creatorAccess);$("creatorSupportTools").classList.toggle("hidden",!creatorAccess);$("creatorModal").classList.remove("hidden");void refreshCreatorConsole();if(creatorAccess)void refreshCreatorSupportInbox();if(!$("adminConsoleOutput").children.length)void runAdminConsoleCommand("/help");}catch(error){toast("Не удалось проверить права: "+error.message);}}
     else if(action==="settings")openStormSettings("appearance");
     else if(action==="about")$("aboutModal").classList.remove("hidden");
   },true);
@@ -949,7 +979,7 @@
     root.replaceChildren();
     const loading=document.createElement("p");loading.className="creator-note";loading.textContent="Ищем аккаунты…";root.append(loading);
     try{
-      const users=await backend.creatorSearchUsers(term);
+      const users=await backend.adminSearchUsers(term);
       if(sequence!==creatorSearchSequence)return;
       root.replaceChildren();
       if(!users.length){const empty=document.createElement("p");empty.className="creator-note";empty.textContent="Аккаунты не найдены.";root.append(empty);return}
@@ -967,7 +997,8 @@
         toggle.addEventListener("click",async()=>{
           toggle.disabled=true;
           try{
-            await backend.setUserVerified(person.id,!person.verified);
+            const identifier=person.username?"@"+person.username:(person.virtual_number||person.id);
+            await backend.adminCommand((person.verified?"/unverify ":"/verify ")+identifier);
             if(user?.id===person.id){profile=await backend.getProfile(user.id);backend.rememberAccount(user,profile);renderHandle($("menuProfileUsername"),profile?.username,profile?.verified)}
             toast(person.verified?"Галочка снята":"Галочка выдана");
             await refreshCreatorConsole();
@@ -981,13 +1012,42 @@
   }
   async function refreshCreatorConsole(){
     try{
-      const stats=await backend.creatorStats();
+      const result=await backend.adminCommand("/stats"),stats=result.data||{};
       $("creatorStatUsers").textContent=String(stats.users??"—");
       $("creatorStatVerified").textContent=String(stats.verified??"—");
       $("creatorStatAnonymous").textContent=String(stats.anonymous??"—");
       await loadCreatorUsers($("creatorUserSearch").value.trim());
     }catch(error){toast("Не удалось загрузить Creator Console: "+error.message)}
   }
+  function appendAdminConsoleLine(value,kind="output"){
+    const root=$("adminConsoleOutput");if(!root)return;
+    const line=document.createElement("div");line.className="admin-console-line admin-console-"+kind;line.textContent=String(value);
+    root.append(line);root.scrollTop=root.scrollHeight;
+  }
+  async function runAdminConsoleCommand(rawCommand){
+    const command=String(rawCommand||"").trim();if(!command)return;
+    appendAdminConsoleLine("> "+command,"command");
+    try{
+      const result=await backend.adminCommand(command);
+      appendAdminConsoleLine(result.message||"Команда выполнена",result.ok===false?"error":"success");
+      if(result.data!==undefined)appendAdminConsoleLine(JSON.stringify(result.data,null,2),"data");
+      if(/^\/(role|verify|unverify)/i.test(command)){await refreshCreatorConsole()}
+    }catch(error){appendAdminConsoleLine("Ошибка: "+(error.message||"Не удалось выполнить команду"),"error")}
+  }
+  $("adminCommandForm").addEventListener("submit",event=>{
+    event.preventDefault();const input=$("adminCommandInput"),command=input.value.trim();if(!command)return;
+    input.value="";void runAdminConsoleCommand(command);
+  });
+  document.querySelectorAll("[data-admin-command]").forEach(button=>button.addEventListener("click",()=>void runAdminConsoleCommand(button.dataset.adminCommand)));
+  $("adminRoleGrantForm").addEventListener("submit",event=>{
+    event.preventDefault();const target=$("adminRoleTarget").value.trim(),role=$("adminRoleSelect").value;
+    if(!target){toast("Укажи @username или номер +888");return}
+    void runAdminConsoleCommand("/role grant "+target+" "+role);
+  });
+  $("adminRoleRevokeButton").addEventListener("click",()=>{
+    const target=$("adminRoleTarget").value.trim();if(!target){toast("Укажи @username или номер +888");return}
+    void runAdminConsoleCommand("/role revoke "+target);
+  });
   function renderSupportMessages(root,rows,creatorView=false){
     root.replaceChildren();
     if(!rows.length){const empty=document.createElement("p");empty.className="creator-note";empty.textContent="Пока нет сообщений. Напиши первый вопрос.";root.append(empty);return}
@@ -1201,22 +1261,42 @@
   const stormSettingsModal=$("stormSettingsModal"),stormChatInfoModal=$("stormChatInfoModal");
   const stormSettingsKey="wingram-storm-settings-v1";
   const stormThemes=["night","darkblue","day","arctic","bluebubbles"];
-  function readStormSettings(){try{return {...{theme:"night",fontSize:15,compact:false,enterSend:true},...JSON.parse(localStorage.getItem(stormSettingsKey)||"{}")}}catch{return {theme:"night",fontSize:15,compact:false,enterSend:true}}}
-  let stormSettings=readStormSettings();
-  function saveStormSettings(){try{localStorage.setItem(stormSettingsKey,JSON.stringify(stormSettings))}catch{}}
+  function readStormSettings(){try{return {...{theme:"night",fontSize:15,compact:false,enterSend:true,accentColor:"",chatBackground:""},...JSON.parse(localStorage.getItem(stormSettingsKey)||"{}")}}catch{return {theme:"night",fontSize:15,compact:false,enterSend:true,accentColor:"",chatBackground:""}}}
+  let stormSettings=readStormSettings(),preferencesLoadedForUser=null,preferencesSaveTimer=null;
+  function saveStormSettings(){
+    try{localStorage.setItem(stormSettingsKey,JSON.stringify(stormSettings))}catch{}
+    if(remote&&user){
+      window.clearTimeout(preferencesSaveTimer);
+      preferencesSaveTimer=window.setTimeout(()=>{void backend.savePreferences(stormSettings).catch(()=>toast("Не удалось синхронизировать настройки с аккаунтом"))},650);
+    }
+  }
   function applyStormSettings(){
     const theme=stormThemes.includes(stormSettings.theme)?stormSettings.theme:"night";
     document.documentElement.dataset.stormTheme=theme;
     document.documentElement.style.setProperty("--chat-font-size",Math.min(19,Math.max(13,Number(stormSettings.fontSize)||15))+"px");
+    if(/^#[0-9a-f]{6}$/i.test(stormSettings.accentColor||"")){
+      document.documentElement.style.setProperty("--accent",stormSettings.accentColor);
+      document.documentElement.style.setProperty("--out",stormSettings.accentColor);
+    }else{
+      document.documentElement.style.removeProperty("--accent");document.documentElement.style.removeProperty("--out");
+    }
+    const conversation=document.querySelector(".conversation"),empty=$("emptyState");
+    if(conversation)conversation.style.backgroundColor=/^#[0-9a-f]{6}$/i.test(stormSettings.chatBackground||"")?stormSettings.chatBackground:"";
+    if(empty)empty.style.backgroundColor=/^#[0-9a-f]{6}$/i.test(stormSettings.chatBackground||"")?stormSettings.chatBackground:"";
     document.body.classList.toggle("compact-chats",Boolean(stormSettings.compact));
     $("settingsFontSize").value=String(stormSettings.fontSize);$("settingsFontSizeValue").textContent=stormSettings.fontSize+" px";
     $("settingsCompactMode").checked=Boolean(stormSettings.compact);$("settingsEnterSend").checked=stormSettings.enterSend!==false;
+    $("settingsAccentColor").value=/^#[0-9a-f]{6}$/i.test(stormSettings.accentColor||"")?stormSettings.accentColor:"#64b5ef";
+    $("settingsChatBackground").value=/^#[0-9a-f]{6}$/i.test(stormSettings.chatBackground||"")?stormSettings.chatBackground:"#181819";
     document.querySelectorAll("[data-storm-theme]").forEach(button=>button.classList.toggle("active",button.dataset.stormTheme===theme));
   }
   function openStormSettings(tab="appearance"){
     stormSettingsModal.classList.remove("hidden");
     document.querySelectorAll("[data-settings-tab]").forEach(button=>button.classList.toggle("active",button.dataset.settingsTab===tab));
-    $("settingsAppearance").classList.toggle("hidden",tab!=="appearance");$("settingsChat").classList.toggle("hidden",tab!=="chat");applyStormSettings();
+    $("settingsAppearance").classList.toggle("hidden",tab!=="appearance");
+    $("settingsChat").classList.toggle("hidden",tab!=="chat");
+    $("settingsSecurity").classList.toggle("hidden",tab!=="security");
+    applyStormSettings();
   }
   $("stormSettingsClose").addEventListener("click",()=>stormSettingsModal.classList.add("hidden"));
   stormSettingsModal.addEventListener("click",event=>{if(event.target===stormSettingsModal)stormSettingsModal.classList.add("hidden")});
@@ -1225,6 +1305,21 @@
   $("settingsFontSize").addEventListener("input",event=>{stormSettings.fontSize=Number(event.target.value);saveStormSettings();applyStormSettings()});
   $("settingsCompactMode").addEventListener("change",event=>{stormSettings.compact=event.target.checked;saveStormSettings();applyStormSettings()});
   $("settingsEnterSend").addEventListener("change",event=>{stormSettings.enterSend=event.target.checked;saveStormSettings()});
+  $("settingsAccentColor").addEventListener("input",event=>{stormSettings.accentColor=event.target.value;saveStormSettings();applyStormSettings()});
+  $("settingsChatBackground").addEventListener("input",event=>{stormSettings.chatBackground=event.target.value;saveStormSettings();applyStormSettings()});
+  $("settingsResetColors").addEventListener("click",()=>{stormSettings.accentColor="";stormSettings.chatBackground="";saveStormSettings();applyStormSettings()});
+  $("accountPasswordForm").addEventListener("submit",async event=>{
+    event.preventDefault();const password=$("accountNewPassword").value,confirm=$("accountConfirmPassword").value,email=$("accountSecurityEmail").value.trim();
+    const status=$("accountPasswordStatus");status.textContent="";
+    if(password!==confirm){status.textContent="Пароли не совпадают.";return}
+    if(user?.is_anonymous&&!email){status.textContent="Анонимному аккаунту добавь email, чтобы можно было восстановить доступ.";return}
+    const button=$("accountPasswordSave");button.disabled=true;
+    try{
+      await backend.updatePassword(password,email);$("accountNewPassword").value="";$("accountConfirmPassword").value="";
+      status.textContent=email?"Изменения отправлены. Проверь почту для подтверждения email.":"Пароль сохранён. Теперь можно входить по номеру телефона и паролю.";
+    }catch(error){status.textContent=error.message||"Не удалось сохранить пароль."}
+    finally{button.disabled=false}
+  });
   $("messageInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey&&stormSettings.enterSend!==false){event.preventDefault();$("messageForm").requestSubmit()}});
   function openStormChatInfo(){
     const chat=chats.find(item=>item.id===activeId);if(!chat)return;
@@ -1292,6 +1387,7 @@
     // ask Auth for the current session once instead of leaving the UI waiting forever.
     backend.onAuthStateChange((event,session)=>{
       if(event==="INITIAL_SESSION")handleInitialSession(session);
+      else if(event==="PASSWORD_RECOVERY"){openStormSettings("security");toast("Задай новый пароль для аккаунта")}
       else if(initialSessionHandled){
         window.setTimeout(()=>{
           void applySession(session).catch(error=>{
