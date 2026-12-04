@@ -149,16 +149,10 @@
       if(error)throw error;
       return data;
     },
-    async updatePassword(password, email="") {
+    async updatePassword(password) {
       const value=String(password||"");
       if(value.length<10)throw new Error("Пароль должен содержать не менее 10 символов.");
-      const changes={password:value};
-      const cleanEmail=String(email||"").trim().toLowerCase();
-      if(cleanEmail) {
-        if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(cleanEmail))throw new Error("Проверь email.");
-        changes.email=cleanEmail;
-      }
-      const {data,error}=await requireClient().auth.updateUser(changes);
+      const {data,error}=await requireClient().auth.updateUser({password:value});
       if(error)throw error;
       return data;
     },
