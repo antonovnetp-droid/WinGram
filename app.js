@@ -695,7 +695,7 @@
         const password=$("passwordInput").value;
         if(authMode==="signup"){
           const phone=getInternationalPhone();
-          const data=await backend.registerPasswordAccount(phone,password);
+          const data=await backend.registerPasswordAccount(phone,password,$("displayNameInput").value.trim(),$("usernameInput").value.trim());
           await applySession(data.session);toast("Аккаунт создан");
         }else{
           const username=$("passwordIdentifierInput").value.trim().replace(/^@/,"");
@@ -1116,9 +1116,10 @@
     const number=$("adminCreateNumber").value.trim();
     const password=$("adminCreatePassword").value;
     const displayName=$("adminCreateName").value.trim();
+    const username=$("adminCreateUsername").value.trim();
     button.disabled=true;$("adminCreateAccountStatus").textContent="Создаём аккаунт…";
     try{
-      const result=await backend.adminCreateAccount(number,password,displayName);
+      const result=await backend.adminCreateAccount(number,password,displayName,username);
       $("adminCreateAccountStatus").textContent="Аккаунт создан: "+(result.virtual_number||number);
       form.reset();toast("Аккаунт создан");
       await refreshCreatorConsole();
