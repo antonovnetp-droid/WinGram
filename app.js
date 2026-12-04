@@ -997,7 +997,8 @@
   }
   function openProfileTab(tab){
     giftModal.classList.remove("hidden");
-    if(tab==="gifts")void refreshGiftCollection();\n    if(tab==="premium")renderPremiumStatus();
+    if(tab==="gifts")void refreshGiftCollection();
+    if(tab==="premium")renderPremiumStatus();
     if(tab==="stars"||tab==="ton")void refreshMyDemoBalance();
     $("profileIdentity").replaceChildren(document.createTextNode((profile?.display_name||"Гость")+" · "+(profile?.virtual_number||"аккаунт WinGram")));
     if(profile?.username){const handle=document.createElement("span");handle.className="profile-handle";renderHandle(handle,profile.username,profile.verified);$("profileIdentity").append(handle)}
