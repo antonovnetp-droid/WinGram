@@ -250,3 +250,53 @@ body:has(#mainMenu:not(.hidden))::before {
   transform: none;
   shape-rendering: geometricPrecision;
 }
+
+
+/* Final clarity and navigation polish: no blur on any app/menu backdrop. */
+.auth-screen,
+.auth-screen * { -webkit-backdrop-filter: none !important; }
+.auth-screen { backdrop-filter: none !important; }
+body:has(#mainMenu:not(.hidden))::before {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(5, 12, 20, .42);
+}
+.menu-btn {
+  width: 42px !important;
+  height: 42px !important;
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  color: var(--accent) !important;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.menu-btn:hover,
+.menu-btn[aria-expanded="true"] {
+  border-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  background: color-mix(in srgb, var(--accent) 11%, transparent) !important;
+}
+.menu-btn svg {
+  width: 23px !important;
+  height: 23px !important;
+  stroke-width: 2.25 !important;
+  shape-rendering: geometricPrecision;
+}
+.main-menu {
+  width: min(348px, calc(100vw - 28px));
+  border-color: color-mix(in srgb, var(--accent) 16%, var(--line));
+  border-radius: 0 0 20px 0;
+  box-shadow: 14px 18px 48px rgba(0, 0, 0, .28);
+}
+.menu-profile-head { min-height: 166px; }
+.menu-section { gap: 3px; padding-top: 10px; }
+.menu-item { min-height: 46px; border-radius: 12px; }
+.menu-item:hover, .menu-item:focus-visible {
+  transform: translateX(2px);
+  background: color-mix(in srgb, var(--accent) 9%, var(--panel)) !important;
+}
+.menu-icon { border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .menu-item:hover, .menu-item:focus-visible { transform: none; }
+}
