@@ -141,7 +141,7 @@
       </section>
       <section class="chat-list" id="chatList" aria-label="Список чатов"></section>
       <footer class="side-footer">
-        <span class="online-dot"></span><span id="connectionLabel">Подключение...</span>
+        <span class="online-dot"></span><span id="connectionLabel">Подключение...</span><span id="startupDiagnostic" hidden style="display:none;color:#ff7676;font-size:11px;max-width:220px;overflow-wrap:anywhere"></span>
         <button class="account-btn" id="accountButton" type="button">Аккаунт</button>
       </footer>
     </aside>
@@ -419,6 +419,31 @@
     <img id="messageMediaViewerImage" alt="Изображение">
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      const report = (message, source = "", line = "") => {
+        const node = document.getElementById("startupDiagnostic");
+        if (!node) return;
+        const details = [message, source ? source.split("/").pop() : "", line ? "строка " + line : ""].filter(Boolean).join(" — ");
+        node.textContent = "Ошибка запуска: " + details.slice(0, 260);
+        node.hidden = false;
+        node.style.display = "inline";
+        const label = document.getElementById("connectionLabel");
+        if (label) label.textContent = "Ошибка запуска";
+      };
+      window.addEventListener("error", event => {
+        if (event.target && event.target !== window) {
+          report("Не загрузился файл", event.target.src || event.target.href || "");
+        } else {
+          report(event.message || "JavaScript error", event.filename || "", event.lineno || "");
+        }
+      }, true);
+      window.addEventListener("unhandledrejection", event => {
+        const reason = event.reason;
+        report(reason && reason.message ? reason.message : String(reason || "Promise rejected"));
+      });
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./backend-config.js"></script>
   <script src="./backend.js"></script>
