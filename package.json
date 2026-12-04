@@ -8,7 +8,7 @@
     "android:sync": "cap sync android",
     "android:open": "cap open android",
     "desktop:start": "electron .",
-    "desktop:dist": "electron-builder --win nsis",
+    "desktop:dist": "electron-builder --win nsis --publish never",
     "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
