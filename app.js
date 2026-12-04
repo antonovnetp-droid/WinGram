@@ -99,56 +99,14 @@
   function initials(chat){return chat.avatar || chat.name?.slice(0,1).toUpperCase() || "W"}
   function timeOf(value){return value ? new Date(value).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}) : ""}
   function authNotice(message,error=false){$("authNotice").textContent=message;$("authNotice").classList.toggle("error",error)}
-  let authMethod="phone", otpPending=false, pendingPhone="";
-  const countries=[
-    ["Нидерланды","Netherlands","🇳🇱","+31"],["Россия","Russia","🇷🇺","+7"],["Украина","Ukraine","🇺🇦","+380"],["Беларусь","Belarus","🇧🇾","+375"],["Казахстан","Kazakhstan","🇰🇿","+7"],["Узбекистан","Uzbekistan","🇺🇿","+998"],["Германия","Germany","🇩🇪","+49"],["Франция","France","🇫🇷","+33"],["Великобритания","United Kingdom","🇬🇧","+44"],["США","United States","🇺🇸","+1"],["Канада","Canada","🇨🇦","+1"],["Польша","Poland","🇵🇱","+48"],["Испания","Spain","🇪🇸","+34"],["Италия","Italy","🇮🇹","+39"],["Турция","Türkiye","🇹🇷","+90"],["Грузия","Georgia","🇬🇪","+995"],["Армения","Armenia","🇦🇲","+374"],["Азербайджан","Azerbaijan","🇦🇿","+994"],["Молдова","Moldova","🇲🇩","+373"],["Латвия","Latvia","🇱🇻","+371"],["Литва","Lithuania","🇱🇹","+370"],["Эстония","Estonia","🇪🇪","+372"],["Швеция","Sweden","🇸🇪","+46"],["Норвегия","Norway","🇳🇴","+47"],["Финляндия","Finland","🇫🇮","+358"],["Чехия","Czechia","🇨🇿","+420"],["Румыния","Romania","🇷🇴","+40"],["Израиль","Israel","🇮🇱","+972"],["ОАЭ","United Arab Emirates","🇦🇪","+971"],["Индия","India","🇮🇳","+91"],["Китай","China","🇨🇳","+86"],["Япония","Japan","🇯🇵","+81"],["Южная Корея","South Korea","🇰🇷","+82"],["Северная Корея","North Korea","🇰🇵","+850"],["Бразилия","Brazil","🇧🇷","+55"],["Австралия","Australia","🇦🇺","+61"],["ЮАР","South Africa","🇿🇦","+27"]
-  ];
-  let selectedCountry=countries.find(country=>country[3]==="+31"&&country[4]!=="anonymous")||countries[1];
-  function renderCountries(query=""){
-    const q=query.trim().toLocaleLowerCase("ru");
-    const list=$("countryList");list.innerHTML="";
-    const matches=countries.filter(c=>c.join(" ").toLocaleLowerCase("ru").includes(q));
-    if(!matches.length){list.innerHTML='<div class="country-empty">Страна не найдена</div>';return}
-    matches.forEach(country=>{
-      const button=document.createElement("button");button.type="button";button.className="country-option";button.setAttribute("role","option");
-      const flag=document.createElement("span");flag.textContent=country[2];
-      const name=document.createElement("span");name.className="country-name";name.textContent=country[0];
-      const dial=document.createElement("span");dial.className="country-dial";dial.textContent=country[3];
-      button.append(flag,name,dial);button.addEventListener("click",()=>{
-        selectedCountry=country;$("countryFlag").textContent=country[2];$("countryDialCode").textContent=country[3];closeCountryPicker();
-        $("phoneInput").focus();
-      });list.append(button);
-    });
-  }
-  function closeCountryPicker(){$("countryPickerPanel").classList.add("hidden");$("countryPickerButton").setAttribute("aria-expanded","false")}
+  let authMethod="password", otpPending=false, pendingPhone="";
   function getInternationalPhone(){
-    // Accept national formats, E.164, and the 00 international prefix.
-    let raw=$("phoneInput").value.trim();
-    if(!raw)throw new Error("Введи номер телефона.");
-    raw=raw.replace(/\(\s*0\s*\)/g,"").replace(/[\s().-]/g,"");
+    let raw=$("phoneInput").value.trim().replace(/[^\\d+]/g,"");
     if(raw.startsWith("00"))raw="+"+raw.slice(2);
-    if(raw.startsWith("+")){
-      const international="+"+raw.slice(1).replace(/\D/g,"");
-      if(!/^\+[1-9]\d{7,14}$/.test(international))
-        throw new Error("Проверь номер: нужен международный формат с кодом страны, например +31612345678.");
-      return international;
-    }
-    let digits=raw.replace(/\D/g,"");
-    const dialDigits=selectedCountry[3].slice(1);
-    if(digits.startsWith(dialDigits)&&digits.length>dialDigits.length+6){
-      const international="+"+digits;
-      if(/^\+[1-9]\d{7,14}$/.test(international))return international;
-    }
-    if(digits.startsWith("0"))digits=digits.slice(1);
-    const international=selectedCountry[3]+digits;
-    if(!/^\+[1-9]\d{7,14}$/.test(international))
-      throw new Error("Проверь номер и выбранную страну. Номер должен содержать 8–15 цифр с кодом страны.");
-    return international;
+    if(!/^\\+[1-9]\\d{7,14}$/.test(raw))throw new Error("Введи номер в международном формате с + и кодом страны, например +31612345678.");
+    return raw;
   }
-  $("countryPickerButton").addEventListener("click",()=>{const opening=$("countryPickerPanel").classList.contains("hidden");$("countryPickerPanel").classList.toggle("hidden",!opening);$("countryPickerButton").setAttribute("aria-expanded",String(opening));if(opening){$("countrySearch").value="";renderCountries();$("countrySearch").focus()}});
-  $("countrySearch").addEventListener("input",()=>renderCountries($("countrySearch").value));
-  document.addEventListener("click",event=>{if(!$("countryPicker").contains(event.target))closeCountryPicker()});
-  renderCountries();
+
   function setAuthMode(mode){
     authMode=mode;
     const anonymous=authMethod==="anonymous";
@@ -891,7 +849,7 @@
     else if(action==="gifts"){openProfileTab("gifts");}
     else if(action==="wallet"){openWallet("overview");}
     else if(action==="nft"){void openNftCollection();}
-    else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Admin Console");return;}try{adminAccess=await backend.isAdmin();if(!adminAccess){toast("У этого аккаунта нет прав администратора");return;}creatorAccess=await backend.isCreator();adminRole=await backend.getAdminRole();$("creatorTitle").textContent="WinGram Admin Console";$("creatorAccessTitle").textContent=creatorAccess?"Creator — полный доступ":(adminRole==="admin"?"Admin — управление":"Moderator — модерация");$("creatorRoleTools").classList.toggle("hidden",!creatorAccess);$("creatorBalanceTools").classList.toggle("hidden",!creatorAccess);$("creatorSupportTools").classList.toggle("hidden",!creatorAccess);$("creatorModal").classList.remove("hidden");void refreshCreatorConsole();if(creatorAccess)void refreshCreatorSupportInbox();if(!$("adminConsoleOutput").children.length)void runAdminConsoleCommand("/help");}catch(error){toast("Не удалось проверить права: "+error.message);}}
+    else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Admin Console");return;}try{adminAccess=await backend.isAdmin();if(!adminAccess){toast("У этого аккаунта нет прав администратора");return;}creatorAccess=await backend.isCreator();adminRole=await backend.getAdminRole();$("creatorTitle").textContent="WinGram Admin Console";$("creatorAccessTitle").textContent=creatorAccess?"Creator — полный доступ":(adminRole==="admin"?"Admin — управление":"Moderator — модерация");$("creatorRoleTools").classList.toggle("hidden",!creatorAccess);$("adminCreateAccountTools").classList.toggle("hidden",!(creatorAccess||adminRole==="admin"));$("creatorBalanceTools").classList.toggle("hidden",!creatorAccess);$("creatorSupportTools").classList.toggle("hidden",!creatorAccess);$("creatorModal").classList.remove("hidden");void refreshCreatorConsole();if(creatorAccess)void refreshCreatorSupportInbox();if(!$("adminConsoleOutput").children.length)void runAdminConsoleCommand("/help");}catch(error){toast("Не удалось проверить права: "+error.message);}}
     else if(action==="settings")openStormSettings("appearance");
     else if(action==="about")$("aboutModal").classList.remove("hidden");
   },true);
@@ -1145,6 +1103,21 @@
   $("adminRoleRevokeButton").addEventListener("click",()=>{
     const target=$("adminRoleTarget").value.trim();if(!target){toast("Укажи @username или номер +888");return}
     void runAdminConsoleCommand("/role revoke "+target);
+  });
+  $("adminCreateAccountForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const form=event.currentTarget,button=$("adminCreateAccountButton");
+    const number=$("adminCreateNumber").value.trim();
+    const password=$("adminCreatePassword").value;
+    const displayName=$("adminCreateName").value.trim();
+    button.disabled=true;$("adminCreateAccountStatus").textContent="Создаём аккаунт…";
+    try{
+      const result=await backend.adminCreateAccount(number,password,displayName);
+      $("adminCreateAccountStatus").textContent="Аккаунт создан: "+(result.virtual_number||number);
+      form.reset();toast("Аккаунт создан");
+      await refreshCreatorConsole();
+    }catch(error){$("adminCreateAccountStatus").textContent=error.message||"Не удалось создать аккаунт";}
+    finally{button.disabled=false}
   });
   function renderSupportMessages(root,rows,creatorView=false){
     root.replaceChildren();
