@@ -25,6 +25,7 @@ test("channels can be created from the menu and filtered separately", () => {
   assert.ok(app.includes('(filter==="channels"&&Boolean(chat.channel))'));
   assert.ok(app.includes('chat.channel?"Канал вещания"'));
   assert.ok(app.includes("navigator.share({title:\"WinGram\""));
+  assert.ok(app.includes('filter="archived"'));
 });
 
 test("only channel owners can publish", () => {
