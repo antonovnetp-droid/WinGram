@@ -782,7 +782,7 @@
     if(!remote){toast("Сейчас работает локальный демонстрационный режим");return}
     if(!user){showAuth();return}
     const warning=user.is_anonymous
-      ?"Это анонимный аккаунт. После выхода восстановить его будет нельзя, даже по номеру +888. Выйти?"
+      ?"Это анонимный аккаунт. Если пароль ещё не установлен, после выхода восстановить доступ будет нельзя. Выйти?"
       :"Выйти из аккаунта WinGram?";
     if(window.confirm(warning)){try{if(channel)await backend.unsubscribe(channel);channel=null;await backend.signOut()}catch(error){toast(error.message)}}
   });
