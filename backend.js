@@ -289,6 +289,49 @@
       if (membersError) throw membersError;
       return conversation;
     },
+    async createGroupConversation(title, memberIds = []) {
+      const value = String(title || "").trim();
+      if (!value || value.length > 80) throw new Error("Название группы должно содержать от 1 до 80 символов.");
+      const { data, error } = await requireClient().rpc("create_group_conversation", {
+        p_title: value,
+        p_member_ids: [...new Set(memberIds)]
+      });
+      if (error) throw error;
+      return data;
+    },
+    async addGroupMembers(conversationId, memberIds = []) {
+      const { data, error } = await requireClient().rpc("add_group_members", {
+        p_conversation_id: conversationId,
+        p_member_ids: [...new Set(memberIds)]
+      });
+      if (error) throw error;
+      return Number(data) || 0;
+    },
+    async removeGroupMember(conversationId, memberId) {
+      const { data, error } = await requireClient().rpc("remove_group_member", {
+        p_conversation_id: conversationId,
+        p_member_id: memberId
+      });
+      if (error) throw error;
+      return data === true;
+    },
+    async leaveGroup(conversationId) {
+      const { data, error } = await requireClient().rpc("leave_group_conversation", {
+        p_conversation_id: conversationId
+      });
+      if (error) throw error;
+      return data === true;
+    },
+    async renameGroup(conversationId, title) {
+      const value = String(title || "").trim();
+      if (!value || value.length > 80) throw new Error("Название группы должно содержать от 1 до 80 символов.");
+      const { data, error } = await requireClient().rpc("rename_group_conversation", {
+        p_conversation_id: conversationId,
+        p_title: value
+      });
+      if (error) throw error;
+      return data === true;
+    },
     async listConversations() {
       const db = requireClient();
       const { data: memberships, error } = await db.from("conversation_members")
