@@ -46,7 +46,7 @@
   const storeAccount=(user,profile=null)=>{
     if(!user?.id)return;
     const rows=readAccountIndex(),meta=user.user_metadata||{};
-    const item={id:user.id,storageKey:activeStorageKey,name:String(profile?.display_name||meta.display_name||"WinGram").slice(0,60),username:profile?.username||meta.username||"",virtualNumber:profile?.virtual_number||""};
+    const item={id:user.id,storageKey:activeStorageKey,name:String(profile?.display_name||meta.display_name||"WinGram").slice(0,60),username:profile?.username||meta.username||"",avatarUrl:profile?.avatar_url||"",virtualNumber:profile?.virtual_number||""};
     writeAccountIndex([item,...rows.filter(row=>row.storageKey!==activeStorageKey)]);
   };
   window.WinGramBackend = Object.freeze({
@@ -273,12 +273,39 @@
       if (authError) throw authError;
       if (!auth.user) throw new Error("Сначала войди в аккаунт.");
       const allowed = {};
-      if (typeof changes.display_name === "string") allowed.display_name = changes.display_name.trim().slice(0, 60);
-      if (typeof changes.username === "string") allowed.username = changes.username.trim();
+      if (typeof changes.display_name === "string") {
+        const name = changes.display_name.trim();
+        if (!name || name.length > 60) throw new Error("Имя должно содержать от 1 до 60 символов.");
+        allowed.display_name = name;
+      }
+      if (typeof changes.username === "string") {
+        const username = changes.username.trim().replace(/^@/, "").toLowerCase();
+        if (!/^[a-z0-9_]{3,24}$/.test(username)) throw new Error("Username: 3–24 символа, только латинские буквы, цифры и _.");
+        allowed.username = username;
+      }
+      if (typeof changes.avatar_url === "string") allowed.avatar_url = changes.avatar_url;
+      if (!Object.keys(allowed).length) throw new Error("Нет изменений для сохранения.");
       const { data, error } = await db.from("profiles").update(allowed)
         .eq("id", auth.user.id).select().single();
       if (error) throw error;
       return data;
+    },
+    async uploadProfileAvatar(file) {
+      const db = requireClient();
+      const { data: auth, error: authError } = await db.auth.getUser();
+      if (authError) throw authError;
+      if (!auth.user) throw new Error("Сначала войди в аккаунт.");
+      if (!(file instanceof File)) throw new Error("Выбери изображение.");
+      const allowed = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif" };
+      const extension = allowed[file.type];
+      if (!extension) throw new Error("Поддерживаются JPG, PNG, WebP, GIF и AVIF.");
+      if (file.size < 1 || file.size > 5 * 1024 * 1024) throw new Error("Аватар должен быть не больше 5 МБ.");
+      const path = auth.user.id + "/" + crypto.randomUUID() + "." + extension;
+      const { error: uploadError } = await db.storage.from("wingram-avatars").upload(path, file, { contentType: file.type, upsert: false, cacheControl: "3600" });
+      if (uploadError) throw uploadError;
+      const { data } = db.storage.from("wingram-avatars").getPublicUrl(path);
+      if (!data?.publicUrl) throw new Error("Не удалось получить ссылку на аватар.");
+      return data.publicUrl;
     },
     async createConversation({ kind = "direct", title = null, memberIds = [] } = {}) {
       const db = requireClient();
