@@ -714,7 +714,11 @@
   $("menuMoreBack").addEventListener("click",()=>{
     $("menuMore").classList.add("hidden");$("menuPrimary").classList.remove("hidden");mainMenu.classList.remove("more-open");
   });
-  document.querySelectorAll("[data-menu-action]").forEach(button=>button.addEventListener("click",async()=>{
+  mainMenu.addEventListener("click",async event=>{
+    const button=event.target.closest("[data-menu-action]");
+    if(!button||!mainMenu.contains(button))return;
+    event.preventDefault();
+    event.stopPropagation();
     const action=button.dataset.menuAction;
     if(action==="more"){
       $("menuPrimary").classList.add("hidden");$("menuMore").classList.remove("hidden");mainMenu.classList.add("more-open");return;
@@ -745,7 +749,7 @@
     else if(action==="creator"){if(!remote||!user){toast("Войди в аккаунт, чтобы открыть Creator Console");return;}try{creatorAccess=await backend.isCreator();if(!creatorAccess){toast("У этого аккаунта нет прав Creator");return;}$("creatorModal").classList.remove("hidden");void refreshCreatorConsole();}catch(error){toast("Не удалось проверить права Creator: "+error.message);}}
     else if(action==="settings")openStormSettings("appearance");
     else if(action==="about")$("aboutModal").classList.remove("hidden");
-  }));
+  },true);
   let giftCategoryFilter="all";
   function renderGiftCatalog(){
     const root=$("sendGiftGrid");root.replaceChildren();
