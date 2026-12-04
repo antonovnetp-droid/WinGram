@@ -68,3 +68,8 @@ The complete web-port scope, source inventory, phases, and parity checklist are 
 The current web adaptation includes Telegram Android-style grouped incoming/outgoing message bubbles, date separators, timestamps, context actions, reactions, and image/video/audio/document attachment presentation. Images open in a lightbox. These are browser adaptations of selected `ChatMessageCell` and `ChatActivity` patterns, not a complete port of every Telegram message type.
 
 The remaining screen-by-screen port scope is tracked in [TELEGRAM_UI_PORT.md](./TELEGRAM_UI_PORT.md).
+
+
+## Dialog list and folders
+
+The dialog list now supports personal/group/unread/archive filters, search by title, username, last message and draft, pinned-first ordering, mute indicators, unread badges, latest-message previews, and per-chat actions for pinning, muting, read state and archiving. Drafts and these dialog preferences are stored locally per account in the current browser; they do not sync across devices. The remote conversation list fetches each conversation's latest message in bounded batches to populate previews.
