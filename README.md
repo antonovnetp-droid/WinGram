@@ -27,7 +27,7 @@ The project includes a web adaptation of selected interface structures from Tele
 - Wallet-style dashboard with demo account identity, asset overview and activity tab. Add/send/swap controls explain that real transactions are unavailable; it never connects to a blockchain or holds funds.
 - Demo collectible shop with local demo-Star balance and purchase buttons; items are browser-local collectibles, not on-chain NFTs and have no monetary value.
 - Multiple anonymous account sessions on one browser profile, with a local account switcher.
-- Server-authorized Admin Console with command history, account search, statistics, user verification, role listing and an audit log. Creator can grant or revoke Admin and Moderator roles; role checks are performed by private server-side tables and RPCs, not editable profile metadata.
+- Server-authorized Admin Console with command history, account search, statistics, user verification, role listing, account creation by Creator/Admin and an audit log. Creator can grant or revoke Admin and Moderator roles; role checks are performed by private server-side tables and RPCs, not editable profile metadata.
 - Creator-only tools can grant or deduct internal demo Stars and TON DEMO units for a selected account or through console commands; each change is server-authorized and recorded in a private audit ledger. Users can view their own demo balances and recent history. These balances have no monetary value and are not connected to Telegram Stars, TON blockchain, wallets, or payments.
 - Row Level Security policies for profile, conversation, membership and message access.
 - Local demo mode remains available when Supabase configuration is absent.
