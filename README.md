@@ -50,6 +50,7 @@ Available commands:
 - `/support` — support-thread counts
 - `/roles` and `/audit` — role list and administrative audit history
 - `/passwords [@username]` — explains why account passwords cannot be viewed; credentials are never displayed by the console
+- `/reset-password @username` — checks recovery availability and explains the safe next step. E-mail reset links are not available for current virtual-number accounts because their internal login addresses cannot receive mail; users must change their password while signed in under Account settings.
 - `/role grant @username admin|moderator` and `/role revoke @username` — Creator-only role management
 - `/stars grant|deduct @username amount [reason]` and `/ton grant|deduct @username amount [reason]` — Creator-only demo-balance operations
 
