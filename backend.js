@@ -250,6 +250,14 @@
       if(error)throw error;
       return data||{ok:false,message:"Сервер не вернул результат."};
     },
+    async adminPasswordRecoveryInfo(username) {
+      if(!(await this.isAdmin()))throw new Error("Нет доступа к административной консоли.");
+      const identifier=String(username||"").trim().replace(/^@/,"").toLowerCase();
+      if(!/^[a-z0-9_]{3,24}$/.test(identifier))throw new Error("Укажи корректный @username.");
+      const {data,error}=await requireClient().rpc("wingram_admin_password_recovery_info",{p_identifier:identifier});
+      if(error)throw error;
+      return data||{ok:false,message:"Не удалось проверить восстановление доступа."};
+    },
     async adminSearchUsers(term="") {
       const query=String(term||"").trim();
       const result=await this.adminCommand("/users"+(query?" "+query:""));
