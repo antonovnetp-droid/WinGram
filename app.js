@@ -158,6 +158,30 @@
     authMode=method==="anonymous"?"signup":"login";
     setAuthMode(authMode);
   }
+  function attachPasswordVisibility(inputId){
+    const input=$(inputId);
+    if(!input||input.dataset.passwordVisibility==="ready")return;
+    const wrapper=document.createElement("span");
+    wrapper.className="password-input-wrap";
+    input.parentNode.insertBefore(wrapper,input);
+    wrapper.append(input);
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="password-visibility-toggle";
+    button.textContent="Показать";
+    button.setAttribute("aria-label","Показать пароль");
+    button.setAttribute("aria-pressed","false");
+    button.addEventListener("click",()=>{
+      const visible=input.type==="password";
+      input.type=visible?"text":"password";
+      button.textContent=visible?"Скрыть":"Показать";
+      button.setAttribute("aria-label",visible?"Скрыть пароль":"Показать пароль");
+      button.setAttribute("aria-pressed",String(visible));
+    });
+    wrapper.append(button);
+    input.dataset.passwordVisibility="ready";
+  }
+  ["passwordInput","passwordConfirmInput","adminCreatePassword","accountNewPassword"].forEach(attachPasswordVisibility);
   function showAuth(){ $("authScreen").classList.remove("hidden"); $("app").classList.add("auth-locked"); }
   function hideAuth(){ $("authScreen").classList.add("hidden"); $("app").classList.remove("auth-locked"); }
   function dialogMetaKey(){return "wingram-dialog-meta-v1:"+String(user?.id||"guest")}
@@ -1126,6 +1150,10 @@
   async function runAdminConsoleCommand(rawCommand){
     const command=String(rawCommand||"").trim();if(!command)return;
     appendAdminConsoleLine("> "+command,"command");
+    if(/^\/passwords(?:\s+.+)?$/i.test(command)){
+      appendAdminConsoleLine("Просмотр паролей недоступен: WinGram не хранит их в открытом виде и не раскрывает секреты аккаунтов. Пользователь должен самостоятельно пройти штатную процедуру смены пароля.","output");
+      return;
+    }
     try{
       const result=await backend.adminCommand(command);
       appendAdminConsoleLine(result.message||"Команда выполнена",result.ok===false?"error":"success");
