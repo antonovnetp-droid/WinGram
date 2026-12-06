@@ -49,6 +49,7 @@ Available commands:
 - `/balance @username` — view demo Stars / TON balances
 - `/support` — support-thread counts
 - `/roles` and `/audit` — role list and administrative audit history
+- `/passwords [@username]` — explains why account passwords cannot be viewed; credentials are never displayed by the console
 - `/role grant @username admin|moderator` and `/role revoke @username` — Creator-only role management
 - `/stars grant|deduct @username amount [reason]` and `/ton grant|deduct @username amount [reason]` — Creator-only demo-balance operations
 
