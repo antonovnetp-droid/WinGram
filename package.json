@@ -1,6 +1,6 @@
 {
   "name": "wingram-android",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "WinGram Android wrapper (username/password login and responsive UI)",
   "scripts": {
