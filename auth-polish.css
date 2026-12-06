@@ -1,0 +1,40 @@
+/* WinGram 1.0.3 — authentication and admin console polish */
+:where(button,input,select):focus-visible{outline:2px solid var(--accent,#3390ec);outline-offset:2px}
+.auth-screen{background:rgba(7,16,27,.76);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.auth-card{width:min(100%,430px);padding:clamp(22px,5vw,34px);border:1px solid color-mix(in srgb,var(--accent,#3390ec) 24%,#d7e1e9);border-radius:24px;background:linear-gradient(155deg,#1b2b3a 0%,#14212e 58%,#111d29 100%);box-shadow:0 28px 90px rgba(0,0,0,.42)}
+.auth-logo{width:58px;height:58px;border-radius:18px;font-size:28px;box-shadow:0 10px 28px rgba(51,144,236,.24)}
+.auth-card h1{font-size:28px;letter-spacing:-.7px}
+.auth-subtitle{margin:8px 0 25px;line-height:1.55}
+.auth-card form{gap:15px}
+.auth-card label{gap:8px;font-size:13px;font-weight:650;color:#d6e0e8}
+.auth-card input{min-height:46px;padding:12px 14px;border:1px solid #3a5265;border-radius:12px;background:#0d1924;color:#f5f8fb;transition:border-color .16s,box-shadow .16s}
+.auth-card input:focus{border-color:var(--accent,#3390ec);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#3390ec) 18%,transparent)}
+.password-input-wrap{position:relative;display:flex;width:100%;min-width:0;align-items:center}
+.password-input-wrap>input{min-width:0;padding-right:88px}
+.password-visibility-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);min-height:32px;padding:5px 9px;border:0;border-radius:8px;background:transparent;color:#8fc9f4;font-size:12px;font-weight:700;cursor:pointer}
+.password-visibility-toggle:hover{background:rgba(143,201,244,.12);color:#c6e7ff}
+.auth-submit{min-height:47px;margin-top:3px;border-radius:12px;background:linear-gradient(135deg,#3390ec,#2379c5);box-shadow:0 8px 20px rgba(35,121,197,.22);transition:transform .16s,filter .16s}
+.auth-submit:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.auth-notice{line-height:1.5}
+.creator-card{width:min(100%,680px);max-height:calc(100dvh - 28px);overflow:auto;padding:clamp(16px,3vw,26px);border-radius:22px;background:linear-gradient(155deg,#1b2b3a,#14212e 65%,#111d29);border-color:#344b5e}
+.creator-tools{padding:16px;margin-top:14px;border:1px solid #344858;border-radius:15px;background:rgba(8,19,29,.28)}
+.creator-tools h3{margin-top:0;font-size:15px}
+.admin-console-shortcuts{display:flex;flex-wrap:wrap;gap:7px}
+.admin-console-shortcuts button{min-height:34px;padding:6px 11px;border:1px solid #3b566c;border-radius:9px;background:#1e3447;color:#cce6f8;font-size:12px;font-weight:650}
+.admin-console-shortcuts button:hover{border-color:#5ca9e6;background:#254765}
+.admin-console-output{max-height:260px;min-height:120px;padding:12px;border:1px solid #30475a;border-radius:12px;background:#0b1520;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.admin-console-form{display:flex;align-items:center;gap:8px;margin-top:10px;padding:6px 7px 6px 12px;border:1px solid #3a5265;border-radius:12px;background:#0d1924;color:#82bdeb}
+.admin-console-form input{min-width:0;flex:1;border:0!important;outline:0!important;background:transparent!important;color:#f5f8fb!important}
+.admin-console-form button,.admin-create-account-form>button{min-height:38px;padding:7px 13px;border:0;border-radius:9px;background:#3390ec;color:#fff;font-weight:700;cursor:pointer}
+.admin-create-account-form label .password-input-wrap{margin-top:0}
+@media(max-width:520px){
+  .auth-screen{padding:12px}
+  .auth-card{padding:23px 18px;border-radius:20px}
+  .creator-modal{padding:8px}
+  .creator-card{max-height:calc(100dvh - 16px);padding:16px 12px;border-radius:17px}
+  .creator-tools{padding:12px}
+  .admin-console-form{flex-wrap:wrap}
+  .admin-console-form input{flex-basis:calc(100% - 24px)}
+  .admin-console-form button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.auth-submit,.auth-card input,.password-visibility-toggle{transition:none}}
