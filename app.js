@@ -1151,7 +1151,16 @@
     const command=String(rawCommand||"").trim();if(!command)return;
     appendAdminConsoleLine("> "+command,"command");
     if(/^\/passwords(?:\s+.+)?$/i.test(command)){
-      appendAdminConsoleLine("Просмотр паролей недоступен: WinGram не хранит их в открытом виде и не раскрывает секреты аккаунтов. Пользователь должен самостоятельно пройти штатную процедуру смены пароля.","output");
+      appendAdminConsoleLine("Просмотр паролей недоступен: WinGram не хранит их в открытом виде и не раскрывает секреты аккаунтов. Пользователь меняет пароль в настройках своего аккаунта.","output");
+      return;
+    }
+    const recoveryMatch=command.match(/^\/reset-password\s+(@?[a-z0-9_]{3,24})$/i);
+    if(/^\/reset-password(?:\s+.*)?$/i.test(command)){
+      if(!recoveryMatch){appendAdminConsoleLine("Формат: /reset-password @username","error");return;}
+      try{
+        const result=await backend.adminPasswordRecoveryInfo(recoveryMatch[1]);
+        appendAdminConsoleLine(result.message||"Восстановление пароля через e-mail пока не настроено.","output");
+      }catch(error){appendAdminConsoleLine("Ошибка: "+(error.message||"Не удалось проверить восстановление доступа."),"error");}
       return;
     }
     try{
