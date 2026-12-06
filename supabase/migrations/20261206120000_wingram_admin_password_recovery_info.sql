@@ -1,4 +1,4 @@
-create or replace function public.wingram_admin_password_recovery_info(p_identifier text)
+create or replace function private.wingram_admin_password_recovery_info_impl(p_identifier text)
 returns jsonb
 language plpgsql
 security definer
@@ -29,6 +29,19 @@ begin
   return jsonb_build_object('ok', true, 'message',
     'Аккаунт найден, но сброс через e-mail сейчас невозможен: WinGram использует внутренний адрес входа, который не принимает письма. Пользователь должен войти в свой аккаунт и изменить пароль в Настройки → Аккаунт. Сброс по e-mail появится после добавления и подтверждения реального адреса восстановления.');
 end;
+$function$;
+revoke all on function private.wingram_admin_password_recovery_info_impl(text) from public;
+revoke all on function private.wingram_admin_password_recovery_info_impl(text) from anon;
+grant usage on schema private to authenticated;
+grant execute on function private.wingram_admin_password_recovery_info_impl(text) to authenticated;
+
+create or replace function public.wingram_admin_password_recovery_info(p_identifier text)
+returns jsonb
+language sql
+security invoker
+set search_path = ''
+as $function$
+  select private.wingram_admin_password_recovery_info_impl(p_identifier);
 $function$;
 revoke all on function public.wingram_admin_password_recovery_info(text) from public;
 revoke all on function public.wingram_admin_password_recovery_info(text) from anon;
