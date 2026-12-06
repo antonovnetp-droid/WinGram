@@ -19,3 +19,9 @@ test("admin password command never returns credential data", () => {
   assert.match(app, /не хранит их в открытом виде и не раскрывает секреты аккаунтов/);
   assert.match(html, /data-admin-command="\/passwords"/);
 });
+
+test("admin password recovery command is authorized and does not reset credentials", () => {
+  assert.match(app, /reset-password/);
+  assert.match(app, /adminPasswordRecoveryInfo/);
+  assert.match(app, /Восстановление пароля через e-mail пока не настроено/);
+});

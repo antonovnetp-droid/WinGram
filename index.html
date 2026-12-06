@@ -415,7 +415,7 @@
       </section>
       <section class="creator-tools admin-console-tools" id="adminConsoleTools">
         <h3>Командная консоль</h3>
-        <p>Команды выполняются сервером. Опасные SQL-запросы и произвольный код не исполняются.</p>
+        <p>Команды выполняются сервером. Опасные SQL-запросы и произвольный код не исполняются. Для проверки восстановления введи <code>/reset-password @username</code>; текущие виртуальные аккаунты не имеют адреса, на который можно доставить письмо.</p>
         <div class="admin-console-shortcuts">
           <button type="button" data-admin-command="/help">/help</button>
           <button type="button" data-admin-command="/stats">/stats</button>
@@ -426,7 +426,7 @@
         <div class="admin-console-output" id="adminConsoleOutput" role="log" aria-live="polite"></div>
         <form class="admin-console-form" id="adminCommandForm">
           <span aria-hidden="true">&gt;</span>
-          <input id="adminCommandInput" type="text" maxlength="300" placeholder="/help" autocomplete="off" required>
+          <input id="adminCommandInput" type="text" maxlength="300" placeholder="/help или /reset-password @username" autocomplete="off" required>
           <button type="submit">Выполнить</button>
         </form>
       </section>
@@ -560,7 +560,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./backend-config.js"></script>
-  <script src="./backend.js?v=username-login-1.0.2"></script>
-  <script src="./app.js?v=password-visibility-ui-1.0.3"></script>
+  <script src="./backend.js?v=admin-password-recovery-1.0.4"></script>
+  <script src="./app.js?v=admin-password-recovery-1.0.4"></script>
 </body>
 </html>
